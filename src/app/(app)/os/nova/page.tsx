@@ -32,7 +32,7 @@ export default async function NovaOS({ searchParams }: { searchParams: Promise<R
       <PageHeader titulo="Nova ordem de serviço" voltar={{ href: "/os", rotulo: "Ordens de serviço" }}
         subtitulo={<>Cliente, tipo de serviço, data e técnico em uma tela. Pedidos externos devem ser programados pela fila de Pedidos. <Link href="/os/nova/classica" className="text-ice-strong underline">Formulário clássico</Link></>} />
       <NovaOSCompleta clientes={clientes} catalogo={catalogo.map((c) => ({ codigo: c.codigo, nome: c.nome }))}
-        tipos={tipos.map((t) => ({ id: t.id, nome: t.nome, competencias: t.competencias, qtdProfissionais: t.qtdProfissionais, duracaoMin: t.duracaoMin, kit: t.kit.map((k) => ({ materialId: k.materialId, quantidade: k.quantidade })) }))}
+        tipos={tipos.map((t) => ({ id: t.id, nome: t.nome, competencias: t.competencias, qtdProfissionais: t.qtdProfissionais, duracaoMin: t.duracaoMin, referencia: t.referencia, kit: t.kit.map((k) => ({ materialId: k.materialId, quantidade: k.quantidade })) }))}
         vagas={vagas.map((g) => ({ id: g.id, nome: g.nome, horaInicio: g.horaInicio, horaFim: g.horaFim }))} veiculos={veiculos} exclusivas={exclusivas} materiais={materiais}
         perms={{ agenda, material: pode(ctx, "material.movimentar"), verMaterial: pode(ctx, "material.ver") }}
         inicial={{ clienteId: clienteInicial, dia: somarDias(hojeSP(), 1) }} />

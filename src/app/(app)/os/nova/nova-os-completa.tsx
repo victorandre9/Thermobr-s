@@ -10,7 +10,7 @@ import type { PayloadOSCompleta } from "./tipos";
 
 type Op = { id: string; nome: string };
 type Mat = { id: string; nome: string; especificacao: string | null; unidade: string };
-type Tipo = { id: string; nome: string; competencias: string[]; qtdProfissionais: number; duracaoMin: number; kit: Array<{ materialId: string; quantidade: string }> };
+type Tipo = { id: string; nome: string; competencias: string[]; qtdProfissionais: number; duracaoMin: number; referencia: string | null; kit: Array<{ materialId: string; quantidade: string }> };
 type Vaga = { id: string; nome: string; horaInicio: string; horaFim: string };
 type Opcoes = {
   locais: Array<{ id: string; nome: string; logradouro: string | null; numero: string | null; bairro: string | null }>;
@@ -200,6 +200,7 @@ export function NovaOSCompleta({ clientes, tipos, catalogo, vagas, veiculos, exc
 
       <div {...secao("kit")}><Card titulo="3. Kit de material">
         {kit.length === 0 && <p className="hint">Sem material previsto. Escolha um tipo de serviço ou adicione abaixo.</p>}
+        {(() => { const ref = tipos.find((t) => t.id === tipoId)?.referencia; return ref ? <p className="mb-2 text-[12.5px] text-muted"><b>Materiais de referência do tipo</b> (só texto, não reserva): {ref.split("\n").join("; ")}</p> : null; })()}
         <ul className="space-y-2">{kit.map((k, i) => {
           const d = disp?.verificado && k.materialId ? Number(disp.disponivel[k.materialId] ?? 0) : null;
           const m = materiais.find((x) => x.id === k.materialId);

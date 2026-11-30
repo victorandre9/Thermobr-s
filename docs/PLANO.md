@@ -155,6 +155,7 @@ Decisões aprovadas pelo Victor (2026-11-30): D1–D4 do council e Q1–Q8 com a
 - [x] PR-6 Fila "Sem técnico" (agenda, sem OS encerradas/canceladas) + "Nova visita" abre a programação + agendar volta para a OS
 - [x] PR-7a/7b Tela única "Nova OS" (formulário antigo em /os/nova/classica)
 - [x] PR-8 Dados demo + Playwright + E2E (`npm run e2e`, banco `thermobras_e2e`; 7 cenários; caminho feliz = 4 interações, servidor 88 ms no build de produção)
+- [x] Kits sem conhecer o trabalho: tipo sem kit, modelos de partida genéricos (inativos, sem kit) e sugestão do kit pelo uso (consumo conferido, ≥ 3 OS)
 - [x] PR-9 Documentação final (FLUXOS, ACESSOS, diagnóstico §3, reformulacao-os §7)
 
 ## Situação (fim desta sessão)

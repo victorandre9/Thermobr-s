@@ -734,6 +734,10 @@ export const tipoServico = pgTable("tipo_servico", {
   competencias: jsonb("competencias").$type<string[]>().notNull().default([]),
   qtdProfissionais: smallint("qtd_profissionais").notNull().default(1),
   duracaoMin: integer("duracao_min").notNull().default(120),
+  /** Materiais típicos de REFERÊNCIA (texto, não reserva nada). Vem dos modelos de partida; a empresa revisa. */
+  referencia: text("referencia"),
+  /** Criado a partir de modelo de partida genérico (precisa de revisão antes de usar). */
+  modelo: text("modelo"),
   ativo: boolean("ativo").notNull().default(true),
   versao: integer("versao").notNull().default(0),
   criadoEm: criadoEm(),
