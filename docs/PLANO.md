@@ -155,8 +155,8 @@ Decisões aprovadas pelo Victor (2026-11-30): D1–D4 do council e Q1–Q8 com a
 - [x] PR-6 Fila "Sem técnico" (agenda, sem OS encerradas/canceladas) + "Nova visita" abre a programação + agendar volta para a OS
 - [x] PR-7a/7b Tela única "Nova OS" (formulário antigo em /os/nova/classica)
 - [x] PR-8 Dados demo + Playwright + E2E (`npm run e2e`, banco `thermobras_e2e`; 7 cenários; caminho feliz = 4 interações, servidor 88 ms no build de produção)
-- [ ] PR-9 Documentação final
+- [x] PR-9 Documentação final (FLUXOS, ACESSOS, diagnóstico §3, reformulacao-os §7)
 
 ## Situação (fim desta sessão)
-- Todas as fases e itens do aditivo implementados com persistência, telas e testes (44 testes automatizados passando) e validação manual desktop/celular com dados demo.
+- Todas as fases e itens do aditivo implementados com persistência, telas e testes (90 testes automatizados + 7 cenários E2E passando, após a reformulação da Nova OS) e validação manual desktop/celular com dados demo.
 - Pendências externas permanecem (ver seção acima): logo em arquivo, API de pedidos Treeunfe, credenciais Neon/bucket/domínio, política de delegação financeira e estrutura real da equipe.

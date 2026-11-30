@@ -191,6 +191,11 @@ Pré-condição importante: **não existe "criar visita" solta**. Visita só nas
 | CP-10 | Nova OS → "Carregar locais e equipamentos" | Recarrega a página para mostrar o resto | Se trocar de cliente depois, perde o que digitou | Baixa |
 | CP-11 | Nova OS, competências | Texto livre separado por vírgula | Erro de digitação ("splitt") zera a recomendação sem aviso claro | Média |
 
+**Situação após a reformulação (2026-11-30, `docs/reformulacao-os.md`):**
+- Resolvidos: **CP-01** (Nova visita abre a programação), **CP-02** (agendar volta para a OS), **CP-03** e **CP-04** (sem campos ocultos; recalcula sozinho, inclusive ferramentas), **CP-05** (reserva e entrega por visita), **CP-10** (Nova OS carrega locais sem recarregar), **CP-11** (competências de uma lista).
+- Parcial: **CP-08** — a Nova OS mostra o saldo disponível e avisa a falta; o formulário "Reservar do estoque" da página da OS continua igual.
+- Abertos: **CP-06** (entrega fora da OS), **CP-07** ("Incluir item" sem material do cadastro), **CP-09** (situação de material manual).
+
 Padrões do click-path-audit encontrados: CP-03 = estado velho/stale (campos ocultos vs. campos visíveis); CP-07 = transição faltando; CP-05 = dado que o serviço aceita mas a tela não envia. Nenhum caso de "botão que se desfaz" (o `ActionForm` é simples: envia, mostra mensagem, opcionalmente limpa ou redireciona — `src/components/action-form.tsx`).
 
 ---

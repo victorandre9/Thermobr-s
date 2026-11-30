@@ -21,6 +21,9 @@ Gerado por `npx tsx scripts/gerar-matriz.ts` a partir de `src/server/auth/permis
 | Categorias restritas (salários, retiradas) exigem `financeiro.restrito.ver` | `financeiro.ts`, `fluxo.ts` |
 | Conta demo é recusada em produção (login e sessão) | `autenticacao.ts`, `contexto.ts` |
 | Usuário desativado perde sessões e, com elas, o acesso a anexos | `usuarios.ts` |
+| Competências e tipos de serviço: cadastrar/editar exige `configuracao.gerenciar`; ler exige também `os.gerenciar` (ou `agenda.gerenciar`/`profissional.gerenciar` para competências) | `competencias.ts`, `tipos-servico.ts` |
+| Nova OS em uma tela: OS exige `os.gerenciar`; visita/agenda exige `agenda.gerenciar` (seção enviada sem a permissão é recusada); reserva do kit exige `material.movimentar` | `os-completa.ts` |
+| Reservar material exige `material.movimentar`; **liberar** reserva ao cancelar/finalizar/conferir não exige (é compensação de ação já autorizada, só reduz o reservado e é auditada) | `reservas-visita.ts` |
 
 ## Matriz por papel padrão
 

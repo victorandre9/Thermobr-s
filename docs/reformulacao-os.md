@@ -1,6 +1,6 @@
 # Reformulação: OS completa em uma tela
 
-> **Status:** proposta, aguardando aprovação do Victor. Nada foi codado.
+> **Status:** aprovado (2026-11-30, com as recomendações de D1–D4 e Q1–Q8) e **executado** — ver seção 7. Q9 (tipos/kits reais) segue pendente.
 > **Base:** `docs/diagnostico.md` (CP-xx, regras R-xx) e `docs/referencias.md` (padrões Pxx).
 > **Skills e agentes usados:**
 > - **product-lens**: seção 1;
@@ -525,3 +525,37 @@ O revisor recebeu o plano e conferiu cada afirmação no código. Encontrou **2 
 | **Q7** | Normalizar as competências antigas para minúsculas (mexe em dados existentes)? | **Sim**, na migração do PR-1 |
 | **Q8** | Reservar só se a data cair nos próximos N dias? | **Sem limite** por enquanto; medir |
 | **Q9** | Quais são os 5 a 8 tipos de serviço e kits reais? | Você me passa a lista. Uso exemplos nos dados demo até lá |
+
+## 7. Execução (2026-11-30)
+
+| PR | Situação | Testes |
+|---|---|---|
+| 1 Competências | Feito | `tests/competencias.test.ts` |
+| 2 Tipo de serviço + kit | Feito | `tests/tipos-servico.test.ts` |
+| 3a/3b Reserva por visita | Feito | `tests/material-visita.test.ts` |
+| 4 Recomendação por requisitos | Feito | `tests/recomendacao-requisitos.test.ts` |
+| 5 `criarOSCompleta` | Feito | `tests/os-completa.test.ts` |
+| 6 Fila Sem técnico | Feito | `tests/fila-sem-tecnico.test.ts` |
+| 7 Tela única | Feito | E2E |
+| 8 Dados demo + E2E | Feito | `e2e/*.spec.ts` (`npm run e2e`) |
+| 9 Documentação | Feito | — |
+
+**Resultado medido:**
+- `npm test`: **90 testes passando**. Antes eram 47, e nenhuma asserção antiga mudou.
+- `npm run e2e`: **7 cenários passando**.
+- No caminho feliz da Nova OS, o gestor usa **4 interações**: cliente, tipo, vaga e salvar. A descrição vem sugerida pelo tipo.
+- Com 3 s simulados por campo, a criação leva cerca de **13 s**.
+- A resposta do servidor ao salvar levou **88 ms** no build de produção.
+
+**Diferenças em relação ao plano:**
+1. **Visita com data, criada por quem não tem `material.movimentar`:** o plano previa a situação "não avaliado". Na prática a OS fica **aguardando material** e abre a pendência `kit:<visita>`, porque nada foi reservado. A pendência avisa o almoxarifado para reservar.
+2. **CP-08 resolvido só na Nova OS.** O formulário "Reservar do estoque" da página da OS continua igual.
+3. **Contraste:** o teste automático de acessibilidade (axe) achou contraste 4,46:1, abaixo do mínimo de 4,5:1. A cor `--color-muted` ficou levemente mais escura (`#657486` → `#5f6e80`), o que afeta o app inteiro. O cartão de técnico "não elegível" deixou de ser translúcido.
+4. **Formulário antigo:** a tela antiga da Nova OS ficou em `/os/nova/classica`, com link na tela nova. Serve para OS fora do padrão, como várias linhas de serviço com preço.
+5. **Dependências novas, só de teste (Q6):** `@playwright/test@1.63.0`, na mesma versão do navegador já instalado, e `@axe-core/playwright`.
+
+**Para rodar os testes E2E:**
+```bash
+npm run e2e
+```
+O comando recria o banco `thermobras_e2e` com as migrações e os dados demo, e sobe o `next dev` na porta 3100.
