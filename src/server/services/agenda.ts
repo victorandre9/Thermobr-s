@@ -8,6 +8,7 @@ import { auditar } from "./auditoria";
 import { recalcularEtapa } from "./os";
 import { visitaDoProfissionalSQL } from "./escopo";
 import { garantirPendencia } from "./pendencias";
+import { adotarKitSemVisita, atualizarSituacaoMaterialOS, desvincularKitVisita, encerrarPendenciaKit, liberarReservasVisita, sincronizarReservasVisita } from "./reservas-visita";
 
 const rng = (ini: Date, fim: Date) => `[${ini.toISOString()},${fim.toISOString()})`;
 
@@ -22,6 +23,7 @@ export async function criarVisita(tx: DBOrTx, ctx: Ctx, osId: string, d: { tipo?
   const [{ seq }] = await tx.select({ seq: sql<number>`coalesce(max(${qc(visita.sequencia)}),0)::int + 1` }).from(visita).where(eq(visita.osId, osId));
   const [v] = await tx.insert(visita).values({ empresaId: ctx.empresaId, osId, sequencia: seq, tipo: d.tipo ?? (seq > 1 ? "continuacao" : o.origem === "contrato" ? "contrato" : "atendimento"), instrucoes: d.instrucoes ?? null, veiculoId: d.veiculoId ?? null, criadoPor: ctx.usuarioId }).returning();
   await auditar(tx, ctx, { acao: "visita.criada", entidadeTipo: "visita", entidadeId: v.id, depois: { osId, sequencia: seq } });
+  await adotarKitSemVisita(tx, osId, v.id);
   if (d.inicio && d.fim && d.equipe?.profissionalIds.length) await agendarVisita(tx, ctx, v.id, d.inicio, d.fim, d.equipe, null);
   else await recalcularEtapa(tx, osId);
   return v;
@@ -80,6 +82,9 @@ export async function agendarVisita(tx: DBOrTx, ctx: Ctx, visitaId: string, inic
   await tx.update(pendencia).set({ situacao: "resolvida", resolvidaPor: ctx.usuarioId, resolvidaEm: new Date(), resolucao: "Visita agendada pelo escritório" })
     .where(and(eq(pendencia.osId, v.osId), inArray(pendencia.tipo, ["solicitacao_remarcacao", "solicitacao_retorno"]), inArray(pendencia.situacao, ["aberta", "em_andamento"])));
   await auditar(tx, ctx, { acao: reagendamento ? "visita.reagendada" : "visita.agendada", entidadeTipo: "visita", entidadeId: visitaId, motivo, antes: { inicio: v.inicioPrevisto, fim: v.fimPrevisto, equipe: antesEquipe }, depois: { inicio, fim, equipe: ids } });
+  // kit da visita: reserva o que faltar (só quem movimenta material); sem permissão, a falta fica visível
+  if (pode(ctx, "material.movimentar")) await sincronizarReservasVisita(tx, ctx, visitaId);
+  else await atualizarSituacaoMaterialOS(tx, ctx, v.osId);
   await recalcularEtapa(tx, v.osId);
 }
 
@@ -92,6 +97,9 @@ export async function cancelarVisita(tx: DBOrTx, ctx: Ctx, visitaId: string, mot
   await tx.update(visita).set({ situacao: "cancelada", canceladaMotivo: motivo }).where(eq(visita.id, visitaId));
   await tx.update(agendaReserva).set({ ativo: false }).where(eq(agendaReserva.visitaId, visitaId));
   await tx.update(recursoReserva).set({ ativo: false }).where(eq(recursoReserva.visitaId, visitaId));
+  await liberarReservasVisita(tx, ctx, visitaId, `Visita cancelada: ${motivo}`);
+  await encerrarPendenciaKit(tx, ctx, visitaId, "Visita cancelada");
+  await desvincularKitVisita(tx, visitaId);
   await auditar(tx, ctx, { acao: "visita.cancelada", entidadeTipo: "visita", entidadeId: visitaId, motivo });
   await recalcularEtapa(tx, v.osId);
 }

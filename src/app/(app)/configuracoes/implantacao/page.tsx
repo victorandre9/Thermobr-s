@@ -4,6 +4,8 @@ import { exigirCtx } from "@/server/auth/sessao";
 import { exigir, pode } from "@/server/auth/contexto";
 import { obterConfig } from "@/server/services/config";
 import { saldosRealizados } from "@/server/services/fluxo";
+import { and, asc, eq } from "drizzle-orm";
+import { materialPosicao } from "@/server/db/schema";
 import { ActionForm, Enviar } from "@/components/action-form";
 import { Aviso, Badge, Card, PageHeader } from "@/components/ui";
 import { fmtDia, NOMES_DIA } from "@/lib/datas";
@@ -14,6 +16,8 @@ export default async function Implantacao() {
   const ctx = await exigirCtx(); exigir(ctx, "configuracao.gerenciar");
   const cfg = await obterConfig(db, ctx.empresaId);
   const sal = pode(ctx, "financeiro.fluxo.ver") ? await saldosRealizados(db, ctx) : null;
+  const almoxarifados = await db.select({ id: materialPosicao.id, nome: materialPosicao.nome }).from(materialPosicao)
+    .where(and(eq(materialPosicao.empresaId, ctx.empresaId), eq(materialPosicao.tipo, "almoxarifado"), eq(materialPosicao.ativo, true))).orderBy(asc(materialPosicao.nome));
   return (
     <div className="max-w-4xl space-y-5">
       <PageHeader titulo="Implantação e parâmetros" voltar={{ href: "/configuracoes", rotulo: "Configurações" }} subtitulo="Entrada em operação: data de corte, saldos iniciais, contas antigas, estoque inicial e custódias." />
@@ -41,6 +45,7 @@ export default async function Implantacao() {
       <Card titulo="Parâmetros operacionais">
         <ActionForm action={acaoImplantacao} className="grid gap-3 sm:grid-cols-2"><input type="hidden" name="op" value="parametros" />
           <label className="text-[13px]">Prazo de custódia de material (dias)<input name="prazoCustodia" defaultValue={cfg.materiais.prazoCustodiaDias} className="input" /></label>
+          <label className="text-[13px]">Almoxarifado padrão da reserva automática do kit<select name="almoxarifadoPadrao" defaultValue={cfg.materiais.almoxarifadoPadraoId ?? ""} className="select"><option value="">Todos os almoxarifados (o de maior saldo primeiro)</option>{almoxarifados.map((a) => <option key={a.id} value={a.id}>{a.nome}</option>)}</select></label>
           <label className="text-[13px]">Prazo de devolução de ferramenta (dias)<input name="prazoFerramenta" defaultValue={cfg.ferramentas.prazoDevolucaoDias} className="input" /></label>
           <label className="text-[13px]">Dia de previsão de pagamento dos autônomos<select name="diaPagamento" defaultValue={cfg.autonomos.diaSemanaPrevisaoPagamento} className="select">{NOMES_DIA.map((d, i) => <option key={i} value={i}>{d}</option>)}</select></label>
           <div className="space-y-1 text-[13px]"><label className="flex items-center gap-2"><input type="checkbox" name="checklistObrig" defaultChecked={cfg.veiculos.checklistSaidaObrigatorio} />Checklist de saída obrigatório (técnicos próprios)</label><label className="flex items-center gap-2"><input type="checkbox" name="bloquearCritica" defaultChecked={cfg.veiculos.bloquearComIrregularidadeCritica} />Bloquear atendimento com irregularidade crítica sem liberação</label></div>

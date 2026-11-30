@@ -65,7 +65,7 @@ export async function acaoImplantacao(_: EstadoAcao, fd: FormData) {
     if (op === "corte") { await definirDataCorte(tx, ctx, req(fd, "data", "data de corte")); return "Data de corte definida."; }
     if (op === "politica") { await definirPoliticaFinanceira(tx, ctx, fd.get("definida") === "1", txt(fd, "observacao") ?? ""); return "Política registrada."; }
     if (op === "parametros") {
-      await salvarParametros(tx, ctx, "materiais", { prazoCustodiaDias: int(fd, "prazoCustodia") ?? 15 });
+      await salvarParametros(tx, ctx, "materiais", { prazoCustodiaDias: int(fd, "prazoCustodia") ?? 15, almoxarifadoPadraoId: txt(fd, "almoxarifadoPadrao") });
       await salvarParametros(tx, ctx, "ferramentas", { prazoDevolucaoDias: int(fd, "prazoFerramenta") ?? 7 });
       await salvarParametros(tx, ctx, "autonomos", { diaSemanaPrevisaoPagamento: int(fd, "diaPagamento") ?? 5 });
       await salvarParametros(tx, ctx, "veiculos", { checklistSaidaObrigatorio: bool(fd, "checklistObrig"), bloquearComIrregularidadeCritica: bool(fd, "bloquearCritica") });

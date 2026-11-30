@@ -4,7 +4,7 @@ import { empresa } from "../db/schema";
 
 export interface ConfigEmpresa {
   autonomos: { diaSemanaPrevisaoPagamento: number }; // 5 = sexta
-  materiais: { prazoCustodiaDias: number };
+  materiais: { prazoCustodiaDias: number; /** Posição de onde sai a reserva automática do kit (Q3). Nulo = almoxarifados ativos. */ almoxarifadoPadraoId: string | null };
   ferramentas: { prazoDevolucaoDias: number };
   veiculos: { checklistSaidaObrigatorio: boolean; checklistRetornoObrigatorio: boolean; bloquearComIrregularidadeCritica: boolean; alertaAntecedenciaKm: number; alertaAntecedenciaDias: number };
   financeiro: { prazoProjecaoPadraoDias: number; /** Política de delegação ao operador definida pelos donos? Enquanto false, a tela sinaliza pendência. */ politicaDelegacaoDefinida: boolean; observacaoPolitica: string };
@@ -14,7 +14,7 @@ export interface ConfigEmpresa {
 
 export const CONFIG_PADRAO: ConfigEmpresa = {
   autonomos: { diaSemanaPrevisaoPagamento: 5 },
-  materiais: { prazoCustodiaDias: 15 },
+  materiais: { prazoCustodiaDias: 15, almoxarifadoPadraoId: null },
   ferramentas: { prazoDevolucaoDias: 7 },
   veiculos: { checklistSaidaObrigatorio: true, checklistRetornoObrigatorio: false, bloquearComIrregularidadeCritica: true, alertaAntecedenciaKm: 1000, alertaAntecedenciaDias: 15 },
   financeiro: { prazoProjecaoPadraoDias: 30, politicaDelegacaoDefinida: false, observacaoPolitica: "" },

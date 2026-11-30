@@ -12,7 +12,7 @@
 import { sql } from "drizzle-orm";
 import {
   pgTable, uuid, text, boolean, integer, bigint, numeric, timestamp, date, jsonb,
-  primaryKey, uniqueIndex, index, customType, time, smallint,
+  primaryKey, uniqueIndex, index, customType, time, smallint, unique, foreignKey,
 } from "drizzle-orm/pg-core";
 
 const id = () => uuid("id").primaryKey().default(sql`gen_random_uuid()`);
@@ -426,6 +426,8 @@ export const visita = pgTable("visita", {
 }, (t) => [
   uniqueIndex("visita_seq_uq").on(t.osId, t.sequencia),
   index("visita_empresa_inicio_idx").on(t.empresaId, t.inicioPrevisto),
+  /** Alvo da FK composta de material_reserva (garante que a visita é da mesma OS). */
+  unique("visita_id_os_uq").on(t.id, t.osId),
 ]);
 
 /**
@@ -777,11 +779,17 @@ export const materialReserva = pgTable("material_reserva", {
   materialId: uuid("material_id").notNull().references(() => material.id),
   posicaoId: uuid("posicao_id").notNull().references(() => materialPosicao.id),
   osId: uuid("os_id").notNull().references(() => ordemServico.id),
+  /** Visita a que a reserva se destina (kit da visita). Nulo = reserva antiga, só por OS. */
+  visitaId: uuid("visita_id"),
   quantidade: qtd("quantidade").notNull(),
   situacao: text("situacao").notNull().default("ativa"), // ativa | atendida | cancelada
   criadoPor: uuid("criado_por").notNull().references(() => usuario.id),
   criadoEm: criadoEm(),
-});
+}, (t) => [
+  foreignKey({ name: "mat_reserva_visita_os_fk", columns: [t.visitaId, t.osId], foreignColumns: [visita.id, visita.osId] }),
+  uniqueIndex("mat_reserva_visita_ativa_uq").on(t.visitaId, t.materialId, t.posicaoId).where(sql`situacao = 'ativa' and visita_id is not null`),
+  index("mat_reserva_os_idx").on(t.osId, t.situacao),
+]);
 
 /**
  * Movimento de material (razão). Efeito no saldo:

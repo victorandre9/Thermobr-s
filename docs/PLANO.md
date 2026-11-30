@@ -148,8 +148,8 @@ Princípios de consistência:
 Decisões aprovadas pelo Victor (2026-11-30): D1–D4 do council e Q1–Q8 com as recomendações; Q9 (tipos/kits reais) pendente — dados demo usam exemplos.
 - [x] PR-1 Competências viram lista (catálogo, normalização Q7, seletor no profissional e na OS, recomendação sem diferenciar maiúsculas)
 - [x] PR-2 Tipo de serviço + kit (cadastro em Configurações → Tipos de serviço; kit copiado para a OS na criação)
-- [ ] PR-3a Reserva por visita (estrutura, sincronizar, liberar, cancelamentos)
-- [ ] PR-3b Entrega e prontidão por visita
+- [x] PR-3a Reserva por visita (estrutura, sincronizar, liberar ao cancelar visita/OS, finalizar visita e conferir OS; cancelar OS também libera veículo/ferramenta; almoxarifado padrão em Implantação)
+- [x] PR-3b Entrega e prontidão por visita (entrega nunca consome reserva de outra visita; só entregue e confirmado conta como pronto)
 - [ ] PR-4 Recomendação por requisitos + recálculo automático
 - [ ] PR-5 `criarOSCompleta` (tudo ou nada)
 - [ ] PR-6 Fila "Sem técnico" + "Nova visita" abre a programação

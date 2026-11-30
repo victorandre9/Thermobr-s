@@ -9,6 +9,7 @@ import {
 import { type Ctx, pode } from "../auth/contexto";
 import { ErroAcesso, ErroNegocio } from "../erros";
 import { auditar } from "./auditoria";
+import { encerrarPendenciaKit, liberarReservasVisita } from "./reservas-visita";
 import { exigirAcessoVisita } from "./escopo";
 import { recalcularEtapa, tocarOS } from "./os";
 import { garantirPendencia } from "./pendencias";
@@ -161,6 +162,9 @@ export async function checkout(tx: DBOrTx, ctx: Ctx, visitaId: string, d: DadosC
     });
     if (d.motivo === "falta_material" || d.motivo === "peca_divergente") await tx.update(ordemServico).set({ situacaoMaterial: "pendente" }).where(eq(ordemServico.id, v.osId));
   }
+  // fim do atendimento: o que sobrou reservado para esta visita volta a ficar disponível (aprovado: Q2)
+  await liberarReservasVisita(tx, ctx, visitaId, "Visita finalizada");
+  await encerrarPendenciaKit(tx, ctx, visitaId, "Visita finalizada");
   await auditar(tx, ctx, { acao: "visita.checkout", entidadeTipo: "visita", entidadeId: visitaId, depois: { resultado: d.resultado, motivo: d.motivo, em: v.checkoutEm } });
   await recalcularEtapa(tx, v.osId);
   return { visita: v, repetido: false };
