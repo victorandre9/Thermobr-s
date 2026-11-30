@@ -1,0 +1,2 @@
+ALTER TABLE "ordem_servico" ADD COLUMN "chave_idempotencia" text;--> statement-breakpoint
+CREATE UNIQUE INDEX "os_idem_uq" ON "ordem_servico" USING btree ("empresa_id","chave_idempotencia") WHERE chave_idempotencia is not null;

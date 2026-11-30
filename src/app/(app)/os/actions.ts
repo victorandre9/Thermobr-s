@@ -8,6 +8,8 @@ import { liberarItemProntidao } from "@/server/services/prontidao";
 import { reservarParaOS, autorizarCustodiaRemanescente } from "@/server/services/materiais";
 import { definirValorAutonomo, adicionarAcordoAutonomo, marcarCoberto } from "@/server/services/autonomos";
 import { ErroNegocio } from "@/server/erros";
+import { criarOSCompleta } from "@/server/services/os-completa";
+import type { PayloadOSCompleta } from "./nova/tipos";
 import { instanteSP, somarMeses } from "@/lib/datas";
 import { dividirParcelas } from "@/lib/money";
 import type { EstadoAcao } from "@/components/action-form";
@@ -121,3 +123,28 @@ export async function acaoCiencia(_: EstadoAcao, fd: FormData) {
   const id = String(fd.get("osId"));
   return executar(async (tx, ctx) => { await registrarCiencia(tx, ctx, req(fd, "relatorioId"), { situacao: req(fd, "situacao") as "registrada", nome: txt(fd, "nome"), observacao: txt(fd, "observacao") }); return "Ciência registrada."; }, [`/os/${id}`]);
 }
+
+/** OS completa em uma tela (AC-001..009). Recebe o estado da tela em JSON ("payload") + _idem. */
+export async function acaoCriarOSCompleta(_: EstadoAcao, fd: FormData) {
+  return executar(async (tx, ctx) => {
+    const chave = req(fd, "_idem", "envio");
+    let p: PayloadOSCompleta;
+    try { p = JSON.parse(String(fd.get("payload") ?? "")); } catch { throw new ErroNegocio("Envio inválido. Recarregue a tela."); }
+    if (!p?.os?.clienteId) throw new ErroNegocio("Escolha o cliente.", "clienteId");
+    const ag = p.agenda;
+    const r = await criarOSCompleta(tx, ctx, {
+      chave,
+      os: { origem: (["avulso", "contrato", "retorno_garantia"].includes(p.os.origem) ? p.os.origem : "avulso") as "avulso", clienteId: p.os.clienteId, localId: p.os.localId || null, contatoId: p.os.contatoId || null,
+        descricao: String(p.os.descricao ?? ""), prioridade: p.os.prioridade || "normal", observacoes: p.os.observacoes || null, contratoId: p.os.contratoId || null, osOrigemId: p.os.osOrigemId || null,
+        equipamentos: Array.isArray(p.os.equipamentos) ? p.os.equipamentos.map(String) : [], aprovada: !!p.os.aprovada || undefined,
+        tipoServicoId: p.os.tipoServicoId || null, competencias: Array.isArray(p.os.competencias) ? p.os.competencias.map(String) : [], qtdProfissionais: Number(p.os.qtdProfissionais) || 1 },
+      kit: Array.isArray(p.kit) ? p.kit.map((k) => ({ materialId: String(k.materialId ?? ""), quantidade: String(k.quantidade ?? "") })) : [],
+      instrucoes: p.instrucoes || null,
+      agenda: ag && ag.dia && ag.horaInicio && ag.horaFim ? { inicio: instanteSP(ag.dia, ag.horaInicio), fim: instanteSP(ag.dia, ag.horaFim), profissionalIds: Array.isArray(ag.profissionais) ? ag.profissionais.map(String) : [], responsavelId: ag.responsavelId || null, veiculoId: ag.veiculoId || null, ferramentaIds: Array.isArray(ag.ferramentas) ? ag.ferramentas.map(String) : [] } : null,
+    });
+    const falta = r.faltas.length ? ` Atenção: material em falta (${r.faltas.map((f) => f.nome).join(", ")}) — OS aguardando material.` : "";
+    const msg = r.repetido ? `OS ${r.os.numero} já tinha sido criada.` : r.visita?.situacao === "agendada" ? `OS ${r.os.numero} criada e agendada.${falta}` : r.visita ? `OS ${r.os.numero} criada; visita na fila "Sem técnico".` : `OS ${r.os.numero} criada (sem visita: você não tem permissão de agenda).`;
+    return { msg, redirecionar: `/os/${r.os.id}` };
+  }, ["/os", "/agenda", "/visitas"]);
+}
+

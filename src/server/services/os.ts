@@ -30,6 +30,8 @@ export interface NovaOS {
   descricao: string; prioridade?: string; observacoes?: string | null;
   contratoId?: string | null; osOrigemId?: string | null; pedidoExternoId?: string | null; referenciaExterna?: string | null;
   equipamentos?: string[]; itens?: ItemOS[]; aprovada?: boolean; demo?: boolean;
+  /** Campos da OS completa (opcionais; caminhos antigos não usam). */
+  tipoServicoId?: string | null; competenciasExigidas?: string[]; qtdProfissionais?: number; chaveIdempotencia?: string | null;
 }
 
 export async function criarOS(tx: DBOrTx, ctx: Ctx, d: NovaOS) {
@@ -69,6 +71,8 @@ export async function criarOS(tx: DBOrTx, ctx: Ctx, d: NovaOS) {
     contratoId: d.origem === "contrato" ? d.contratoId! : null, osOrigemId: d.origem === "retorno_garantia" ? d.osOrigemId! : null,
     pedidoExternoId: d.pedidoExternoId ?? null, referenciaExterna: d.referenciaExterna ?? null,
     situacaoComercial: aprovada ? "aprovada" : "rascunho", abertaPor: ctx.usuarioId, demo: d.demo ?? false,
+    tipoServicoId: d.tipoServicoId ?? null, competenciasExigidas: normalizarCompetencias(d.competenciasExigidas ?? []), qtdProfissionais: d.qtdProfissionais ?? 1,
+    chaveIdempotencia: d.chaveIdempotencia ?? null,
   }).returning();
   if (d.equipamentos?.length) await vincularEquipamentos(tx, os.id, d.clienteId, d.equipamentos);
   for (const it of d.itens ?? []) await inserirItem(tx, ctx, os.id, it, "previsto");
@@ -82,7 +86,7 @@ async function vincularEquipamentos(tx: DBOrTx, osId: string, clienteId: string,
   await tx.insert(osEquipamento).values(eqs.map((e) => ({ osId, equipamentoId: e.id }))).onConflictDoNothing();
 }
 
-async function inserirItem(tx: DBOrTx, ctx: Ctx, osId: string, it: ItemOS, situacao: string, visitaId?: string | null) {
+export async function inserirItem(tx: DBOrTx, ctx: Ctx, osId: string, it: ItemOS, situacao: string, visitaId?: string | null) {
   if (!it.descricao?.trim()) throw new ErroNegocio("Descrição do item obrigatória.");
   const quantidade = parseQtdInput(it.quantidade, it.unidade);
   const [r] = await tx.insert(osItem).values({

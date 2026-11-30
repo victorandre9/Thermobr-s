@@ -71,6 +71,13 @@
       "when": 1796080298437,
       "tag": "0009_reserva_por_visita",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796080789953,
+      "tag": "0010_os_idempotencia",
+      "breakpoints": true
     }
   ]
 }

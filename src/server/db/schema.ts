@@ -355,6 +355,8 @@ export const ordemServico = pgTable("ordem_servico", {
   qtdProfissionais: smallint("qtd_profissionais").notNull().default(1),
   /** Tipo de serviço usado na criação (o kit é COPIADO para os itens; mudar o tipo depois não altera a OS). */
   tipoServicoId: uuid("tipo_servico_id").references(() => tipoServico.id),
+  /** Chave do envio da tela (proteção contra toque duplo na OS completa). */
+  chaveIdempotencia: text("chave_idempotencia"),
   /** Controle de concorrência otimista: edição com versão antiga é rejeitada. */
   versao: integer("versao").notNull().default(0),
   ultimoAvancoEm: ts("ultimo_avanco_em").notNull().defaultNow(),
@@ -362,6 +364,7 @@ export const ordemServico = pgTable("ordem_servico", {
 }, (t) => [
   uniqueIndex("os_numero_uq").on(t.empresaId, t.numero),
   uniqueIndex("os_pedido_externo_uq").on(t.pedidoExternoId),
+  uniqueIndex("os_idem_uq").on(t.empresaId, t.chaveIdempotencia).where(sql`chave_idempotencia is not null`),
   index("os_empresa_etapa_idx").on(t.empresaId, t.etapa),
 ]);
 

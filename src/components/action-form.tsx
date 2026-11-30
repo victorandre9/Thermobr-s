@@ -4,7 +4,7 @@ import { useFormStatus } from "react-dom";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Loader2, OctagonAlert } from "lucide-react";
 
-export type EstadoAcao = { ok: boolean; erro?: string; msg?: string; redirecionar?: string; nonce?: number } | null;
+export type EstadoAcao = { ok: boolean; erro?: string; campo?: string; msg?: string; redirecionar?: string; nonce?: number } | null;
 type Acao = (estado: EstadoAcao, fd: FormData) => Promise<EstadoAcao>;
 
 function novaChave() { return typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Math.random()).slice(2); }
