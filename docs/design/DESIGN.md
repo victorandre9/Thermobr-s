@@ -112,3 +112,36 @@ Notas de 0 a 10 para o app atual, com a correção proposta:
 4. **Assinatura desenhada** (hoje é "ciência" registrada). Mantém a regra "ciência não é aprovação".
 5. **Painel do dia** com a linha do tempo por técnico e "Precisa de você agora". Mapa por bairro até haver autorização de GPS.
 6. **Desempenho** com FTFR, retorno e pontualidade, a partir dos dados que já existem.
+
+## 7. Revisão de acessibilidade (a11y-architect) e verificação
+
+**Verificação automática:**
+- **axe-core** nas 4 telas, em 1440×900 e 390×844: **0 violações** depois das correções.
+- **Rolagem lateral:** nenhuma nas duas larguras.
+- **Registro de evidências:** `evidencias.json`, aprovado pelo verificador da skill frontend-design-direction (`check-evidence.js`).
+
+**O que a revisão manual mudou:**
+
+| Achado | Correção |
+|---|---|
+| A assinatura não tinha alternativa | Assinatura **opcional** + caixa "o cliente confirma que acompanhou" + aviso de status; nome do cliente com `autocomplete=off` |
+| Sim/Não/N-A eram botões de alternância, e o N/A escolhido ficava invisível | **Rádios nativos** com aparência de botão (64 px), ícone ✓ ✕ – e borda grossa, **na barra de baixo** |
+| O nome no `aria-label` escondia os motivos do técnico | `aria-labelledby` + `aria-describedby`; o técnico inelegível fica desabilitado; rádio de "Responsável" |
+| O botão de salvar apontava para um form inexistente | `form="nova-os"`; descrição dentro do form; região de erro `role=alert` |
+| Borda dos campos com 1,5:1 | Token **`--line-control` #7A8DA1** (≥ 3:1) em todos os controles |
+| Status do mapa e da linha do dia só por cor | Símbolo + texto (✓ ▶ → ! ⚠), padrão listrado/contorno, legenda visível e **"Ver como lista"** |
+| Pins do mapa com Tab sem ação | Tab removido; o mapa é imagem com descrição + tabela equivalente |
+| Links genéricos ("Ver material") | Texto para leitor de tela com o alvo (OS / técnico) |
+| ▲▼ sem significado em texto | "melhorou / piorou" escrito; barras neutras (o número é a informação) |
+| Steppers sem nome e com foco cortado | Grupo nomeado, campo digitável, foco interno; `1/4 pol` em vez de `1/4"` |
+| Ligar e mapa no topo, longe do polegar | Movidos para a barra de baixo; "Não consigo atender…" afastado 16 px e com confirmação |
+| Foco pouco visível ao sol | Anel duplo (marinho + branco) |
+| Sem "pular para o conteúdo" e sem menu em tela estreita | Skip link + botão "Menu" |
+
+**Pendências para o app real (não dá para resolver em mockup):**
+- tokens em `rem` para respeitar o tamanho de fonte do sistema;
+- `100dvh` nas telas do técnico;
+- desfazer ao remover item do kit;
+- confirmação real de "Limpar assinatura" e "Cliente ausente" (com motivo);
+- modo "sol" via `prefers-contrast: more` (esboço em `base.css`);
+- testar com leitor de tela real (TalkBack / VoiceOver).

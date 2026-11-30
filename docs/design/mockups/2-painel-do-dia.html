@@ -15,18 +15,19 @@
   .mapa svg { width: 100%; height: 100%; display: block; }
   .pin { cursor: pointer; }
   .pin circle.b { stroke: #fff; stroke-width: 3; }
-  .pin text { font: 600 12px var(--font); fill: #fff; }
-  .rot { font: 600 11px var(--font); fill: var(--text-2); }
+  .pin text { font: 700 14px var(--font); fill: #fff; }
+  .pin .an { fill: none; stroke: #fff; stroke-width: 2; stroke-dasharray: 3 3; }
+  .rot { font: 600 13px var(--font); fill: var(--text-2); }
   .legenda { display: flex; flex-wrap: wrap; gap: var(--s-3); padding: var(--s-3) var(--s-4); font-size: var(--fs-xs); color: var(--text-2); border-top: 1px solid var(--line); }
-  .legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+  .legenda b { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--c-navy-800); color: #fff; font-size: 12px; margin-right: 4px; }
   .linha { display: grid; grid-template-columns: 150px minmax(0,1fr); gap: var(--s-3); align-items: center; padding: var(--s-2) var(--s-4); border-bottom: 1px solid var(--line); }
   .linha:last-child { border-bottom: 0; }
   .nome b { display: block; font-size: var(--fs-sm); } .nome span { font-size: var(--fs-xs); color: var(--text-muted); }
   .trilho { position: relative; height: 30px; border-radius: var(--r-sm); background: repeating-linear-gradient(90deg, var(--c-n-100) 0 1px, transparent 1px calc(100% / 12)); }
-  .bloco { position: absolute; top: 3px; bottom: 3px; border-radius: 5px; padding: 0 6px; font-size: 11px; font-weight: 600; color: #fff; display: flex; align-items: center; overflow: hidden; white-space: nowrap; }
-  .b-feito { background: var(--st-feito); } .b-andamento { background: var(--st-andamento); } .b-planejado { background: var(--st-planejado); } .b-atencao { background: var(--c-warn-600); } .b-bloqueio { background: var(--st-bloqueio); }
-  .agora { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--c-bad-600); }
-  .horas { display: grid; grid-template-columns: repeat(12, 1fr); font-size: 10px; color: var(--text-muted); padding: var(--s-2) var(--s-4) 0 calc(150px + var(--s-3) + var(--s-4)); }
+  .bloco { position: absolute; top: 3px; bottom: 3px; border-radius: 5px; padding: 0 6px; font-size: 12px; font-weight: 600; color: #fff; display: flex; align-items: center; overflow: hidden; white-space: nowrap; }
+  .b-feito { background: var(--st-feito); } .b-andamento { background: repeating-linear-gradient(135deg, var(--st-andamento) 0 6px, #2d5684 6px 10px); } .b-planejado { background: #fff; color: var(--c-ice-700); border: 2px solid var(--st-planejado); } .b-atencao { background: var(--c-warn-600); } .b-bloqueio { background: var(--st-bloqueio); }
+  .agora { position: absolute; top: -4px; bottom: -4px; width: 3px; background: var(--c-navy-900); }
+  .horas { display: grid; grid-template-columns: repeat(12, 1fr); font-size: 12px; color: var(--text-muted); padding: var(--s-2) var(--s-4) 0 calc(150px + var(--s-3) + var(--s-4)); }
   .alertas li { list-style: none; } .alertas { margin: 0; padding: 0; }
   .alertas li { display: flex; gap: var(--s-3); align-items: center; justify-content: space-between; padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--line); }
   @media (max-width: 1100px) { .kpis { grid-template-columns: repeat(2, 1fr); } .layout { grid-template-columns: 1fr; } }
@@ -34,15 +35,16 @@
 </style>
 </head>
 <body>
+<a class="pular" href="#main">Ir para o conteúdo</a>
 <div class="app" data-raiz>
   <nav class="nav" aria-label="Menu principal">
     <div class="marca"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2v20M4.9 4.9l14.2 14.2M2 12h20M4.9 19.1 19.1 4.9"/></svg>Polar OS</div>
     <a href="#">Início</a><a href="#" aria-current="page">Painel do dia</a><a href="#">Ordens de serviço</a><a href="#">Agenda</a><a href="#">Materiais</a><a href="#">Desempenho</a>
   </nav>
-  <main class="main">
+  <main class="main" id="main">
     <div class="topo">
-      <div><h1 data-editavel>Hoje, terça 01/12</h1><p data-editavel>Atualizado às 10:42 · posição = local da visita atual ou da próxima (GPS ao vivo depende de autorização)</p></div>
-      <div style="display:flex;gap:8px"><a class="btn btn-fantasma" href="#">Fila sem técnico (3)</a><a class="btn btn-primario" href="#">Nova OS</a></div>
+      <div><h1 data-editavel>Hoje, terça 01/12</h1><p data-editavel role="status">Atualizado às 10:42 · posição = local da visita atual ou da próxima (GPS ao vivo depende de autorização)</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-fantasma menu-bt" aria-expanded="false">Menu</button><a class="btn btn-fantasma" href="#">Fila sem técnico (3)</a><a class="btn btn-primario" href="#">Nova OS</a></div>
     </div>
 
     <ul class="kpis" role="list" style="list-style:none;margin:0 0 var(--s-4);padding:0">
@@ -62,29 +64,33 @@
             <path d="M40 170l140-20 30 120-160 10z" fill="#E3F0F8"/><path d="M220 160l150-10 10 130-170 0z" fill="#DCEBF5"/>
             <path d="M0 150 C120 130 260 170 400 140" stroke="#fff" stroke-width="8" fill="none"/><path d="M200 0 C190 120 230 200 210 300" stroke="#fff" stroke-width="6" fill="none"/>
             <text class="rot" x="60" y="60">Centro</text><text class="rot" x="250" y="50">Jardim América</text><text class="rot" x="70" y="200">Vila Nova</text><text class="rot" x="255" y="190">Parque das Flores</text>
-            <g class="pin" tabindex="0" aria-label="Ana Ribeiro, em atendimento, Centro"><circle class="b" cx="100" cy="95" r="15" fill="var(--st-andamento)"/><text x="94" y="99">A</text></g>
-            <g class="pin" tabindex="0" aria-label="Bruno Lima, a caminho, Jardim América"><circle class="b" cx="300" cy="90" r="15" fill="var(--st-planejado)"/><text x="295" y="94">B</text></g>
-            <g class="pin" tabindex="0" aria-label="Caio Souza, atrasado, Vila Nova"><circle class="b" cx="120" cy="230" r="15" fill="var(--st-bloqueio)"/><text x="115" y="234">C</text></g>
-            <g class="pin" tabindex="0" aria-label="Diego Alves, concluída, Parque das Flores"><circle class="b" cx="300" cy="235" r="15" fill="var(--st-feito)"/><text x="294" y="239">D</text></g>
+            <g class="pin"><circle class="b" cx="100" cy="95" r="15" fill="var(--st-andamento)"/><text x="94" y="99">▶</text></g>
+            <g class="pin"><circle class="b" cx="300" cy="90" r="15" fill="var(--st-planejado)"/><text x="295" y="94">→</text></g>
+            <g class="pin"><circle class="b" cx="120" cy="230" r="15" fill="var(--st-bloqueio)"/><text x="115" y="234">!</text></g>
+            <g class="pin"><circle class="b" cx="300" cy="235" r="15" fill="var(--st-feito)"/><text x="294" y="239">✓</text></g>
           </svg>
         </div>
-        <div class="legenda" aria-hidden="true"><span><i style="background:var(--st-andamento)"></i>Em atendimento</span><span><i style="background:var(--st-planejado)"></i>A caminho / agendada</span><span><i style="background:var(--st-bloqueio)"></i>Atrasada</span><span><i style="background:var(--st-feito)"></i>Concluída</span></div>
+        <ul class="legenda" style="list-style:none;margin:0"><li><b aria-hidden="true">▶</b> Em atendimento</li><li><b aria-hidden="true">→</b> A caminho / agendada</li><li><b aria-hidden="true">!</b> Atrasada</li><li><b aria-hidden="true">✓</b> Concluída</li><li><b aria-hidden="true">⚠</b> Aguardando material</li></ul>
       </section>
 
       <section class="card" aria-labelledby="t"><header><h2 id="t">Técnicos — linha do dia</h2><span class="dica num">07h–19h</span></header>
         <div class="horas num" aria-hidden="true"><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span></div>
-        <div class="linha"><div class="nome"><b>Ana Ribeiro</b><span>3 visitas · split</span></div><div class="trilho" role="img" aria-label="Ana: 8h às 9h30 concluída; 10h às 11h30 em atendimento; 13h às 14h30 agendada"><span class="bloco b-feito" style="left:8.3%;width:12.5%">OS 812</span><span class="bloco b-andamento" style="left:25%;width:12.5%">OS 815</span><span class="bloco b-planejado" style="left:50%;width:12.5%">OS 820</span><span class="agora" style="left:30.8%"></span></div></div>
-        <div class="linha"><div class="nome"><b>Bruno Lima</b><span>autônomo</span></div><div class="trilho" role="img" aria-label="Bruno: 11h às 13h a caminho; 15h às 17h agendada"><span class="bloco b-planejado" style="left:33.3%;width:16.7%">OS 816 · a caminho</span><span class="bloco b-planejado" style="left:66.7%;width:16.7%">OS 822</span><span class="agora" style="left:30.8%"></span></div></div>
-        <div class="linha"><div class="nome"><b>Caio Souza</b><span>sem check-in</span></div><div class="trilho" role="img" aria-label="Caio: 9h às 11h atrasada, sem check-in"><span class="bloco b-bloqueio" style="left:16.7%;width:16.7%">OS 813 · atrasada</span><span class="agora" style="left:30.8%"></span></div></div>
-        <div class="linha"><div class="nome"><b>Diego Alves</b><span>2 visitas</span></div><div class="trilho" role="img" aria-label="Diego: 7h às 9h concluída; 14h às 16h aguardando material"><span class="bloco b-feito" style="left:0;width:16.7%">OS 809</span><span class="bloco b-atencao" style="left:58.3%;width:16.7%">OS 821 · material</span><span class="agora" style="left:30.8%"></span></div></div>
+        <div class="linha"><div class="nome"><b>Ana Ribeiro</b><span>3 visitas · split</span></div><div class="trilho" role="img" aria-label="Agora 10h42. Ana: 8h às 9h30 concluída; 10h às 11h30 em atendimento; 13h às 14h30 agendada"><span class="bloco b-feito" style="left:8.3%;width:12.5%">✓ OS 812</span><span class="bloco b-andamento" style="left:25%;width:12.5%">▶ OS 815</span><span class="bloco b-planejado" style="left:50%;width:12.5%">→ OS 820</span><span class="agora" style="left:30.8%"></span></div></div>
+        <div class="linha"><div class="nome"><b>Bruno Lima</b><span>autônomo</span></div><div class="trilho" role="img" aria-label="Agora 10h42. Bruno: 11h às 13h a caminho; 15h às 17h agendada"><span class="bloco b-planejado" style="left:33.3%;width:16.7%">→ OS 816</span><span class="bloco b-planejado" style="left:66.7%;width:16.7%">→ OS 822</span><span class="agora" style="left:30.8%"></span></div></div>
+        <div class="linha"><div class="nome"><b>Caio Souza</b><span>sem check-in</span></div><div class="trilho" role="img" aria-label="Agora 10h42. Caio: 9h às 11h atrasada, sem check-in"><span class="bloco b-bloqueio" style="left:16.7%;width:16.7%">! OS 813</span><span class="agora" style="left:30.8%"></span></div></div>
+        <div class="linha"><div class="nome"><b>Diego Alves</b><span>2 visitas</span></div><div class="trilho" role="img" aria-label="Agora 10h42. Diego: 7h às 9h concluída; 14h às 16h aguardando material"><span class="bloco b-feito" style="left:0;width:16.7%">✓ OS 809</span><span class="bloco b-atencao" style="left:58.3%;width:16.7%">⚠ OS 821</span><span class="agora" style="left:30.8%"></span></div></div>
+        <details class="corpo" style="border-top:1px solid var(--line)"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600">Ver como lista (mapa e linha do dia)</summary>
+          <table class="tabela"><caption class="sr">Técnicos hoje</caption><thead><tr><th scope="col">Técnico</th><th scope="col">Bairro</th><th scope="col">Agora</th><th scope="col">Próxima</th></tr></thead>
+            <tbody><tr><td>Ana Ribeiro</td><td>Centro</td><td>Em atendimento · OS 815</td><td>13:00 · OS 820</td></tr><tr><td>Bruno Lima</td><td>Jardim América</td><td>A caminho · OS 816</td><td>15:00 · OS 822</td></tr><tr><td>Caio Souza</td><td>Vila Nova</td><td>Atrasado · OS 813 (sem check-in)</td><td>—</td></tr><tr><td>Diego Alves</td><td>Parque das Flores</td><td>Livre · concluiu OS 809</td><td>14:00 · OS 821 (aguardando material)</td></tr></tbody></table>
+        </details>
       </section>
     </div>
 
-    <section class="card" style="margin-top:var(--s-4)" aria-labelledby="al"><header><h2 id="al">Precisa de você agora</h2><span class="selo bloqueio">3</span></header>
+    <section class="card" style="margin-top:var(--s-4)" aria-labelledby="al"><header><h2 id="al">Precisa de você agora</h2><span class="selo bloqueio">3 alertas</span></header>
       <ul class="alertas">
-        <li class="faixa st-bloqueio"><span><b>Caio Souza</b> não fez check-in da OS 813 (previsto 09:00)</span><a class="btn btn-fantasma" href="#">Ligar / reagendar</a></li>
-        <li class="faixa st-atencao"><span><b>OS 821</b>: filtro 30×40 sem saldo para a visita das 14:00</span><a class="btn btn-fantasma" href="#">Ver material</a></li>
-        <li class="faixa st-planejado"><span><b>3 visitas</b> na fila sem técnico para amanhã</span><a class="btn btn-fantasma" href="#">Programar</a></li>
+        <li class="faixa st-bloqueio"><span><span class="sr">Atrasado: </span><span aria-hidden="true">! </span><b>Caio Souza</b> não fez check-in da OS 813 (previsto 09:00)</span><a class="btn btn-fantasma" href="#">Ligar / reagendar<span class="sr"> — Caio, OS 813</span></a></li>
+        <li class="faixa st-atencao"><span><span class="sr">Atenção: </span><span aria-hidden="true">⚠ </span><b>OS 821</b>: filtro 30×40 sem saldo para a visita das 14:00</span><a class="btn btn-fantasma" href="#">Ver material<span class="sr"> — OS 821</span></a></li>
+        <li class="faixa st-planejado"><span><span class="sr">Planejamento: </span><b>3 visitas</b> na fila sem técnico para amanhã</span><a class="btn btn-fantasma" href="#">Programar<span class="sr"> as 3 visitas sem técnico</span></a></li>
       </ul>
     </section>
   </main>

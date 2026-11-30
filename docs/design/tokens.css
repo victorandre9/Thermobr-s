@@ -20,6 +20,7 @@
   --bg-page: #F3F8FB; --bg-surface: var(--c-white); --bg-sunken: var(--c-n-50);
   --text: var(--c-n-900); --text-2: var(--c-n-700); --text-muted: var(--c-n-500); --text-on-dark: #FFFFFF;
   --line: var(--c-n-200); --line-strong: var(--c-n-300);
+  --line-control: #7A8DA1; /* borda de controles: ≥ 3:1 no branco (WCAG 1.4.11) — divisórias continuam em --line */
   --action: var(--c-navy-800); --action-hover: var(--c-navy-700); --accent: var(--c-ice-600); --focus: var(--c-ice-500);
   --st-planejado: var(--c-ice-600); --st-andamento: var(--c-navy-600); --st-feito: var(--c-ok-600); --st-atencao: var(--c-warn-600); --st-bloqueio: var(--c-bad-600);
 

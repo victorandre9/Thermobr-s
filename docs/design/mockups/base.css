@@ -7,7 +7,7 @@ body { margin: 0; font-family: var(--font); font-size: var(--fs-md); line-height
 h1, h2, h3 { margin: 0; line-height: var(--lh-tight); text-wrap: balance; }
 p, li, dd { text-wrap: pretty; }
 .num { font-variant-numeric: tabular-nums; }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--r-sm); }
+:focus-visible { outline: 3px solid var(--c-navy-800); outline-offset: 2px; box-shadow: 0 0 0 5px #fff; border-radius: var(--r-sm); } /* anel duplo: visível no branco, no navy e ao sol */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 img { outline: 1px solid rgba(0,0,0,.1); outline-offset: -1px; }
 
@@ -41,7 +41,7 @@ body.editando [data-editavel] { outline: 1px dashed var(--c-ice-500); outline-of
 /* campos */
 .campo { display: grid; gap: 6px; }
 .campo label, .rotulo { font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--text-2); }
-.input, .select { width: 100%; min-height: var(--hit-min); padding: 0 var(--s-3); border: 1px solid var(--line-strong); border-radius: var(--r-md); background: #fff; font: inherit; color: var(--text); }
+.input, .select { width: 100%; min-height: var(--hit-min); padding: 0 var(--s-3); border: 1px solid var(--line-control); border-radius: var(--r-md); background: #fff; font: inherit; color: var(--text); }
 .input:focus, .select:focus { border-color: var(--focus); }
 .dica { font-size: var(--fs-xs); color: var(--text-muted); }
 .grade { display: grid; gap: var(--s-3); }
@@ -55,11 +55,14 @@ body.editando [data-editavel] { outline: 1px dashed var(--c-ice-500); outline-of
 .btn-primario { background: var(--action); color: #fff; box-shadow: 0 6px 14px -6px rgba(16,34,56,.5); }
 .btn-primario:hover { background: var(--action-hover); }
 .btn-ok { background: var(--c-ok-600); color: #fff; }
-.btn-fantasma { background: #fff; border-color: var(--line-strong); color: var(--text); }
+.btn-fantasma { background: #fff; border-color: var(--line-control); color: var(--text); }
 .btn-grande { min-height: 52px; padding: 0 var(--s-6); font-size: var(--fs-lg); }
 
 /* chips e selos */
-.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 var(--s-3); border-radius: var(--r-pill); border: 1px solid var(--line-strong); background: #fff; font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 var(--s-3); border-radius: var(--r-pill); border: 1px solid var(--line-control); background: #fff; font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+.chip:has(input) { position: relative; } .chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.chip:has(input:checked) { background: var(--c-navy-800); border-color: var(--c-navy-800); color: #fff; }
+.chip:has(input:focus-visible) { outline: 3px solid var(--c-navy-800); outline-offset: 2px; box-shadow: 0 0 0 5px #fff; }
 .chip[aria-pressed="true"] { background: var(--c-navy-800); border-color: var(--c-navy-800); color: #fff; }
 .selo { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--r-pill); font-size: var(--fs-xs); font-weight: var(--fw-semibold); border: 1px solid transparent; white-space: nowrap; }
 .selo.ok { background: var(--c-ok-100); color: var(--c-ok-700); } .selo.atencao { background: var(--c-warn-100); color: var(--c-warn-700); }
@@ -77,3 +80,15 @@ body.editando [data-editavel] { outline: 1px dashed var(--c-ice-500); outline-of
 .tabela td { padding: var(--s-3); border-bottom: 1px solid var(--line); vertical-align: middle; }
 .tabela td.num, .tabela th.num { text-align: right; }
 .icone { width: 18px; height: 18px; flex: none; }
+
+/* pular para o conteúdo e menu em telas estreitas */
+.pular { position: absolute; left: 8px; top: -60px; z-index: 60; padding: 10px 14px; background: var(--c-navy-800); color: #fff; border-radius: var(--r-md); }
+.pular:focus { top: 52px; }
+.menu-bt { display: none; }
+@media (max-width: 900px) { .menu-bt { display: inline-flex; } .app.menu-aberto .nav { display: block; } }
+/* contraste forçado: status não pode depender de fundo */
+@media (forced-colors: active) {
+  .faixa::before { forced-color-adjust: none; background: CanvasText; }
+  .chip[aria-pressed="true"], .chip:has(input:checked) { outline: 3px solid CanvasText; }
+}
+@media (prefers-contrast: more) { :root { --line: var(--c-n-500); --text-muted: var(--c-n-700); } }
