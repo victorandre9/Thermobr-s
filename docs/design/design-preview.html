@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tokens Polar OS</title>
+<link rel="stylesheet" href="mockups/base.css">
+<style>
+  .w { max-width: 1100px; margin: 0 auto; padding: var(--s-6) var(--s-4); display: grid; gap: var(--s-5); }
+  .sw { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s-3); }
+  .sw div { border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; background: #fff; font-size: var(--fs-xs); }
+  .sw i { display: block; height: 56px; }
+  .sw span { display: block; padding: 6px 8px; font-variant-numeric: tabular-nums; }
+  .linha { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; }
+  .bt { min-height: var(--hit-campo); padding: 0 var(--s-6); border-radius: var(--r-lg); border: 0; font: inherit; font-size: var(--fsc-md); font-weight: 700; color: #fff; background: var(--c-navy-800); }
+</style>
+</head>
+<body>
+<main class="w" data-raiz>
+  <h1 style="font-size:var(--fs-2xl)">Polar OS — tokens v2 “frio utilitário”</h1>
+  <section class="card"><header><h2>Cores</h2></header><div class="corpo sw">
+    <div><i style="background:var(--c-navy-800)"></i><span>navy-800 #102238 · ação</span></div>
+    <div><i style="background:var(--c-ice-600)"></i><span>ice-600 #1C6FA6 · destaque</span></div>
+    <div><i style="background:var(--c-ice-500)"></i><span>ice-500 #2A8BC8 · foco</span></div>
+    <div><i style="background:var(--c-ice-100)"></i><span>ice-100 #E4F2FB</span></div>
+    <div><i style="background:var(--c-n-500)"></i><span>n-500 #5F6E80 · texto 2º</span></div>
+    <div><i style="background:var(--c-n-200)"></i><span>n-200 #DCE7EF · linha</span></div>
+    <div><i style="background:var(--c-ok-600)"></i><span>ok-600 #187B51</span></div>
+    <div><i style="background:var(--c-warn-600)"></i><span>warn-600 #A35A00</span></div>
+    <div><i style="background:var(--c-bad-600)"></i><span>bad-600 #C62828</span></div>
+  </div></section>
+  <section class="card"><header><h2>Faixa térmica de status (sempre com texto)</h2></header><div class="corpo grade g2">
+    <div class="faixa st-planejado">Planejado / a caminho</div><div class="faixa st-andamento">Em atendimento</div>
+    <div class="faixa st-feito">Concluído</div><div class="faixa st-atencao">Atenção (aguardando material)</div><div class="faixa st-bloqueio">Bloqueio (atrasado)</div>
+  </div></section>
+  <section class="card"><header><h2>Tipografia</h2></header><div class="corpo grade g2">
+    <div><b>Gestor</b><p style="font-size:24px;margin:4px 0">24 Título</p><p style="font-size:16px;margin:4px 0">16 Seção</p><p style="font-size:14px;margin:4px 0">14 Corpo</p><p style="font-size:12px;margin:4px 0">12 Legenda</p></div>
+    <div><b>Campo (técnico)</b><p style="font-size:28px;margin:4px 0">28 Hora</p><p style="font-size:20px;margin:4px 0">20 Botão XL</p><p style="font-size:17px;margin:4px 0">17 Corpo</p><p style="font-size:15px;margin:4px 0">15 Mínimo</p></div>
+  </div></section>
+  <section class="card"><header><h2>Controles</h2></header><div class="corpo grade">
+    <div class="linha"><button class="btn btn-primario">Gestor 44 px</button><button class="btn btn-fantasma">Secundário</button><button class="chip" aria-pressed="true">Chip ativo</button><button class="chip" aria-pressed="false">Chip</button></div>
+    <div class="linha"><span class="selo ok">Concluída</span><span class="selo atencao">Sem saldo</span><span class="selo bloqueio">Atrasada</span><span class="selo info">Próxima</span><span class="selo neutro">Autônomo</span></div>
+    <div class="linha"><button class="bt">Técnico 56 px</button><button class="bt" style="min-height:64px;background:var(--c-ok-600)">Ação principal 64 px</button></div>
+  </div></section>
+</main>
+<script src="mockups/editor.js"></script>
+</body>
+</html>
