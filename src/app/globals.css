@@ -20,7 +20,7 @@
   --color-warn-soft: #FFF3DC;
   --color-bad: #C62828;
   --color-bad-soft: #FDECEC;
-  --color-muted: #657486;
+  --color-muted: #5f6e80; /* escurecido levemente: contraste AA (4,5:1) sobre o fundo gelo */
   --color-line: #DCE7EF;
   --color-line-strong: #C3D5E2;
   --color-page: #F3F8FB;

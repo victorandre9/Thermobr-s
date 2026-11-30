@@ -62,7 +62,7 @@ export function ListaCandidatos({ dados, carregando, erro, selecionados, respons
         <ul className="space-y-2" aria-describedby={idErro}>{dados.candidatos.map((c, i) => {
           const marcado = selecionados.includes(c.profissionalId);
           return (
-            <li key={c.profissionalId} className={`rounded-2xl border p-3 ${c.elegivel ? "border-white bg-white/60" : "border-line bg-surface-2/60 opacity-80"}`}>
+            <li key={c.profissionalId} className={`rounded-2xl border p-3 ${c.elegivel ? "border-white bg-white/60" : "border-line bg-surface-2/60"}`}>
               <div className="flex flex-wrap items-center gap-3">
                 <label className="flex items-center gap-2 font-semibold text-navy"><input type="checkbox" checked={marcado} onChange={(e) => marcar(c.profissionalId, e.target.checked)} />{c.nome}</label>
                 <Badge tom="neutro" icone={false}>{c.vinculo === "autonomo" ? "Autônomo" : "Equipe própria"}</Badge>
