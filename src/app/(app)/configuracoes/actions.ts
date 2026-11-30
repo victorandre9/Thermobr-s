@@ -10,6 +10,7 @@ import { configurarCategoria } from "@/server/services/financeiro";
 import { definirDataCorte, definirPoliticaFinanceira, salvarParametros } from "@/server/services/implantacao";
 import { salvarFornecedor } from "@/server/services/cadastros";
 import { salvarCompetencia } from "@/server/services/competencias";
+import { salvarTipoServico } from "@/server/services/tipos-servico";
 import { executarRotina, type NomeRotina } from "@/server/services/rotinas";
 import { exigirCtx } from "@/server/auth/sessao";
 import { exigir } from "@/server/auth/contexto";
@@ -88,4 +89,13 @@ export async function acaoCompetencia(_: EstadoAcao, fd: FormData) {
     await salvarCompetencia(tx, ctx, id, { nome: req(fd, "nome", "nome"), codigo: txt(fd, "codigo") ?? undefined, ativo: fd.get("ativo") !== "0" });
     return id ? "Competência atualizada." : "Competência cadastrada.";
   }, ["/configuracoes/competencias", "/configuracoes/profissionais"]);
+}
+
+export async function acaoTipoServico(_: EstadoAcao, fd: FormData) {
+  return executar(async (tx, ctx) => {
+    const id = txt(fd, "id");
+    const kit = Array.from({ length: 8 }, (_, i) => ({ materialId: txt(fd, `kit${i}_material`) ?? "", quantidade: txt(fd, `kit${i}_qtd`) ?? "" })).filter((k) => k.materialId);
+    await salvarTipoServico(tx, ctx, id, { nome: req(fd, "nome", "nome"), competencias: lista(fd, "competencias"), qtdProfissionais: int(fd, "qtdProfissionais") ?? 1, duracaoMin: int(fd, "duracaoMin") ?? 120, ativo: fd.get("ativo") !== "0", kit, versao: int(fd, "versao") ?? undefined });
+    return id ? "Tipo de serviço atualizado." : "Tipo de serviço cadastrado.";
+  }, ["/configuracoes/tipos-servico", "/os/nova"]);
 }

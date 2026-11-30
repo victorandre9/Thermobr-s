@@ -353,6 +353,8 @@ export const ordemServico = pgTable("ordem_servico", {
   /** Requisitos para recomendação de técnicos (cadastrados pelo escritório). */
   competenciasExigidas: jsonb("competencias_exigidas").$type<string[]>().notNull().default([]),
   qtdProfissionais: smallint("qtd_profissionais").notNull().default(1),
+  /** Tipo de serviço usado na criação (o kit é COPIADO para os itens; mudar o tipo depois não altera a OS). */
+  tipoServicoId: uuid("tipo_servico_id").references(() => tipoServico.id),
   /** Controle de concorrência otimista: edição com versão antiga é rejeitada. */
   versao: integer("versao").notNull().default(0),
   ultimoAvancoEm: ts("ultimo_avanco_em").notNull().defaultNow(),
@@ -715,6 +717,30 @@ export const material = pgTable("material", {
   ativo: boolean("ativo").notNull().default(true),
   versao: integer("versao").notNull().default(0),
 }, (t) => [uniqueIndex("material_codigo_uq").on(t.empresaId, t.codigo)]);
+
+/**
+ * Tipo de serviço: modelo que preenche competências, nº de técnicos, duração e kit de material na Nova OS.
+ * O kit é copiado para os itens da OS na criação (edições posteriores do tipo não alteram OS existentes).
+ */
+export const tipoServico = pgTable("tipo_servico", {
+  id: id(),
+  empresaId: empresaId(),
+  nome: text("nome").notNull(),
+  competencias: jsonb("competencias").$type<string[]>().notNull().default([]),
+  qtdProfissionais: smallint("qtd_profissionais").notNull().default(1),
+  duracaoMin: integer("duracao_min").notNull().default(120),
+  ativo: boolean("ativo").notNull().default(true),
+  versao: integer("versao").notNull().default(0),
+  criadoEm: criadoEm(),
+}, (t) => [uniqueIndex("tipo_servico_nome_uq").on(t.empresaId, sql`lower(${t.nome})`)]);
+
+export const tipoServicoKitItem = pgTable("tipo_servico_kit_item", {
+  id: id(),
+  tipoServicoId: uuid("tipo_servico_id").notNull().references(() => tipoServico.id),
+  materialId: uuid("material_id").notNull().references(() => material.id),
+  quantidade: qtd("quantidade").notNull(),
+  ordem: smallint("ordem").notNull().default(0),
+}, (t) => [uniqueIndex("tipo_servico_kit_uq").on(t.tipoServicoId, t.materialId)]);
 
 /**
  * Posições de saldo: almoxarifado, veículo (custódia móvel), profissional (custódia), segregado (quarentena),
