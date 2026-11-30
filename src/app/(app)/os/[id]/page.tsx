@@ -104,7 +104,7 @@ export default async function DetalheOS({ params }: { params: Promise<{ id: stri
             )}
           </Card>
 
-          {operacional && <Card titulo="Visitas" pad={false}>
+          {operacional && <div id="visitas" className="scroll-mt-20"><Card titulo="Visitas" pad={false}>
             {d.visitas.length === 0 ? <Vazio titulo="Nenhuma visita">Crie uma visita para programar o atendimento.</Vazio> : (
               <ul className="divide-y divide-line">{d.visitas.map((v) => {
                 const pr = prontidoes.find((p) => p.id === v.id)?.p;
@@ -126,7 +126,7 @@ export default async function DetalheOS({ params }: { params: Promise<{ id: stri
                 );
               })}</ul>
             )}
-          </Card>}
+          </Card></div>}
 
           <Card titulo="Serviços e peças">
             {d.itens.length === 0 ? <p className="text-[13px] text-muted">Nenhum item.</p> : (

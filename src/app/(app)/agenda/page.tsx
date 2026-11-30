@@ -71,11 +71,11 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<R
       </Card>
       {pode(ctx, "agenda.gerenciar") && (
         <div className="grid gap-5 lg:grid-cols-2">
-          <Card titulo={`Visitas a programar (${fila.length})`}>
-            {fila.length === 0 ? <p className="text-[13px] text-muted">Nenhuma visita aguardando data.</p> : <ul className="space-y-2">{fila.map((v) => (
+          <div id="sem-tecnico" className="scroll-mt-20"><Card titulo={`Sem técnico — visitas a programar (${fila.length})`}>
+            {fila.length === 0 ? <p className="text-[13px] text-muted">Nenhuma visita aguardando data e técnico.</p> : <ul className="space-y-2">{fila.map((v) => (
               <li key={v.id} className="flex items-center justify-between gap-2 text-[13px]"><span><b>OS {v.osNumero}</b> · visita {v.sequencia} · {v.clienteNome} <Prioridade p={v.prioridade} /></span><Link className="btn btn-primary btn-sm" href={`/os/${v.osId}/programar?visitaId=${v.id}`}>Programar</Link></li>
             ))}</ul>}
-          </Card>
+          </Card></div>
           <Card titulo="Registrar indisponibilidade">
             <ActionForm action={acaoIndisponibilidade} className="grid gap-2 sm:grid-cols-2" resetar>
               <select name="profissionalId" className="select sm:col-span-2" required aria-label="Profissional"><option value="">Profissional…</option>{(await listarProfissionais(db, ctx, { somenteAtivos: true })).map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</select>

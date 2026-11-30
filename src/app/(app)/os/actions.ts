@@ -68,8 +68,9 @@ export async function acaoNovaVisita(_: EstadoAcao, fd: FormData) {
   return executar(async (tx, ctx) => {
     const dia = txt(fd, "dia"); const hi = txt(fd, "horaInicio"); const hf = txt(fd, "horaFim"); const equipe = lista(fd, "profissionais");
     const agendar = dia && hi && hf && equipe.length;
-    await criarVisita(tx, ctx, id, { instrucoes: txt(fd, "instrucoes"), ...(agendar ? { inicio: instanteSP(dia!, hi!), fim: instanteSP(dia!, hf!), equipe: { profissionalIds: equipe, responsavelId: txt(fd, "responsavelId"), veiculoId: txt(fd, "veiculoId"), ferramentaIds: lista(fd, "ferramentas") } } : {}) });
-    return agendar ? "Visita criada e agendada." : "Visita criada (sem agendamento).";
+    const v = await criarVisita(tx, ctx, id, { instrucoes: txt(fd, "instrucoes"), ...(agendar ? { inicio: instanteSP(dia!, hi!), fim: instanteSP(dia!, hf!), equipe: { profissionalIds: equipe, responsavelId: txt(fd, "responsavelId"), veiculoId: txt(fd, "veiculoId"), ferramentaIds: lista(fd, "ferramentas") } } : {}) });
+    // sem data: vai direto para a programação desta visita (CP-01)
+    return agendar ? "Visita criada e agendada." : { msg: "Visita criada. Escolha data e técnicos.", redirecionar: `/os/${id}/programar?visitaId=${v.id}` };
   }, [`/os/${id}`, "/agenda"]);
 }
 export async function acaoAgendar(_: EstadoAcao, fd: FormData) {
@@ -77,7 +78,8 @@ export async function acaoAgendar(_: EstadoAcao, fd: FormData) {
   return executar(async (tx, ctx) => {
     await agendarVisita(tx, ctx, req(fd, "visitaId"), instanteSP(req(fd, "dia", "dia"), req(fd, "horaInicio", "início")), instanteSP(req(fd, "dia"), req(fd, "horaFim", "fim")),
       { profissionalIds: lista(fd, "profissionais"), responsavelId: txt(fd, "responsavelId"), veiculoId: txt(fd, "veiculoId"), ferramentaIds: lista(fd, "ferramentas") }, txt(fd, "motivo"));
-    return "Agenda atualizada.";
+    // volta para a OS, na seção de visitas/material (CP-02)
+    return { msg: "Agenda atualizada.", redirecionar: `/os/${id}#visitas` };
   }, [`/os/${id}`, "/agenda"]);
 }
 export async function acaoCancelarVisita(_: EstadoAcao, fd: FormData) {

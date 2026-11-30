@@ -169,7 +169,7 @@ export async function visitasSemAgenda(dbx: DBOrTx, ctx: Ctx) {
   exigir(ctx, "agenda.gerenciar");
   return dbx.select({ id: visita.id, osId: ordemServico.id, osNumero: ordemServico.numero, sequencia: visita.sequencia, tipo: visita.tipo, clienteNome: cliente.nome, descricao: ordemServico.descricao, prioridade: ordemServico.prioridade })
     .from(visita).innerJoin(ordemServico, eq(ordemServico.id, visita.osId)).innerJoin(cliente, eq(cliente.id, ordemServico.clienteId))
-    .where(and(eq(visita.empresaId, ctx.empresaId), eq(visita.situacao, "nao_agendada"))).orderBy(asc(ordemServico.numero));
+    .where(and(eq(visita.empresaId, ctx.empresaId), eq(visita.situacao, "nao_agendada"), sql`${ordemServico.etapa} not in ('encerrada','cancelada')`)).orderBy(asc(ordemServico.numero));
 }
 
 /** Visitas do técnico logado num intervalo (tela "Minhas visitas"). */

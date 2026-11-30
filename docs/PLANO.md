@@ -152,7 +152,7 @@ Decisões aprovadas pelo Victor (2026-11-30): D1–D4 do council e Q1–Q8 com a
 - [x] PR-3b Entrega e prontidão por visita (entrega nunca consome reserva de outra visita; só entregue e confirmado conta como pronto)
 - [x] PR-4 Recomendação por requisitos + recálculo automático (programar sem "Verificar" nem campos ocultos; leituras GET em /api/os/recomendacao, /api/clientes/[id]/opcoes, /api/materiais/disponibilidade)
 - [x] PR-5 `criarOSCompleta` (tudo ou nada; idempotente pela chave do envio; erro de conflito aponta a seção da equipe)
-- [ ] PR-6 Fila "Sem técnico" + "Nova visita" abre a programação
+- [x] PR-6 Fila "Sem técnico" (agenda, sem OS encerradas/canceladas) + "Nova visita" abre a programação + agendar volta para a OS
 - [ ] PR-7a/7b Tela única "Nova OS"
 - [ ] PR-8 Dados demo + Playwright + E2E
 - [ ] PR-9 Documentação final
