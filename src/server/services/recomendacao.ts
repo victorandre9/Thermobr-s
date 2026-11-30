@@ -11,6 +11,7 @@ import { qc } from "../db/sql";
 import { agendaReserva, clienteLocal, ferramenta, ordemServico, osEquipamento, profissional, recursoReserva, visita, veiculo } from "../db/schema";
 import { type Ctx, exigir } from "../auth/contexto";
 import { ErroAcesso } from "../erros";
+import { normalizarCompetencias } from "./competencias";
 import { diaSP, intervaloDiaSP } from "@/lib/datas";
 
 export interface Candidato {
@@ -23,7 +24,7 @@ export async function recomendarTecnicos(dbx: DBOrTx, ctx: Ctx, osId: string, in
   const [o] = await dbx.select().from(ordemServico).where(and(eq(ordemServico.id, osId), eq(ordemServico.empresaId, ctx.empresaId)));
   if (!o) throw new ErroAcesso();
   const [local] = o.localId ? await dbx.select().from(clienteLocal).where(eq(clienteLocal.id, o.localId)) : [null];
-  const exigidas = o.competenciasExigidas ?? [];
+  const exigidas = normalizarCompetencias(o.competenciasExigidas ?? []);
   const avisosGerais: string[] = [];
   if (!exigidas.length) avisosGerais.push("A OS não tem competências exigidas cadastradas: a adequação técnica não foi verificada.");
   const regiaoLocal = [local?.bairro, local?.cidade].filter(Boolean).map((x) => x!.trim().toLowerCase());
@@ -60,7 +61,7 @@ export async function recomendarTecnicos(dbx: DBOrTx, ctx: Ctx, osId: string, in
     const ocOutras = ocupados.filter((x) => x.p === p.id && !(recursos.visitaId && x.visitaId === recursos.visitaId));
     if (ocOutras.some((x) => x.tipo === "indisponibilidade")) impedimentos.push("Indisponível no período (ausência registrada).");
     if (ocOutras.some((x) => x.tipo === "visita")) impedimentos.push("Já reservado em outra visita no intervalo.");
-    const comp = p.competencias ?? [];
+    const comp = normalizarCompetencias(p.competencias ?? []);
     const faltam = exigidas.filter((c) => !comp.includes(c));
     if (exigidas.length && faltam.length) impedimentos.push(`Sem competência cadastrada: ${faltam.join(", ")}.`);
     if (exigidas.length && !faltam.length) motivos.push(`Possui as competências exigidas (${exigidas.join(", ")}).`);

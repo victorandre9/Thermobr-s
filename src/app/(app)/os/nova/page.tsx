@@ -9,13 +9,15 @@ import { ActionForm, Enviar } from "@/components/action-form";
 import { Card, Campo, PageHeader } from "@/components/ui";
 import { OS_ORIGENS, PRIORIDADES, UNIDADE_LABEL } from "@/lib/dominio";
 import { acaoCriarOS } from "../actions";
+import { listarCompetencias } from "@/server/services/competencias";
+import { SeletorCompetencias } from "@/components/seletor-competencias";
 
 export const metadata = { title: "Nova OS" };
 
 export default async function NovaOS({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const ctx = await exigirCtx(); exigir(ctx, "os.gerenciar");
   const sp = await searchParams;
-  const clientes = await opcoesClientes(db, ctx);
+  const [clientes, catalogo] = await Promise.all([opcoesClientes(db, ctx), listarCompetencias(db, ctx)]);
   const cid = sp.clienteId && clientes.some((c) => c.id === sp.clienteId) ? sp.clienteId : null;
   const [locais, contatos, eqs, contratos, oss] = cid ? await Promise.all([
     db.select().from(clienteLocal).where(eq(clienteLocal.clienteId, cid)), db.select().from(clienteContato).where(eq(clienteContato.clienteId, cid)),
@@ -50,7 +52,7 @@ export default async function NovaOS({ searchParams }: { searchParams: Promise<R
               {eqs.length === 0 ? <p className="hint">Cliente sem equipamentos cadastrados.</p> : <div className="grid gap-1 sm:grid-cols-2">{eqs.map((e) => <label key={e.id} className="flex items-center gap-2 text-[13.5px]"><input type="checkbox" name="equipamentos" value={e.id} />{[e.identificacao, e.tipo, e.marca, e.modelo].filter(Boolean).join(" · ")}</label>)}</div>}
             </fieldset>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <Campo rotulo="Competências exigidas (separadas por vírgula)" nome="competencias" dica="Usadas na recomendação de técnicos. Ex.: split, vrf, eletrica"><input id="competencias" name="competencias" className="input" /></Campo>
+              <SeletorCompetencias catalogo={catalogo} legenda="Competências exigidas (usadas na recomendação de técnicos)" />
               <Campo rotulo="Profissionais necessários" nome="qtdProfissionais"><input id="qtdProfissionais" name="qtdProfissionais" type="number" min={1} max={10} defaultValue={1} className="input" /></Campo>
             </div>
             <div className="mt-4"><Campo rotulo="Observações internas" nome="observacoes"><textarea id="observacoes" name="observacoes" rows={2} className="textarea" /></Campo></div>

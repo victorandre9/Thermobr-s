@@ -9,6 +9,7 @@ import { salvarModeloChecklist } from "@/server/services/veiculos";
 import { configurarCategoria } from "@/server/services/financeiro";
 import { definirDataCorte, definirPoliticaFinanceira, salvarParametros } from "@/server/services/implantacao";
 import { salvarFornecedor } from "@/server/services/cadastros";
+import { salvarCompetencia } from "@/server/services/competencias";
 import { executarRotina, type NomeRotina } from "@/server/services/rotinas";
 import { exigirCtx } from "@/server/auth/sessao";
 import { exigir } from "@/server/auth/contexto";
@@ -40,7 +41,7 @@ export async function acaoProfissional(_: EstadoAcao, fd: FormData) {
   return executar(async (tx, ctx) => {
     const id = txt(fd, "id");
     if (!id) { await U.criarProfissional(tx, ctx, { nome: req(fd, "nome", "nome"), vinculo: req(fd, "vinculo") as "autonomo", funcao: txt(fd, "funcao") ?? "tecnico", telefone: txt(fd, "telefone") }); return "Profissional cadastrado."; }
-    await U.atualizarProfissional(tx, ctx, id, { vinculo: (txt(fd, "vinculo") ?? undefined) as "autonomo" | undefined, funcao: txt(fd, "funcao") ?? undefined, telefone: txt(fd, "telefone"), competencias: split(txt(fd, "competencias")), regioes: split(txt(fd, "regioes")), ativo: fd.get("ativo") !== "0" }, txt(fd, "motivo") ?? undefined);
+    await U.atualizarProfissional(tx, ctx, id, { vinculo: (txt(fd, "vinculo") ?? undefined) as "autonomo" | undefined, funcao: txt(fd, "funcao") ?? undefined, telefone: txt(fd, "telefone"), competencias: fd.has("competencias_form") ? lista(fd, "competencias") : undefined, regioes: split(txt(fd, "regioes")), ativo: fd.get("ativo") !== "0" }, txt(fd, "motivo") ?? undefined);
     return "Profissional atualizado.";
   }, C);
 }
@@ -79,4 +80,12 @@ export async function acaoRotina(_: EstadoAcao, fd: FormData): Promise<EstadoAca
   const ctx = await exigirCtx();
   try { exigir(ctx, "configuracao.gerenciar"); const r = await executarRotina(db, String(fd.get("rotina")) as NomeRotina, ctx.empresaId, `usuario:${ctx.usuarioId}`); return { ok: r.status !== "erro", msg: `Resultado: ${r.status}`, erro: r.status === "erro" ? `Falhou: ${(r as { mensagem?: string }).mensagem}` : undefined }; }
   catch (e) { return { ok: false, erro: (e as Error).message }; }
+}
+
+export async function acaoCompetencia(_: EstadoAcao, fd: FormData) {
+  return executar(async (tx, ctx) => {
+    const id = txt(fd, "id");
+    await salvarCompetencia(tx, ctx, id, { nome: req(fd, "nome", "nome"), codigo: txt(fd, "codigo") ?? undefined, ativo: fd.get("ativo") !== "0" });
+    return id ? "Competência atualizada." : "Competência cadastrada.";
+  }, ["/configuracoes/competencias", "/configuracoes/profissionais"]);
 }

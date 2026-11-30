@@ -146,6 +146,19 @@ export const profissional = pgTable("profissional", {
   criadoEm: criadoEm(),
 }, (t) => [uniqueIndex("profissional_usuario_uq").on(t.usuarioId), index("profissional_empresa_idx").on(t.empresaId)]);
 
+/**
+ * Catálogo de competências (lista fechada). `codigo` é o valor gravado em
+ * profissional.competencias, ordem_servico.competencias_exigidas e tipo_servico.competencias.
+ */
+export const competencia = pgTable("competencia", {
+  id: id(),
+  empresaId: empresaId(),
+  codigo: text("codigo").notNull(),
+  nome: text("nome").notNull(),
+  ativo: boolean("ativo").notNull().default(true),
+  criadoEm: criadoEm(),
+}, (t) => [uniqueIndex("competencia_codigo_uq").on(t.empresaId, t.codigo)]);
+
 // ---------------------------------------------------------------------------
 // Clientes, contatos, locais, equipamentos, fornecedores
 // ---------------------------------------------------------------------------

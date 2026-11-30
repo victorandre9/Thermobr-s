@@ -21,8 +21,8 @@ export async function acaoCriarOS(_: EstadoAcao, fd: FormData) {
   return executar(async (tx, ctx) => {
     const itens = [0, 1, 2, 3, 4].map((i) => itemDe(fd, `item${i}_`)).filter((x): x is ItemOS => !!x);
     const os = await criarOS(tx, ctx, { origem: req(fd, "origem", "origem") as "avulso", clienteId: req(fd, "clienteId", "cliente"), localId: txt(fd, "localId"), contatoId: txt(fd, "contatoId"), descricao: req(fd, "descricao", "descrição"), prioridade: txt(fd, "prioridade") ?? "normal", observacoes: txt(fd, "observacoes"), contratoId: txt(fd, "contratoId"), osOrigemId: txt(fd, "osOrigemId"), equipamentos: lista(fd, "equipamentos"), itens, aprovada: bool(fd, "aprovada") || undefined });
-    const comp = txt(fd, "competencias"); const qtd = int(fd, "qtdProfissionais");
-    if (comp || qtd) await atualizarOS(tx, ctx, os.id, { competenciasExigidas: comp ? comp.split(",").map((x) => x.trim().toLowerCase()).filter(Boolean) : [], qtdProfissionais: qtd ?? 1 });
+    const comp = lista(fd, "competencias"); const qtd = int(fd, "qtdProfissionais");
+    if (comp.length || qtd) await atualizarOS(tx, ctx, os.id, { competenciasExigidas: comp, qtdProfissionais: qtd ?? 1 });
     return { msg: `OS ${os.numero} criada.`, redirecionar: `/os/${os.id}` };
   }, ["/os"]);
 }
@@ -30,10 +30,9 @@ export async function acaoCriarOS(_: EstadoAcao, fd: FormData) {
 export async function acaoAtualizarOS(_: EstadoAcao, fd: FormData) {
   const id = String(fd.get("osId"));
   return executar(async (tx, ctx) => {
-    const comp = txt(fd, "competencias");
     await atualizarOS(tx, ctx, id, { descricao: txt(fd, "descricao") ?? undefined, prioridade: txt(fd, "prioridade") ?? undefined, observacoes: txt(fd, "observacoes"), situacaoMaterial: txt(fd, "situacaoMaterial") ?? undefined,
       responsavelResolucaoId: txt(fd, "responsavelResolucaoId"), proximaAcao: txt(fd, "proximaAcao"), proximaAcaoEm: txt(fd, "proximaAcaoEm"), motivoEtapa: txt(fd, "motivoEtapa"),
-      competenciasExigidas: comp !== null ? comp.split(",").map((x) => x.trim().toLowerCase()).filter(Boolean) : [], qtdProfissionais: int(fd, "qtdProfissionais") ?? 1, versao: int(fd, "versao") ?? undefined });
+      ...(fd.has("competencias_form") ? { competenciasExigidas: lista(fd, "competencias") } : {}), qtdProfissionais: int(fd, "qtdProfissionais") ?? 1, versao: int(fd, "versao") ?? undefined });
     return "OS atualizada.";
   }, [`/os/${id}`]);
 }

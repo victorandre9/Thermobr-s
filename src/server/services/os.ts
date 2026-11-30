@@ -9,6 +9,7 @@ import {
 import { type Ctx, exigir, pode } from "../auth/contexto";
 import { ErroAcesso, ErroNegocio } from "../erros";
 import { auditar } from "./auditoria";
+import { normalizarCompetencias } from "./competencias";
 import { exigirAcessoOS, osDoProfissionalSQL } from "./escopo";
 import type { OsEtapa } from "@/lib/dominio";
 import { parseQtdInput, valorItem } from "@/lib/quantidade";
@@ -134,6 +135,7 @@ export async function atualizarOS(tx: DBOrTx, ctx: Ctx, osId: string, d: Partial
   if (!antes) throw new ErroAcesso();
   if (["encerrada", "cancelada"].includes(antes.etapa)) throw new ErroNegocio("OS encerrada/cancelada não pode ser editada. Abra um retorno vinculado se necessário.");
   const { equipamentos, versao: versaoEsperada, ...campos } = d;
+  if (campos.competenciasExigidas) campos.competenciasExigidas = normalizarCompetencias(campos.competenciasExigidas);
   if (versaoEsperada !== undefined && versaoEsperada !== antes.versao) throw new ErroNegocio("Este registro foi alterado por outro usuário depois que você abriu a tela. Recarregue para ver a versão atual e refaça a alteração.");
   if (campos.responsavelResolucaoId) {
     const [u] = await tx.select().from(usuario).where(and(eq(usuario.id, campos.responsavelResolucaoId), eq(usuario.empresaId, ctx.empresaId)));

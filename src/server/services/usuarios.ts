@@ -7,6 +7,7 @@ import { PERMISSOES, SOMENTE_EMPRESA, type Escopo, type Permissao } from "../aut
 import { hashSenha, validarForcaSenha } from "../auth/senha";
 import { ErroAcesso, ErroNegocio } from "../erros";
 import { auditar } from "./auditoria";
+import { normalizarCompetencias } from "./competencias";
 import { revogarTodasSessoes } from "./autenticacao";
 
 export async function listarUsuarios(dbx: DBOrTx, ctx: Ctx) {
@@ -123,6 +124,7 @@ export async function atualizarProfissional(tx: DBOrTx, ctx: Ctx, id: string, d:
   if (d.vinculo && d.vinculo !== antes.vinculo && !ehGestor(ctx)) throw new ErroAcesso("Somente o gestor altera o vínculo profissional.");
   if (d.veiculoId && (d.vinculo ?? antes.vinculo) === "autonomo") throw new ErroNegocio("Técnico autônomo não recebe veículo da empresa designado.");
   if ((d.vinculo ?? antes.vinculo) === "autonomo" && antes.veiculoId) d.veiculoId = null;
+  if (d.competencias) d.competencias = normalizarCompetencias(d.competencias);
   const [depois] = await tx.update(profissional).set(d).where(eq(profissional.id, id)).returning();
   await auditar(tx, ctx, { acao: "profissional.atualizado", entidadeTipo: "profissional", entidadeId: id, motivo, antes, depois });
   return depois;

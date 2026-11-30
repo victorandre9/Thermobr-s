@@ -20,6 +20,8 @@ import { fmtDataHora, fmtHora, hojeSP } from "@/lib/datas";
 import { centavosParaInput } from "@/lib/money";
 import { valorItem } from "@/lib/quantidade";
 import * as A from "../actions";
+import { listarCompetencias } from "@/server/services/competencias";
+import { SeletorCompetencias } from "@/components/seletor-competencias";
 
 export const metadata = { title: "OS" };
 
@@ -30,6 +32,7 @@ export default async function DetalheOS({ params }: { params: Promise<{ id: stri
   const o = d.os;
   const gerenciar = pode(ctx, "os.gerenciar"); const agenda = pode(ctx, "agenda.gerenciar");
   const operacional = pode(ctx, "agenda.ver", "empresa") || gerenciar;
+  const catalogo = gerenciar ? await listarCompetencias(db, ctx) : [];
   const [conc, posicoes, mats, autonomos, relatorios, evid, anexosOS, prontidoes, hist, obrigs, usuarios] = await Promise.all([
     pode(ctx, "material.ver", "empresa") ? conciliacaoOS(db, ctx, id) : Promise.resolve([]),
     pode(ctx, "material.movimentar") ? listarPosicoes(db, ctx) : Promise.resolve([]),
@@ -92,7 +95,7 @@ export default async function DetalheOS({ params }: { params: Promise<{ id: stri
                   <Campo rotulo="Próxima ação" nome="proximaAcao"><input id="proximaAcao" name="proximaAcao" defaultValue={o.proximaAcao ?? ""} className="input" /></Campo>
                   <Campo rotulo="Prazo da próxima ação" nome="proximaAcaoEm"><input id="proximaAcaoEm" type="date" name="proximaAcaoEm" defaultValue={o.proximaAcaoEm ?? ""} className="input" /></Campo>
                   <Campo rotulo="Motivo da situação" nome="motivoEtapa"><input id="motivoEtapa" name="motivoEtapa" defaultValue={o.motivoEtapa ?? ""} className="input" /></Campo>
-                  <Campo rotulo="Competências exigidas" nome="competencias"><input id="competencias" name="competencias" defaultValue={o.competenciasExigidas.join(", ")} className="input" /></Campo>
+                  <div className="sm:col-span-2"><input type="hidden" name="competencias_form" value="1" /><SeletorCompetencias catalogo={catalogo} selecionadas={o.competenciasExigidas} legenda="Competências exigidas" /></div>
                   <Campo rotulo="Profissionais necessários" nome="qtdProfissionais"><input id="qtdProfissionais" type="number" min={1} name="qtdProfissionais" defaultValue={o.qtdProfissionais} className="input" /></Campo>
                   <div className="sm:col-span-2"><Enviar>Salvar</Enviar><p className="hint">Se outro usuário alterou esta OS depois que você abriu a tela, a gravação é recusada para não sobrescrever.</p></div>
                 </ActionForm>

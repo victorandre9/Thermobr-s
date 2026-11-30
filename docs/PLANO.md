@@ -144,6 +144,19 @@ Princípios de consistência:
 - [x] Filtro de região na agenda e nas visitas (regiões dos técnicos + bairros dos clientes)
 - [ ] Localização (GPS) no check-in/check-out — aguardando autorização da Thermobrás (dado pessoal do funcionário)
 
+## Reformulação — OS completa em uma tela (ver `docs/reformulacao-os.md`)
+Decisões aprovadas pelo Victor (2026-11-30): D1–D4 do council e Q1–Q8 com as recomendações; Q9 (tipos/kits reais) pendente — dados demo usam exemplos.
+- [x] PR-1 Competências viram lista (catálogo, normalização Q7, seletor no profissional e na OS, recomendação sem diferenciar maiúsculas)
+- [ ] PR-2 Tipo de serviço + kit
+- [ ] PR-3a Reserva por visita (estrutura, sincronizar, liberar, cancelamentos)
+- [ ] PR-3b Entrega e prontidão por visita
+- [ ] PR-4 Recomendação por requisitos + recálculo automático
+- [ ] PR-5 `criarOSCompleta` (tudo ou nada)
+- [ ] PR-6 Fila "Sem técnico" + "Nova visita" abre a programação
+- [ ] PR-7a/7b Tela única "Nova OS"
+- [ ] PR-8 Dados demo + Playwright + E2E
+- [ ] PR-9 Documentação final
+
 ## Situação (fim desta sessão)
 - Todas as fases e itens do aditivo implementados com persistência, telas e testes (44 testes automatizados passando) e validação manual desktop/celular com dados demo.
 - Pendências externas permanecem (ver seção acima): logo em arquivo, API de pedidos Treeunfe, credenciais Neon/bucket/domínio, política de delegação financeira e estrutura real da equipe.
