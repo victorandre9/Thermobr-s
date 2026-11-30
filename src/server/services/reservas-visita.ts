@@ -182,3 +182,17 @@ export async function encerrarPendenciaKit(tx: DBOrTx, ctx: CtxMin, visitaId: st
     .where(and(eq(pendencia.empresaId, ctx.empresaId), eq(pendencia.chave, `kit:${visitaId}`), inArray(pendencia.situacao, ["aberta", "em_andamento"]))).returning({ id: pendencia.id });
   for (const p of fechadas) await encerrarNotificacoes(tx, ctx.empresaId, `pendencia:${p.id}`);
 }
+
+/** Quanto de cada material está disponível para a reserva automática (mesmas posições usadas ao reservar). */
+export async function disponivelParaKit(dbx: DBOrTx, ctx: Ctx, materialIds: string[]): Promise<Record<string, string>> {
+  exigir(ctx, "material.ver");
+  if (!materialIds.length) return {};
+  const posicoes = await posicoesDeReserva(dbx, ctx.empresaId);
+  const out: Record<string, string> = Object.fromEntries(materialIds.map((m) => [m, "0.000"]));
+  if (!posicoes.length) return out;
+  const rows = await dbx.select({ m: materialSaldo.materialId, q: materialSaldo.quantidade, r: materialSaldo.reservado }).from(materialSaldo)
+    .innerJoin(material, eq(material.id, materialSaldo.materialId))
+    .where(and(eq(material.empresaId, ctx.empresaId), inArray(materialSaldo.materialId, materialIds), inArray(materialSaldo.posicaoId, posicoes)));
+  for (const r of rows) out[r.m] = fromMilli(toMilli(out[r.m]) + toMilli(r.q) - toMilli(r.r));
+  return out;
+}
