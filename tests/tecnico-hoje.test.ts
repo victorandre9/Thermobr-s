@@ -15,6 +15,7 @@ describe("proximaEtapaVisita", () => {
     ["ajudante já chegou (agendada)", { podeConduzir: false, chegadaEm: new Date() }, null, null],
     ["em atendimento, ficha incompleta", { situacao: "em_atendimento" }, "ficha", "#ficha"],
     ["em atendimento, ficha ok sem foto", { situacao: "em_atendimento", fichasCompletas: true }, "foto", "#fotos"],
+    ["em atendimento, foto ok e material do kit pendente", { situacao: "em_atendimento", fichasCompletas: true, temFoto: true, materialPendente: true }, "material", "#material"],
     ["em atendimento, tudo pronto", { situacao: "em_atendimento", fichasCompletas: true, temFoto: true }, "encerrar", "#encerrar"],
     ["ajudante em atendimento já chegou", { situacao: "em_atendimento", podeConduzir: false, chegadaEm: new Date() }, "saida", "#participacao"],
     ["ajudante em atendimento já saiu", { situacao: "em_atendimento", podeConduzir: false, chegadaEm: new Date(), saidaEm: new Date() }, null, null],

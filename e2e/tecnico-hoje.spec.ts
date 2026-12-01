@@ -38,3 +38,17 @@ test("Visita: um botão por etapa na barra — iniciar atendimento leva a preenc
   const b = (await barra.boundingBox())!, menu = (await page.getByRole("navigation", { name: "Navegação rápida" }).boundingBox())!;
   expect(b.y + b.height).toBeLessThanOrEqual(menu.y + 1);
 });
+
+test("Material: − / + e um envio só, informado para conferência", async ({ page }) => {
+  await entrar(page, "autonomo.b@demo.polaros.local");
+  await page.locator("section[aria-labelledby=sec-agora]").getByRole("link", { name: /^(Continuar atendimento|Abrir visita)$/ }).click();
+  await page.waitForURL(/\/visitas\/[0-9a-f-]{36}/);
+  const card = page.locator("#material");
+  await expect(card).toBeVisible();
+  const mais = card.getByRole("button", { name: /^Aumentar / }).first();
+  expect((await mais.boundingBox())!.height).toBeGreaterThanOrEqual(55.5);
+  await mais.click();
+  await expect(card.locator("output").first()).not.toHaveText(/^0( |$)/);
+  await card.getByRole("button", { name: "Informar material usado" }).click();
+  await expect(page.getByText(/material\(is\) informado\(s\)\. Aguarda conferência/)).toBeVisible();
+});

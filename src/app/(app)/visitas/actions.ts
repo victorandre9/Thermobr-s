@@ -3,6 +3,7 @@ import { executar, txt, req } from "@/server/acao";
 import { checkin, checkout, registrarParticipacao, salvarExecucao, solicitarExtra, solicitarMaterial } from "@/server/services/execucao";
 import { solicitarRemarcacao } from "@/server/services/agenda";
 import { informarMovimento } from "@/server/services/materiais";
+import { informarConsumoVisita } from "@/server/services/material-tecnico";
 import type { EstadoAcao } from "@/components/action-form";
 
 const rv = (id: string) => [`/visitas/${id}`, "/"];
@@ -34,4 +35,11 @@ export async function acaoSolicitacao(_: EstadoAcao, fd: FormData) {
 export async function acaoInformarMaterial(_: EstadoAcao, fd: FormData) {
   const id = String(fd.get("visitaId"));
   return executar(async (tx, ctx) => { await informarMovimento(tx, ctx, { tipo: req(fd, "tipo") as "consumo", materialId: req(fd, "materialId", "material"), quantidade: req(fd, "quantidade", "quantidade"), osId: txt(fd, "osId"), visitaId: id, observacao: txt(fd, "observacao"), retalho: fd.get("retalho") === "on", chave: txt(fd, "_idem") }); return "Informado. Aguarda conferência do escritório."; }, rv(id));
+}
+
+/** Design PR 3: consumo do kit em um envio (cada item vira consumo informado). */
+export async function acaoInformarConsumoKit(_: EstadoAcao, fd: FormData) {
+  const id = String(fd.get("visitaId"));
+  const itens = [...fd.entries()].filter(([k]) => k.startsWith("q:")).map(([k, v]) => ({ materialId: k.slice(2), quantidade: String(v) }));
+  return executar(async (tx, ctx) => { const m = await informarConsumoVisita(tx, ctx, { visitaId: id, itens, chave: txt(fd, "_idem") }); return `${m.length} material(is) informado(s). Aguarda conferência do escritório.`; }, rv(id));
 }

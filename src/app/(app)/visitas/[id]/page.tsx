@@ -13,6 +13,9 @@ import { prontidaoVisita } from "@/server/services/prontidao";
 import { checklistDoDia } from "@/server/services/veiculos";
 import { obterConfig } from "@/server/services/config";
 import { minhaCustodia } from "@/server/services/materiais";
+import { materialDaVisita } from "@/server/services/material-tecnico";
+import { LinhaQtd } from "@/components/material-campo";
+import { passoQtd } from "@/lib/tecnico";
 import { ActionForm, Enviar } from "@/components/action-form";
 import { Aviso, Badge, Card, Campo, Qtd } from "@/components/ui";
 import { SituacaoVisita } from "@/components/status";
@@ -28,6 +31,8 @@ export default async function Visita({ params }: { params: Promise<{ id: string 
   const { id } = await params;
   const d = await obterVisitaTecnico(db, ctx, id);
   const [pr, cust, ckHoje, cfg] = await Promise.all([prontidaoVisita(db, ctx, id), ctx.profissional ? minhaCustodia(db, ctx) : Promise.resolve(null), checklistDoDia(db, ctx), obterConfig(db, ctx.empresaId)]);
+  const souDaVisita = !!ctx.profissional && d.equipe.some((e) => e.id === ctx.profissional!.id);
+  const linhasMat = souDaVisita && d.visita.situacao === "em_atendimento" ? await materialDaVisita(db, ctx, id) : [];
   const precisaChecklist = ctx.profissional?.vinculo === "proprio" && !ckHoje && cfg.veiculos.checklistSaidaObrigatorio;
   const v = d.visita;
   const minhaPart = d.participacoes.find((p) => p.profissionalId === ctx.profissional?.id);
@@ -36,7 +41,7 @@ export default async function Visita({ params }: { params: Promise<{ id: string 
   const fotosVisita = d.fotos.filter((f) => f.entidadeTipo === "visita");
   const souEquipe = !!ctx.profissional && d.equipe.some((e) => e.id === ctx.profissional!.id);
   const fichasCompletas = (d.equipamentos.length ? d.equipamentos.map((e) => e.id) : [null]).every((eid) => !!d.execucoes.find((x) => x.equipamentoId === eid)?.servicoRealizado?.trim());
-  const etapa = proximaEtapaVisita({ situacao: v.situacao, podeConduzir: d.podeConduzir, precisaChecklist: !!precisaChecklist, souEquipe, chegadaEm: minhaPart?.chegadaEm ?? null, saidaEm: minhaPart?.saidaEm ?? null, fichasCompletas, temFoto: d.fotos.length > 0 });
+  const etapa = proximaEtapaVisita({ situacao: v.situacao, podeConduzir: d.podeConduzir, precisaChecklist: !!precisaChecklist, souEquipe, chegadaEm: minhaPart?.chegadaEm ?? null, saidaEm: minhaPart?.saidaEm ?? null, fichasCompletas, temFoto: d.fotos.length > 0, materialPendente: linhasMat.some((l) => l.noKit && l.sugerido > 0n) });
   const telefone = d.contato?.telefone ?? d.cliente.telefone ?? null;
   const plataforma = plataformaDe((await headers()).get("user-agent"));
   return (
@@ -106,19 +111,29 @@ export default async function Visita({ params }: { params: Promise<{ id: string 
           <div id="fotos" className="scroll-mt-4"><Card titulo="Fotos gerais da visita"><ListaAnexos anexos={fotosVisita} /><div className="mt-2"><EnviarAnexo entidadeTipo="visita" entidadeId={id} /></div></Card></div>
 
           {cust && (
-            <Card titulo="Material utilizado / sobra" icone={PackagePlus}>
-              {cust.saldos.length === 0 ? <p className="text-[13px] text-muted">Nenhum material sob sua custódia.</p> : (
-                <ActionForm action={A.acaoInformarMaterial} className="grid gap-2 sm:grid-cols-2" resetar>{H}<input type="hidden" name="osId" value={d.os.id} />
+            <div id="material" className="scroll-mt-4"><Card titulo="Material usado" icone={PackagePlus}>
+              {linhasMat.length > 0 ? (
+                <ActionForm action={A.acaoInformarConsumoKit}>{H}
+                  <p className="text-campo-sm text-text-2">Já vem com o kit da visita. Ajuste com − / + e envie uma vez.</p>
+                  <ul className="divide-y divide-line">{linhasMat.map((l) => <LinhaQtd key={l.materialId} materialId={l.materialId} nome={l.nome} unidade={l.unidade} sugerido={Number(l.sugerido)} comigo={Number(l.comigo)} passo={Number(passoQtd(l.unidade))} noKit={l.noKit} />)}</ul>
+                  <Enviar className="btn btn-primary btn-campo mt-2" pendente="Informando…">Informar material usado</Enviar>
+                </ActionForm>
+              ) : <p className="text-campo-sm text-muted">Nenhum material do kit nem sob sua custódia.</p>}
+              {cust.saldos.length > 0 && (
+                <details className="mt-3">
+                  <summary className="flex min-h-toque cursor-pointer items-center text-campo-sm font-semibold text-ice-strong">Sobra, perda ou peça divergente</summary>
+                  <div className="mt-2"><ActionForm action={A.acaoInformarMaterial} className="grid gap-2 sm:grid-cols-2" resetar>{H}<input type="hidden" name="osId" value={d.os.id} />
                   <select name="tipo" className="select" aria-label="Tipo"><option value="consumo">Consumi no serviço</option><option value="devolucao">Sobra a devolver</option><option value="perda">Perda / dano</option><option value="segregacao">Peça divergente/danificada</option></select>
                   <select name="materialId" className="select" aria-label="Material">{cust.saldos.map((m) => <option key={m.materialId} value={m.materialId}>{m.nome} {m.especificacao ?? ""} (comigo: {Number(m.quantidade)} {m.unidade})</option>)}</select>
                   <input name="quantidade" inputMode="decimal" placeholder="Quantidade" className="input" required aria-label="Quantidade" />
                   <input name="observacao" placeholder="Observação (obrigatória para perda)" className="input" aria-label="Observação" />
                   <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" name="retalho" />Sobra é retalho (preservar comprimento)</label>
                   <Enviar className="btn btn-ghost">Informar</Enviar>
-                </ActionForm>
+                </ActionForm></div>
+                </details>
               )}
               <p className="hint mt-2">Informações aguardam conferência. Sobra só volta ao estoque após conferida. Material levado para várias OS não é consumido inteiro na primeira visita.</p>
-            </Card>
+            </Card></div>
           )}
 
           <Card titulo="Solicitar ao escritório" icone={MessageSquareWarning}>

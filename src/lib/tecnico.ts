@@ -15,9 +15,11 @@ export type EstadoEtapa = {
   /** todas as fichas (por equipamento, ou a geral) com o serviço realizado preenchido */
   fichasCompletas: boolean;
   temFoto: boolean;
+  /** há material do kit ainda não informado nesta visita */
+  materialPendente?: boolean;
 };
 
-export type CodigoEtapa = "checklist" | "checkin" | "chegada" | "saida" | "ficha" | "foto" | "encerrar";
+export type CodigoEtapa = "checklist" | "checkin" | "chegada" | "saida" | "ficha" | "foto" | "material" | "encerrar";
 export type Etapa = { codigo: CodigoEtapa; rotulo: string; href?: string };
 
 /** Próxima ação do técnico nesta visita — o botão único da barra do polegar. `null` = nada a fazer agora. */
@@ -31,6 +33,7 @@ export function proximaEtapaVisita(e: EstadoEtapa): Etapa | null {
     if (e.podeConduzir) {
       if (!e.fichasCompletas) return { codigo: "ficha", rotulo: "Preencher ficha", href: "#ficha" };
       if (!e.temFoto) return { codigo: "foto", rotulo: "Adicionar foto", href: "#fotos" };
+      if (e.materialPendente) return { codigo: "material", rotulo: "Informar material", href: "#material" };
       return { codigo: "encerrar", rotulo: "Encerrar atendimento", href: "#encerrar" };
     }
     if (e.souEquipe && !e.chegadaEm) return { codigo: "chegada", rotulo: "Registrar chegada", href: "#participacao" };
@@ -93,4 +96,36 @@ export function tituloHoje(dia: string): string {
 /** Endereço numa linha (rua, número, bairro, cidade). */
 export function enderecoLinha(l: { logradouro?: string | null; numero?: string | null; bairro?: string | null; cidade?: string | null }): string {
   return [[l.logradouro, l.numero].filter(Boolean).join(", "), l.bairro, l.cidade].filter(Boolean).join(" · ");
+}
+
+// ---------- Material do técnico (PR 3): − / + a partir do kit da visita ----------
+const toM = (q: string | null | undefined) => BigInt(Math.round(Number(q ?? 0) * 1000));
+
+export type LinhaMaterial = { materialId: string; nome: string; unidade: string; sugerido: bigint; comigo: bigint; noKit: boolean };
+
+/**
+ * Linhas da tela de material: itens do kit da visita primeiro, depois o resto que está com o técnico.
+ * Sugestão = previsto no kit − já informado nesta visita, limitado ao que está com o técnico.
+ */
+export function linhasMaterial(
+  kit: Array<{ materialId: string; nome: string; unidade: string; previsto: bigint }>,
+  comigo: Array<{ materialId: string; nome: string; unidade: string; quantidade: string }>,
+  jaInformado: Array<{ materialId: string; quantidade: string }>,
+): LinhaMaterial[] {
+  const saldo = (id: string) => toM(comigo.find((c) => c.materialId === id)?.quantidade);
+  const informado = (id: string) => jaInformado.filter((j) => j.materialId === id).reduce((a, j) => a + toM(j.quantidade), 0n);
+  const doKit = kit.map((k) => {
+    const resto = k.previsto - informado(k.materialId);
+    const c = saldo(k.materialId);
+    const sug = resto < 0n ? 0n : resto > c ? c : resto;
+    return { materialId: k.materialId, nome: k.nome, unidade: k.unidade, sugerido: sug, comigo: c, noKit: true };
+  });
+  const ids = new Set(kit.map((k) => k.materialId));
+  const outros = comigo.filter((c) => !ids.has(c.materialId)).map((c) => ({ materialId: c.materialId, nome: c.nome, unidade: c.unidade, sugerido: 0n, comigo: saldo(c.materialId), noKit: false }));
+  return [...doKit, ...outros];
+}
+
+/** Passo do − / + (milésimos): unidade inteira; metro de meio em meio; quilo de 100 g. */
+export function passoQtd(unidade: string): bigint {
+  return unidade === "m" ? 500n : unidade === "kg" ? 100n : 1000n;
 }
