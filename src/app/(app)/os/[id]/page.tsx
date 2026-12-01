@@ -20,6 +20,13 @@ import { fmtDataHora, fmtHora, hojeSP } from "@/lib/datas";
 import { centavosParaInput } from "@/lib/money";
 import { valorItem } from "@/lib/quantidade";
 import * as A from "../actions";
+import { listarCompetencias } from "@/server/services/competencias";
+import { SeletorCompetencias } from "@/components/seletor-competencias";
+import { situacaoKitVisita } from "@/server/services/reservas-visita";
+import { PackageCheck } from "lucide-react";
+import { QuadroAssinatura } from "@/components/assinatura";
+import { LinkCliente } from "@/components/link-cliente";
+import { acaoLinkCliente } from "../../visitas/actions";
 
 export const metadata = { title: "OS" };
 
@@ -30,6 +37,9 @@ export default async function DetalheOS({ params }: { params: Promise<{ id: stri
   const o = d.os;
   const gerenciar = pode(ctx, "os.gerenciar"); const agenda = pode(ctx, "agenda.gerenciar");
   const operacional = pode(ctx, "agenda.ver", "empresa") || gerenciar;
+  const catalogo = gerenciar ? await listarCompetencias(db, ctx) : [];
+  // kit por visita agendada: quanto está reservado e ainda não foi entregue (botão "Entregar kit")
+  const kits = pode(ctx, "material.movimentar") ? await Promise.all(d.visitas.filter((v) => v.situacao === "agendada").map(async (v) => { const k = await situacaoKitVisita(db, v.id); return { id: v.id, itens: k.filter((x) => x.reservado > 0n).length, temKit: k.length > 0 }; })) : [];
   const [conc, posicoes, mats, autonomos, relatorios, evid, anexosOS, prontidoes, hist, obrigs, usuarios] = await Promise.all([
     pode(ctx, "material.ver", "empresa") ? conciliacaoOS(db, ctx, id) : Promise.resolve([]),
     pode(ctx, "material.movimentar") ? listarPosicoes(db, ctx) : Promise.resolve([]),
@@ -92,7 +102,7 @@ export default async function DetalheOS({ params }: { params: Promise<{ id: stri
                   <Campo rotulo="Próxima ação" nome="proximaAcao"><input id="proximaAcao" name="proximaAcao" defaultValue={o.proximaAcao ?? ""} className="input" /></Campo>
                   <Campo rotulo="Prazo da próxima ação" nome="proximaAcaoEm"><input id="proximaAcaoEm" type="date" name="proximaAcaoEm" defaultValue={o.proximaAcaoEm ?? ""} className="input" /></Campo>
                   <Campo rotulo="Motivo da situação" nome="motivoEtapa"><input id="motivoEtapa" name="motivoEtapa" defaultValue={o.motivoEtapa ?? ""} className="input" /></Campo>
-                  <Campo rotulo="Competências exigidas" nome="competencias"><input id="competencias" name="competencias" defaultValue={o.competenciasExigidas.join(", ")} className="input" /></Campo>
+                  <div className="sm:col-span-2"><input type="hidden" name="competencias_form" value="1" /><SeletorCompetencias catalogo={catalogo} selecionadas={o.competenciasExigidas} legenda="Competências exigidas" /></div>
                   <Campo rotulo="Profissionais necessários" nome="qtdProfissionais"><input id="qtdProfissionais" type="number" min={1} name="qtdProfissionais" defaultValue={o.qtdProfissionais} className="input" /></Campo>
                   <div className="sm:col-span-2"><Enviar>Salvar</Enviar><p className="hint">Se outro usuário alterou esta OS depois que você abriu a tela, a gravação é recusada para não sobrescrever.</p></div>
                 </ActionForm>
@@ -101,7 +111,7 @@ export default async function DetalheOS({ params }: { params: Promise<{ id: stri
             )}
           </Card>
 
-          {operacional && <Card titulo="Visitas" pad={false}>
+          {operacional && <div id="visitas" className="scroll-mt-20"><Card titulo="Visitas" pad={false}>
             {d.visitas.length === 0 ? <Vazio titulo="Nenhuma visita">Crie uma visita para programar o atendimento.</Vazio> : (
               <ul className="divide-y divide-line">{d.visitas.map((v) => {
                 const pr = prontidoes.find((p) => p.id === v.id)?.p;
@@ -109,9 +119,13 @@ export default async function DetalheOS({ params }: { params: Promise<{ id: stri
                   <li key={v.id} className="p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2"><span className="font-semibold text-navy">Visita {v.sequencia}</span><SituacaoVisita s={v.situacao} r={v.resultado} />{pr && <Badge tom={pr.pronta ? "ok" : "critico"}>{pr.situacao}</Badge>}</div>
-                      <div className="flex gap-2"><Link className="btn btn-ghost btn-sm" href={`/visitas/${v.id}`}>Abrir</Link>{agenda && ["nao_agendada", "agendada"].includes(v.situacao) && <Link className="btn btn-primary btn-sm" href={`/os/${id}/programar?visitaId=${v.id}`}>{v.situacao === "agendada" ? "Reagendar" : "Programar"}</Link>}</div>
+                      <div className="flex flex-wrap gap-2">{(() => { const k = kits.find((x) => x.id === v.id); if (!k?.temKit || v.participantes.length === 0) return null;
+                        return <ActionForm action={A.acaoEntregarKit} className="contents">{H}<input type="hidden" name="visitaId" value={v.id} />{k.itens > 0
+                          ? <Enviar className="btn btn-ok btn-sm" pendente="Entregando…"><PackageCheck size={16} aria-hidden="true" />Entregar kit ({k.itens})</Enviar>
+                          : <span className="inline-flex min-h-[36px] items-center gap-1 text-[12.5px] font-semibold text-ok"><PackageCheck size={16} aria-hidden="true" />Kit entregue</span>}</ActionForm>; })()}<Link className="btn btn-ghost btn-sm" href={`/visitas/${v.id}`}>Abrir</Link>{agenda && ["nao_agendada", "agendada"].includes(v.situacao) && <Link className="btn btn-primary btn-sm" href={`/os/${id}/programar?visitaId=${v.id}`}>{v.situacao === "agendada" ? "Reagendar" : "Programar"}</Link>}</div>
                     </div>
                     <div className="mt-1 text-[13px] text-text-2">{v.inicioPrevisto ? `${fmtDataHora(v.inicioPrevisto)} – ${fmtHora(v.fimPrevisto)}` : "Sem data"} · {v.participantes.map((p) => `${p.nome}${p.papel === "responsavel" ? " (resp.)" : ""}`).join(", ") || "sem equipe"}</div>
+                    {gerenciar && v.situacao !== "cancelada" && v.situacao !== "nao_agendada" && <div className="mt-2"><LinkCliente visitaId={v.id} acao={acaoLinkCliente} /></div>}
                     {v.checkinEm && <div className="text-[12.5px] text-muted">Realizado: {fmtDataHora(v.checkinEm)} – {v.checkoutEm ? fmtHora(v.checkoutEm) : "em andamento"}</div>}
                     {v.motivoResultado && <div className="mt-1 text-[12.5px]"><b>{rotulo(MOTIVOS_RESULTADO, v.motivoResultado)}</b>: {v.pendenciaDescricao} → {v.proximaAcao}</div>}
                     {pr && !pr.pronta && <ul className="mt-2 space-y-1 text-[12.5px]">{pr.itens.filter((i) => i.status === "impeditivo").map((i) => (
@@ -123,7 +137,7 @@ export default async function DetalheOS({ params }: { params: Promise<{ id: stri
                 );
               })}</ul>
             )}
-          </Card>}
+          </Card></div>}
 
           <Card titulo="Serviços e peças">
             {d.itens.length === 0 ? <p className="text-[13px] text-muted">Nenhum item.</p> : (
@@ -235,11 +249,12 @@ export default async function DetalheOS({ params }: { params: Promise<{ id: stri
               <ul className="space-y-3">{relatorios.map(({ r, emitidoPorNome }) => (
                 <li key={r.id} className="rounded-lg border border-line p-3 text-[13px]">
                   <div className="flex items-center justify-between gap-2"><b>{r.escopo === "visita" ? `Visita ${(r.conteudo as { visitaSequencia?: number }).visitaSequencia}` : "OS completa"} · v{r.versao}</b><a className="btn btn-ghost btn-sm" href={`/api/relatorios-atendimento/${r.id}/pdf`}><FileDown size={14} />PDF</a></div>
-                  <div className="text-muted">Emitido por {emitidoPorNome} em {fmtDataHora(r.emitidoEm)} · ciência: {r.cienciaSituacao}{r.cienciaNome ? ` (${r.cienciaNome})` : ""}</div>
+                  <div className="text-muted">Emitido por {emitidoPorNome} em {fmtDataHora(r.emitidoEm)} · ciência: {r.cienciaSituacao}{r.cienciaNome ? ` (${r.cienciaNome})` : ""}{r.cienciaAssinatura ? " · com assinatura" : ""}</div>
                   {r.cienciaSituacao === "pendente" && (
                     <ActionForm action={A.acaoCiencia} className="mt-2 grid gap-2 sm:grid-cols-[130px_1fr_1fr_auto]">{H}<input type="hidden" name="relatorioId" value={r.id} />
                       <select name="situacao" className="select" aria-label="Ciência"><option value="registrada">Ciente</option><option value="ausente">Responsável ausente</option><option value="recusada">Recusou-se</option></select>
                       <input name="nome" placeholder="Nome de quem acompanhou" className="input" /><input name="observacao" placeholder="Observações" className="input" /><Enviar className="btn btn-ghost btn-sm">Registrar</Enviar>
+                      <div className="sm:col-span-4"><QuadroAssinatura /></div>
                     </ActionForm>
                   )}
                 </li>

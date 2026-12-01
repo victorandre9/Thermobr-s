@@ -12,7 +12,7 @@
 import { sql } from "drizzle-orm";
 import {
   pgTable, uuid, text, boolean, integer, bigint, numeric, timestamp, date, jsonb,
-  primaryKey, uniqueIndex, index, customType, time, smallint,
+  primaryKey, uniqueIndex, index, customType, time, smallint, unique, foreignKey,
 } from "drizzle-orm/pg-core";
 
 const id = () => uuid("id").primaryKey().default(sql`gen_random_uuid()`);
@@ -145,6 +145,19 @@ export const profissional = pgTable("profissional", {
   observacoes: text("observacoes"),
   criadoEm: criadoEm(),
 }, (t) => [uniqueIndex("profissional_usuario_uq").on(t.usuarioId), index("profissional_empresa_idx").on(t.empresaId)]);
+
+/**
+ * Catálogo de competências (lista fechada). `codigo` é o valor gravado em
+ * profissional.competencias, ordem_servico.competencias_exigidas e tipo_servico.competencias.
+ */
+export const competencia = pgTable("competencia", {
+  id: id(),
+  empresaId: empresaId(),
+  codigo: text("codigo").notNull(),
+  nome: text("nome").notNull(),
+  ativo: boolean("ativo").notNull().default(true),
+  criadoEm: criadoEm(),
+}, (t) => [uniqueIndex("competencia_codigo_uq").on(t.empresaId, t.codigo)]);
 
 // ---------------------------------------------------------------------------
 // Clientes, contatos, locais, equipamentos, fornecedores
@@ -340,6 +353,10 @@ export const ordemServico = pgTable("ordem_servico", {
   /** Requisitos para recomendação de técnicos (cadastrados pelo escritório). */
   competenciasExigidas: jsonb("competencias_exigidas").$type<string[]>().notNull().default([]),
   qtdProfissionais: smallint("qtd_profissionais").notNull().default(1),
+  /** Tipo de serviço usado na criação (o kit é COPIADO para os itens; mudar o tipo depois não altera a OS). */
+  tipoServicoId: uuid("tipo_servico_id").references(() => tipoServico.id),
+  /** Chave do envio da tela (proteção contra toque duplo na OS completa). */
+  chaveIdempotencia: text("chave_idempotencia"),
   /** Controle de concorrência otimista: edição com versão antiga é rejeitada. */
   versao: integer("versao").notNull().default(0),
   ultimoAvancoEm: ts("ultimo_avanco_em").notNull().defaultNow(),
@@ -347,6 +364,7 @@ export const ordemServico = pgTable("ordem_servico", {
 }, (t) => [
   uniqueIndex("os_numero_uq").on(t.empresaId, t.numero),
   uniqueIndex("os_pedido_externo_uq").on(t.pedidoExternoId),
+  uniqueIndex("os_idem_uq").on(t.empresaId, t.chaveIdempotencia).where(sql`chave_idempotencia is not null`),
   index("os_empresa_etapa_idx").on(t.empresaId, t.etapa),
 ]);
 
@@ -396,6 +414,11 @@ export const visita = pgTable("visita", {
   comentarioResultado: text("comentario_resultado"),
   instrucoes: text("instrucoes"),
   veiculoId: uuid("veiculo_id"),
+  /** técnico saiu para o local (decisão D1: campo novo, a situação da visita não muda) */
+  aCaminhoEm: ts("a_caminho_em"),
+  /** D2: hora do CELULAR quando o registro foi feito sem internet (a_caminho_em/checkin_em continuam sendo a hora em que o servidor recebeu) */
+  aCaminhoAparelhoEm: ts("a_caminho_aparelho_em"),
+  checkinAparelhoEm: ts("checkin_aparelho_em"),
   checkinEm: ts("checkin_em"),
   checkinPor: uuid("checkin_por").references(() => usuario.id),
   checkoutEm: ts("checkout_em"),
@@ -411,6 +434,8 @@ export const visita = pgTable("visita", {
 }, (t) => [
   uniqueIndex("visita_seq_uq").on(t.osId, t.sequencia),
   index("visita_empresa_inicio_idx").on(t.empresaId, t.inicioPrevisto),
+  /** Alvo da FK composta de material_reserva (garante que a visita é da mesma OS). */
+  unique("visita_id_os_uq").on(t.id, t.osId),
 ]);
 
 /**
@@ -704,6 +729,34 @@ export const material = pgTable("material", {
 }, (t) => [uniqueIndex("material_codigo_uq").on(t.empresaId, t.codigo)]);
 
 /**
+ * Tipo de serviço: modelo que preenche competências, nº de técnicos, duração e kit de material na Nova OS.
+ * O kit é copiado para os itens da OS na criação (edições posteriores do tipo não alteram OS existentes).
+ */
+export const tipoServico = pgTable("tipo_servico", {
+  id: id(),
+  empresaId: empresaId(),
+  nome: text("nome").notNull(),
+  competencias: jsonb("competencias").$type<string[]>().notNull().default([]),
+  qtdProfissionais: smallint("qtd_profissionais").notNull().default(1),
+  duracaoMin: integer("duracao_min").notNull().default(120),
+  /** Materiais típicos de REFERÊNCIA (texto, não reserva nada). Vem dos modelos de partida; a empresa revisa. */
+  referencia: text("referencia"),
+  /** Criado a partir de modelo de partida genérico (precisa de revisão antes de usar). */
+  modelo: text("modelo"),
+  ativo: boolean("ativo").notNull().default(true),
+  versao: integer("versao").notNull().default(0),
+  criadoEm: criadoEm(),
+}, (t) => [uniqueIndex("tipo_servico_nome_uq").on(t.empresaId, sql`lower(${t.nome})`)]);
+
+export const tipoServicoKitItem = pgTable("tipo_servico_kit_item", {
+  id: id(),
+  tipoServicoId: uuid("tipo_servico_id").notNull().references(() => tipoServico.id),
+  materialId: uuid("material_id").notNull().references(() => material.id),
+  quantidade: qtd("quantidade").notNull(),
+  ordem: smallint("ordem").notNull().default(0),
+}, (t) => [uniqueIndex("tipo_servico_kit_uq").on(t.tipoServicoId, t.materialId)]);
+
+/**
  * Posições de saldo: almoxarifado, veículo (custódia móvel), profissional (custódia), segregado (quarentena),
  * e posições virtuais de saída: fornecedor (entrada), consumo, perda, ajuste.
  */
@@ -738,11 +791,17 @@ export const materialReserva = pgTable("material_reserva", {
   materialId: uuid("material_id").notNull().references(() => material.id),
   posicaoId: uuid("posicao_id").notNull().references(() => materialPosicao.id),
   osId: uuid("os_id").notNull().references(() => ordemServico.id),
+  /** Visita a que a reserva se destina (kit da visita). Nulo = reserva antiga, só por OS. */
+  visitaId: uuid("visita_id"),
   quantidade: qtd("quantidade").notNull(),
   situacao: text("situacao").notNull().default("ativa"), // ativa | atendida | cancelada
   criadoPor: uuid("criado_por").notNull().references(() => usuario.id),
   criadoEm: criadoEm(),
-});
+}, (t) => [
+  foreignKey({ name: "mat_reserva_visita_os_fk", columns: [t.visitaId, t.osId], foreignColumns: [visita.id, visita.osId] }),
+  uniqueIndex("mat_reserva_visita_ativa_uq").on(t.visitaId, t.materialId, t.posicaoId).where(sql`situacao = 'ativa' and visita_id is not null`),
+  index("mat_reserva_os_idx").on(t.osId, t.situacao),
+]);
 
 /**
  * Movimento de material (razão). Efeito no saldo:
@@ -1168,6 +1227,8 @@ export const relatorioAtendimento = pgTable("relatorio_atendimento", {
   cienciaNome: text("ciencia_nome"),
   cienciaEm: ts("ciencia_em"),
   cienciaObservacao: text("ciencia_observacao"),
+  /** assinatura desenhada opcional (D3): só o caminho SVG (comandos M/L e números); ciência não é aprovação */
+  cienciaAssinatura: text("ciencia_assinatura"),
   cienciaRegistradaPor: uuid("ciencia_registrada_por").references(() => usuario.id),
 }, (t) => [uniqueIndex("relatorio_versao_uq").on(t.osId, t.escopo, sql`coalesce(${t.visitaId}, '00000000-0000-0000-0000-000000000000'::uuid)`, t.versao)]);
 
@@ -1185,3 +1246,30 @@ export const rotinaExecucao = pgTable("rotina_execucao", {
   resultado: jsonb("resultado").$type<unknown>(),
   disparadoPor: text("disparado_por").notNull().default("agendador"), // agendador | usuario:<id>
 }, (t) => [uniqueIndex("rotina_chave_uq").on(t.rotina, t.chave)]);
+
+// ---------------------------------------------------------------------------
+// Página do cliente (design PR 11, decisões D4/D5): link sem login, com validade, só os dados do atendimento
+/** Link copiável enviado ao cliente. Guarda só o hash do token; um link ativo por visita (gerar outro revoga o anterior). */
+export const linkCliente = pgTable("link_cliente", {
+  id: id(),
+  empresaId: empresaId(),
+  visitaId: uuid("visita_id").notNull().references(() => visita.id),
+  tokenHash: text("token_hash").notNull(),
+  expiraEm: ts("expira_em").notNull(),
+  revogadoEm: ts("revogado_em"),
+  /** preenchido quando o cliente envia a avaliação (uso único da avaliação) */
+  usadoEm: ts("usado_em"),
+  criadoPor: uuid("criado_por").notNull().references(() => usuario.id),
+  criadoEm: criadoEm(),
+}, (t) => [uniqueIndex("link_cliente_token_uq").on(t.tokenHash), index("link_cliente_visita_idx").on(t.visitaId)]);
+
+/** Avaliação do cliente (1 a 5) — uma por visita. Não é nota do técnico no Desempenho (só registro do cliente). */
+export const avaliacaoAtendimento = pgTable("avaliacao_atendimento", {
+  id: id(),
+  empresaId: empresaId(),
+  visitaId: uuid("visita_id").notNull().references(() => visita.id),
+  linkId: uuid("link_id").references(() => linkCliente.id),
+  nota: smallint("nota").notNull(),
+  comentario: text("comentario"),
+  criadoEm: criadoEm(),
+}, (t) => [uniqueIndex("avaliacao_visita_uq").on(t.visitaId)]);

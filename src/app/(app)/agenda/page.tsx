@@ -34,10 +34,10 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<R
         acoes={<><Link className="btn btn-ghost btn-sm" href={qs({ data: somarDias(ref, -passo) })}>← Anterior</Link><Link className="btn btn-ghost btn-sm" href={qs({ data: hojeSP() })}>Hoje</Link><Link className="btn btn-ghost btn-sm" href={qs({ data: somarDias(ref, passo) })}>Próxima →</Link></>} />
       <Filtros>
         <ChipLink href={qs({ modo: "dia" })} ativo={modo === "dia"}>Dia</ChipLink><ChipLink href={qs({ modo: "semana" })} ativo={modo === "semana"}>Semana</ChipLink>
-        {empresa && <form action="/agenda" className="ml-auto flex gap-2"><input type="hidden" name="modo" value={modo} /><input type="hidden" name="data" value={ref} />
-          <select name="profissionalId" defaultValue={sp.profissionalId ?? ""} className="select !w-56" aria-label="Técnico"><option value="">Todos os técnicos</option>{(await listarProfissionais(db, ctx, { somenteAtivos: true })).map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</select>
-          <select name="situacao" defaultValue={sp.situacao ?? ""} className="select !w-44" aria-label="Situação"><option value="">Todas as situações</option><option value="agendada">Agendadas</option><option value="em_atendimento">Em atendimento</option><option value="finalizada">Finalizadas</option></select>
-          {regioes.length > 0 && <select name="regiao" defaultValue={sp.regiao ?? ""} className="select !w-48" aria-label="Região"><option value="">Todas as regiões</option>{regioes.map((r) => <option key={r} value={r}>{r}</option>)}</select>}
+        {empresa && <form action="/agenda" className="flex w-full flex-wrap gap-2 sm:ml-auto sm:w-auto"><input type="hidden" name="modo" value={modo} /><input type="hidden" name="data" value={ref} />
+          <select name="profissionalId" defaultValue={sp.profissionalId ?? ""} className="select w-full sm:!w-56" aria-label="Técnico"><option value="">Todos os técnicos</option>{(await listarProfissionais(db, ctx, { somenteAtivos: true })).map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</select>
+          <select name="situacao" defaultValue={sp.situacao ?? ""} className="select w-full sm:!w-44" aria-label="Situação"><option value="">Todas as situações</option><option value="agendada">Agendadas</option><option value="em_atendimento">Em atendimento</option><option value="finalizada">Finalizadas</option></select>
+          {regioes.length > 0 && <select name="regiao" defaultValue={sp.regiao ?? ""} className="select w-full sm:!w-48" aria-label="Região"><option value="">Todas as regiões</option>{regioes.map((r) => <option key={r} value={r}>{r}</option>)}</select>}
           <button className="btn btn-ghost">Filtrar</button></form>}
       </Filtros>
       <Card pad={false}>
@@ -52,7 +52,7 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<R
                   return (
                     <td key={d} className="!p-1.5">
                       <div className="space-y-1.5">{rs.map((r) => r.tipo === "indisponibilidade" ? (
-                        <div key={r.reservaId} className="rounded-xl border border-[#F5D9A8] bg-warn-soft px-2 py-1 text-[11.5px] text-warn"><b>Indisponível</b> {fmtHora(r.inicio)}–{fmtHora(r.fim)}<div>{r.motivo}</div>
+                        <div key={r.reservaId} className="rounded-xl border border-warn-line bg-warn-soft px-2 py-1 text-[11.5px] text-warn"><b>Indisponível</b> {fmtHora(r.inicio)}–{fmtHora(r.fim)}<div>{r.motivo}</div>
                           {pode(ctx, "agenda.gerenciar") && <ActionForm action={acaoRemoverIndisp} mostrarSucesso={false}><input type="hidden" name="reservaId" value={r.reservaId} /><Enviar className="text-[11px] underline">remover</Enviar></ActionForm>}</div>
                       ) : (
                         <Link key={r.reservaId} href={`/visitas/${r.visitaId}`} className="block rounded-xl border border-white bg-white/75 px-2 py-1.5 text-[11.5px] shadow-[0_6px_10px_-6px_rgba(28,111,166,.35)] hover:bg-white">
@@ -71,11 +71,11 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<R
       </Card>
       {pode(ctx, "agenda.gerenciar") && (
         <div className="grid gap-5 lg:grid-cols-2">
-          <Card titulo={`Visitas a programar (${fila.length})`}>
-            {fila.length === 0 ? <p className="text-[13px] text-muted">Nenhuma visita aguardando data.</p> : <ul className="space-y-2">{fila.map((v) => (
+          <div id="sem-tecnico" className="scroll-mt-20"><Card titulo={`Sem técnico — visitas a programar (${fila.length})`}>
+            {fila.length === 0 ? <p className="text-[13px] text-muted">Nenhuma visita aguardando data e técnico.</p> : <ul className="space-y-2">{fila.map((v) => (
               <li key={v.id} className="flex items-center justify-between gap-2 text-[13px]"><span><b>OS {v.osNumero}</b> · visita {v.sequencia} · {v.clienteNome} <Prioridade p={v.prioridade} /></span><Link className="btn btn-primary btn-sm" href={`/os/${v.osId}/programar?visitaId=${v.id}`}>Programar</Link></li>
             ))}</ul>}
-          </Card>
+          </Card></div>
           <Card titulo="Registrar indisponibilidade">
             <ActionForm action={acaoIndisponibilidade} className="grid gap-2 sm:grid-cols-2" resetar>
               <select name="profissionalId" className="select sm:col-span-2" required aria-label="Profissional"><option value="">Profissional…</option>{(await listarProfissionais(db, ctx, { somenteAtivos: true })).map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</select>

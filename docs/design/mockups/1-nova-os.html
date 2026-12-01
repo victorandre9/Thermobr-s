@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nova OS (gestor)</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .duas { display: grid; grid-template-columns: minmax(0,1fr) 340px; gap: var(--s-5); align-items: start; }
+  .pilha { display: grid; gap: var(--s-4); }
+  .resumo { position: sticky; top: 64px; }
+  .resumo dl { display: grid; grid-template-columns: auto 1fr; gap: 6px var(--s-3); margin: 0; font-size: var(--fs-sm); }
+  .resumo dt { color: var(--text-muted); } .resumo dd { margin: 0; font-weight: var(--fw-medium); }
+  .kit { list-style: none; margin: 0; padding: 0; }
+  .kit li { display: grid; grid-template-columns: minmax(0,1fr) 96px 150px 44px; gap: var(--s-2); align-items: center; padding: var(--s-2) 0; border-bottom: 1px solid var(--line); }
+  .disp { font-size: var(--fs-xs); color: var(--text-muted); } .disp.falta { color: var(--c-warn-700); font-weight: var(--fw-semibold); }
+  .tec { display: grid; grid-template-columns: 28px minmax(0,1fr) auto; gap: var(--s-3); align-items: start; padding: var(--s-3); border: 1px solid var(--line-control); border-radius: var(--r-md); background: #fff; }
+  .tec + .tec { margin-top: var(--s-2); }
+  .tec:has(input:checked) { border-color: var(--c-navy-800); box-shadow: 0 0 0 1px var(--c-navy-800); }
+  .tec:has(:focus-visible) { outline: 3px solid var(--c-navy-800); outline-offset: 2px; }
+  .tec.inelegivel { background: var(--bg-sunken); border-style: dashed; }
+  .tec input[type=checkbox] { width: 22px; height: 22px; margin: 2px 0 0; }
+  .tec label.nome { font-weight: var(--fw-bold); cursor: pointer; }
+  .tec ul { margin: 4px 0 0; padding: 0; list-style: none; font-size: var(--fs-xs); color: var(--text-2); }
+  .tec .x { color: var(--c-bad-700); } .tec .v { color: var(--c-ok-700); }
+  .tec .resp { display: flex; align-items: center; gap: 6px; min-height: var(--hit-min); font-size: var(--fs-sm); }
+  .tec .resp input { width: 20px; height: 20px; }
+  .vagas { display: flex; flex-wrap: wrap; gap: var(--s-2); border: 0; margin: 0; padding: 0; }
+  .vagas legend { padding: 0; margin-bottom: 6px; }
+  .icob { width: 44px; height: 44px; display: inline-grid; place-items: center; border-radius: var(--r-md); border: 1px solid var(--line-control); background: #fff; cursor: pointer; }
+  .checa { display: flex; gap: var(--s-2); align-items: center; font-size: var(--fs-sm); min-height: 32px; }
+  .checa svg { color: var(--c-ok-600); } .checa.pend svg { color: var(--c-warn-600); }
+  label.checa { min-height: var(--hit-min); cursor: pointer; } label.checa input { width: 20px; height: 20px; }
+  .erro-resumo:empty { display: none; }
+  @media (max-width: 1100px) { .duas { grid-template-columns: 1fr; } .resumo { position: static; } .kit li { grid-template-columns: 1fr 80px 44px; } .kit li .disp { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<a class="pular" href="#main">Ir para o conteúdo</a>
+<div class="app" data-raiz>
+  <nav class="nav" aria-label="Menu principal">
+    <div class="marca"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2v20M4.9 4.9l14.2 14.2M2 12h20M4.9 19.1 19.1 4.9"/></svg>Polar OS</div>
+    <a href="#">Início</a><a href="#">Painel do dia</a><a href="#" aria-current="page">Ordens de serviço</a><a href="#">Agenda</a><a href="#">Materiais</a><a href="#">Desempenho</a>
+  </nav>
+  <main class="main" id="main">
+    <div class="topo">
+      <div><h1 data-editavel>Nova ordem de serviço</h1><p data-editavel>Cliente, serviço, data e técnico numa tela. 4 toques no caminho comum.</p></div>
+      <div style="display:flex;gap:8px"><button type="button" class="btn btn-fantasma menu-bt" aria-expanded="false" aria-controls="nav">Menu</button><a class="btn btn-fantasma" href="#">Formulário clássico</a></div>
+    </div>
+    <div class="duas">
+      <form id="nova-os" class="pilha" aria-label="Nova OS" novalidate>
+        <section class="card" aria-labelledby="s1"><header><h2 id="s1"><span class="passo" aria-hidden="true">1</span>Cliente</h2><span class="selo ok">1 local · 1 equipamento</span></header>
+          <div class="corpo grade g2">
+            <div class="campo"><label for="cli">Cliente</label><select id="cli" class="select"><option>Academia Corpo em Forma</option></select></div>
+            <div class="campo"><label for="loc">Local</label><select id="loc" class="select"><option>Matriz — R. das Palmeiras, 818 · Parque das Flores</option></select></div>
+            <div class="campo"><label for="eq">Equipamento</label><select id="eq" class="select"><option>Sala 2 · split hi-wall 12.000 BTU</option></select></div>
+            <div class="campo"><label for="ct">Contato no local</label><select id="ct" class="select"><option>Vanessa Duarte · (00) 96002-6890</option></select></div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="s2"><header><h2 id="s2"><span class="passo" aria-hidden="true">2</span>Serviço</h2><span class="dica">preenche técnicos, duração e kit</span></header>
+          <div class="corpo grade" style="grid-template-columns: minmax(0,1fr) 110px 130px;">
+            <div class="campo"><label for="tipo">Tipo de serviço</label><select id="tipo" class="select" aria-describedby="tipo-st"><option>Preventiva split</option></select></div>
+            <div class="campo"><label for="qtd">Técnicos</label><input id="qtd" class="input num" type="number" min="1" max="10" value="1"></div>
+            <div class="campo"><label for="dur">Duração</label><select id="dur" class="select"><option>1h30</option></select></div>
+          </div>
+          <p id="tipo-st" role="status" class="dica" style="padding: 0 var(--s-4)">Tipo aplicado: técnicos, duração e kit atualizados.</p>
+          <div class="corpo" style="padding-top:var(--s-2)">
+            <fieldset class="vagas"><legend class="rotulo">Competências exigidas</legend>
+              <label class="chip"><input type="checkbox" checked>Split</label><label class="chip"><input type="checkbox" checked>Limpeza</label><label class="chip"><input type="checkbox">Elétrica</label><label class="chip"><input type="checkbox">VRF</label>
+            </fieldset>
+          </div>
+          <div class="corpo" style="padding-top:0"><div class="campo"><label for="desc">Descrição da solicitação</label><input id="desc" class="input" value="Preventiva split"></div></div>
+        </section>
+
+        <section class="card" aria-labelledby="s3"><header><h2 id="s3"><span class="passo" aria-hidden="true">3</span>Kit de material</h2><span class="selo atencao">1 item sem saldo</span></header>
+          <div class="corpo">
+            <ul class="kit">
+              <li><span id="k1">Gás refrigerante R-410A</span><input class="input num" aria-label="Quantidade de gás refrigerante R-410A, em kg" value="0,5"><span class="disp num">disponível 10,8 kg</span><button type="button" class="icob" aria-label="Remover gás refrigerante do kit"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button></li>
+              <li><span id="k2">Filtro de ar 30×40</span><input class="input num" aria-label="Quantidade de filtro de ar 30×40, em unidades" aria-describedby="k2d" value="2"><span id="k2d" class="disp falta num"><span aria-hidden="true">⚠ </span>falta · disponível 0 un</span><button type="button" class="icob" aria-label="Remover filtro de ar do kit"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button></li>
+            </ul>
+            <button type="button" class="btn btn-fantasma" style="margin-top:var(--s-3)"><span aria-hidden="true">+</span> Adicionar material</button>
+            <p class="dica" style="margin-top:var(--s-2)">Kit sugerido pelo uso: 8 OS concluídas deste tipo. A OS salva mesmo com falta e fica aguardando material. Ao remover um item, aparece “Item removido · Desfazer”.</p>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="s4"><header><h2 id="s4"><span class="passo" aria-hidden="true">4</span>Quando e quem</h2><label class="checa"><input type="checkbox"> Ainda sem data</label></header>
+          <div class="corpo grade" style="gap:var(--s-4)">
+            <div class="grade g3">
+              <div class="campo"><label for="dia">Dia</label><input id="dia" class="input num" type="date" value="2026-12-01"></div>
+              <fieldset class="vagas"><legend class="rotulo">Vaga</legend><label class="chip num"><input type="radio" name="vaga">Manhã 08:00</label><label class="chip num"><input type="radio" name="vaga" checked>Tarde 13:00</label></fieldset>
+              <div class="campo"><label for="vei">Veículo</label><select id="vei" class="select"><option>— sem veículo exclusivo</option></select></div>
+            </div>
+            <div><h3 class="rotulo" id="tec-t">Técnicos indicados para 13:00–14:30</h3>
+              <p role="status" class="dica" style="margin:2px 0 6px">2 técnicos elegíveis para 13:00–14:30.</p>
+              <div class="tec">
+                <input type="checkbox" id="t1" checked aria-labelledby="n1" aria-describedby="m1">
+                <div><label class="nome" id="n1" for="t1">Ana Ribeiro</label> <span class="selo neutro">Equipe própria</span> <span class="selo ok">Indicada</span>
+                  <ul id="m1"><li class="v"><span aria-hidden="true">✓ </span>Tem split e limpeza</li><li class="v"><span aria-hidden="true">✓ </span>Já atendeu este equipamento</li><li>1 visita no dia</li></ul></div>
+                <label class="resp"><input type="radio" name="resp" checked> Responsável</label>
+              </div>
+              <div class="tec">
+                <input type="checkbox" id="t2" aria-labelledby="n2" aria-describedby="m2">
+                <div><label class="nome" id="n2" for="t2">Bruno Lima</label> <span class="selo neutro">Autônomo</span> <span class="selo ok">Elegível</span>
+                  <ul id="m2"><li class="v"><span aria-hidden="true">✓ </span>Tem as competências</li><li>Sem outras visitas no dia</li></ul></div>
+                <label class="resp"><input type="radio" name="resp" disabled> Responsável</label>
+              </div>
+              <div class="tec inelegivel">
+                <input type="checkbox" id="t3" disabled aria-labelledby="n3" aria-describedby="m3">
+                <div><label class="nome" id="n3" for="t3">Caio Souza</label> <span class="selo bloqueio">Não elegível</span>
+                  <ul id="m3"><li class="x"><span aria-hidden="true">✕ </span>Já reservado 13:00–15:00</li></ul></div>
+                <span></span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </form>
+
+      <aside class="card resumo" aria-labelledby="res">
+        <header><h2 id="res">Resumo</h2></header>
+        <div class="corpo grade" style="gap:var(--s-4)">
+          <dl><dt>Cliente</dt><dd>Academia Corpo em Forma</dd><dt>Serviço</dt><dd>Preventiva split</dd><dt>Quando</dt><dd class="num">Ter 01/12 · 13:00–14:30</dd><dt>Responsável</dt><dd>Ana Ribeiro</dd></dl>
+          <ul style="list-style:none;margin:0;padding:0">
+            <li class="checa"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span class="sr">OK: </span>Endereço e contato</li>
+            <li class="checa"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span class="sr">OK: </span>Técnico sem conflito</li>
+            <li class="checa pend"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 8v5M12 16h.01"/><circle cx="12" cy="12" r="9"/></svg><span class="sr">Atenção: </span>Filtro sem saldo — vai aguardar material</li>
+          </ul>
+          <div class="erro-resumo" role="alert" id="erro-resumo"></div>
+          <div class="aviso erro" aria-hidden="true" style="display:none" id="exemplo-erro">Ana Ribeiro acabou de ser agendada por outra pessoa às 13:00. Escolha outro técnico ou horário — nada foi salvo e seus dados continuam aqui.</div>
+          <button type="submit" form="nova-os" class="btn btn-primario btn-grande">Criar OS e agendar</button>
+          <p class="dica">Nada é salvo pela metade. Se o horário for ocupado, a mensagem aparece aqui (anunciada ao leitor de tela) e o foco vai para a seção do técnico.</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+<script src="editor.js"></script>
+</body>
+</html>

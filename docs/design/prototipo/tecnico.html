@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Técnico — Hoje</title>
+<link rel="stylesheet" href="proto.css">
+<style>
+  body { background: #DCE7EF; }
+  .palco { display: grid; grid-template-columns: 390px minmax(0, 420px); gap: var(--s-8); justify-content: center; align-items: start; padding: var(--s-6) var(--s-4); }
+  .notas { font-size: var(--fs-sm); color: var(--text-2); } .notas h2 { font-size: var(--fs-lg); margin-bottom: var(--s-2); } .notas li { margin-bottom: 6px; }
+  .fone { display: flex; flex-direction: column; height: 800px; max-height: calc(100vh - 80px); border-radius: 30px; overflow: hidden; background: var(--bg-page); border: 1px solid var(--line-control); box-shadow: var(--sh-2); font-size: var(--fsc-md); }
+  .topo-f { display: flex; align-items: center; gap: var(--s-2); min-height: 64px; padding: 0 var(--s-3); background: var(--c-navy-800); color: #fff; }
+  .topo-f h1 { font-size: var(--fsc-lg); flex: 1; }
+  .topo-f button { width: 56px; height: 56px; border: 0; background: transparent; color: #fff; border-radius: var(--r-md); font-size: 24px; }
+  .passos { display: flex; gap: 4px; padding: var(--s-2) var(--s-4); background: #fff; border-bottom: 1px solid var(--line); }
+  .passos i { flex: 1; height: 6px; border-radius: var(--r-pill); background: var(--c-n-200); } .passos i.feito { background: var(--st-concluida); } .passos i.atual { background: var(--c-navy-800); }
+  .rol { flex: 1; overflow: auto; padding: var(--s-4); display: grid; gap: var(--s-3); align-content: start; }
+  .cv { background: #fff; border: 1px solid var(--line-control); border-radius: var(--r-lg); padding: var(--s-4); }
+  .cv h2 { font-size: var(--fsc-lg); } .sub { color: var(--text-2); margin: 4px 0 0; font-size: var(--fsc-sm); }
+  .hora { font-size: var(--fsc-2xl); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+  .prox { border: 3px solid var(--c-navy-800); }
+  a.cv { display: block; color: inherit; text-decoration: none; }
+  .acao { padding: var(--s-3) var(--s-4) calc(var(--s-4) + 6px); background: #fff; box-shadow: var(--sh-bar); display: grid; gap: var(--s-3); }
+  .bt { display: flex; align-items: center; justify-content: center; gap: var(--s-2); width: 100%; min-height: 64px; border: 0; border-radius: var(--r-lg); font: inherit; font-size: var(--fsc-lg); font-weight: var(--fw-bold); cursor: pointer; text-decoration: none; transition: transform var(--t-fast) var(--ease-out); }
+  .bt:active { transform: scale(.97); }
+  .bt.navy { background: var(--c-navy-800); color: #fff; } .bt.verde { background: var(--st-concluida); color: #fff; } .bt.roxo { background: var(--st-a-caminho); color: #fff; }
+  .bt.claro { min-height: 56px; background: #fff; color: var(--text); border: 2px solid var(--line-control); font-size: var(--fsc-md); }
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
+  .resp { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--s-2); border: 0; margin: 0; padding: 0; }
+  .resp label { position: relative; display: grid; place-items: center; min-height: 64px; border: 2px solid var(--line-control); border-radius: var(--r-md); background: #fff; font-weight: var(--fw-bold); cursor: pointer; }
+  .resp input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .resp label:has(input:checked) { border-width: 4px; border-color: var(--c-navy-800); background: var(--c-ice-100); }
+  .resp label:has(input:focus-visible) { outline: 3px solid var(--c-navy-800); outline-offset: 2px; }
+  .resp .m { display: none; } .resp label:has(input:checked) .m { display: inline; margin-right: 4px; }
+  .mat { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s-3); }
+  .qtd { display: grid; grid-template-columns: 56px 72px 56px; border: 2px solid var(--line-control); border-radius: var(--r-md); }
+  .qtd button { height: 56px; border: 0; background: var(--c-n-100); font-size: 26px; font-weight: 700; border-radius: var(--r-sm); }
+  .qtd input { width: 100%; border: 0; text-align: center; font: inherit; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .pad { height: 180px; border: 2px solid var(--line-control); border-radius: var(--r-lg); background: #fff; touch-action: none; }
+  .fila { font-size: var(--fsc-sm); color: var(--text-2); display: flex; gap: 6px; align-items: center; }
+  [data-tela] { display: contents; } [data-tela][hidden] { display: none; }
+  body[data-estado="vazio"] [data-tela], body[data-estado="erro"] [data-tela], body[data-estado="carregando"] [data-tela] { display: none !important; }
+  body[data-estado="vazio"] #acao, body[data-estado="carregando"] #acao, body[data-estado="erro"] #acao { display: none; }
+  body[data-estado="vazio"] .cab-hoje p, body[data-estado="vazio"] .cab-hoje .prog { display: none; }
+
+  /* ---------- tela Hoje (v3.1) ---------- */
+  .fone { background: #F4F6F8; }
+  .cab-hoje { padding: var(--s-4) var(--s-4) var(--s-3); background: #fff; border-bottom: 1px solid var(--line); }
+  .cab-hoje h1 { font-size: 24px; font-weight: 700; color: var(--text); text-wrap: balance; }
+  .cab-hoje p { margin: 2px 0 var(--s-2); font-size: 15px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+  .prog { height: 4px; border-radius: var(--r-pill); background: var(--c-n-200); overflow: hidden; }
+  .prog i { display: block; height: 100%; background: var(--st-concluida); }
+  .hoje { display: grid; gap: 12px; padding: 0; } /* a rolagem já dá 16px de margem lateral */
+  .hoje h2.sec { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); margin: 4px 0 -4px; }
+  .card-v { display: block; background: #fff; border-radius: 14px; box-shadow: 0 1px 2px rgba(16,34,56,.06), 0 4px 12px rgba(16,34,56,.06); padding: var(--s-4); color: inherit; text-decoration: none; }
+  .card-v * { text-decoration: none; }
+  a.card-v { transition: transform var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out); }
+  a.card-v:active { transform: scale(.98); }
+  .l1 { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); }
+  .hr { font-size: 18px; font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; }
+  .cli { font-size: 20px; font-weight: 700; color: var(--text); margin-top: 4px; line-height: 1.25; text-wrap: balance; }
+  .srv { font-size: 15px; color: var(--text-2); margin-top: 2px; text-wrap: pretty; }
+  .end { display: flex; gap: 6px; align-items: flex-start; font-size: 15px; color: var(--text-2); margin-top: var(--s-2); }
+  .end svg { width: 18px; height: 18px; flex: none; margin-top: 2px; color: var(--c-ice-600); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--s-3); }
+  .agora { background: linear-gradient(180deg, #EEF6FC 0%, #F7FBFE 100%); box-shadow: 0 1px 2px rgba(16,34,56,.06), 0 8px 24px rgba(28,111,166,.12); }
+  .agora .cli { font-size: 22px; }
+  .rod { display: grid; grid-template-columns: 1fr 48px 48px; gap: var(--s-2); margin-top: var(--s-4); }
+  .bt-ini { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--c-navy-800); color: #fff; font: inherit; font-size: 17px; white-space: nowrap; font-weight: 700; cursor: pointer; transition: transform var(--t-fast) var(--ease-out); }
+  .bt-ini:active, .bt-ic:active { transform: scale(.96); }
+  .bt-ic { display: grid; place-items: center; width: 48px; height: 52px; border-radius: 12px; background: #fff; color: var(--c-navy-800); box-shadow: inset 0 0 0 1.5px var(--line-control); text-decoration: none; }
+  .bt-ic svg, .bt-ini svg { width: 22px; height: 22px; }
+  .compacto { padding: 12px var(--s-4); }
+  .compacto .cli { font-size: 17px; margin-top: 2px; }
+  .compacto .srv, .compacto .end { font-size: 15px; } .compacto .end { margin-top: 4px; } .compacto .chips { margin-top: var(--s-2); }
+  .feitas summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 4px; cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
+  .feitas summary::-webkit-details-marker { display: none; }
+  .feitas summary::after { content: "Mostrar"; font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--c-ice-700); font-weight: 600; }
+  .feitas[open] summary::after { content: "Ocultar"; }
+  .feitas .card-v { opacity: .6; }
+  .l1 { flex-wrap: wrap; row-gap: 6px; } .hr { white-space: nowrap; } .nw { white-space: nowrap; }
+  /* no celular de verdade a tela ocupa a largura toda */
+  @media (max-width: 480px) { .palco { padding: 0; gap: var(--s-4); } .fone { border-radius: 0; border: 0; height: auto; min-height: 100vh; max-height: none; box-shadow: none; } .notas { padding: 0 var(--s-4) var(--s-6); } }
+  @media (max-width: 900px) { .palco { grid-template-columns: minmax(0, 390px); } .notas { order: 2; } }
+</style>
+</head>
+<body>
+<main class="palco" data-raiz id="main">
+  <section class="fone" aria-label="Celular do técnico">
+    <div class="faixa-offline" data-so="sem-internet" hidden data-icone="offline">Sem internet — tudo fica salvo no celular. 3 registros aguardando envio.</div>
+    <header class="cab-hoje" id="cab-hoje"><h1 tabindex="-1">Hoje, ter 1 dez</h1><p>3 visitas · 1 concluída</p><div class="prog" role="progressbar" aria-label="Visitas concluídas hoje" aria-valuemin="0" aria-valuemax="3" aria-valuenow="1" aria-valuetext="1 de 3 concluída"><i style="width:33%"></i></div></header>
+    <div class="topo-f" id="topo-f"><button type="button" id="voltar" aria-label="Voltar" hidden>‹</button><h1 id="titulo" tabindex="-1">Hoje · 3 visitas</h1></div>
+    <div class="passos" id="passos" hidden aria-hidden="true"></div>
+
+    <div class="rol" tabindex="0" role="region" aria-label="Conteúdo" id="rol">
+      <div data-so="carregando" hidden><div class="esqueleto" style="height:120px"></div><div class="esqueleto" style="height:120px;margin-top:12px"></div></div>
+      <div data-so="vazio" hidden class="estado-box" style="padding-top:48px">
+        <span style="display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--st-agendada-bg);color:var(--st-agendada)"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span>
+        <h2 style="font-size:20px;color:var(--text)">Nenhuma visita hoje</h2>
+        <p style="font-size:16px;max-width:30ch">Quando o escritório agendar, ela aparece aqui e o celular avisa.</p>
+        <a class="bt claro" href="#" style="max-width:320px">Ver amanhã · 2 visitas</a>
+        <a class="bt claro" href="#" style="max-width:320px">Material comigo · 3 itens</a>
+      </div>
+      <div data-so="erro" hidden class="estado-box"><h2>Não carregou</h2><p>Mostrando a agenda guardada às 07:12.</p><button class="bt claro" type="button">Tentar de novo</button></div>
+
+      <div data-tela="hoje"><div class="hoje">
+        <h2 class="sec" id="s-agora">Agora</h2>
+        <article class="card-v agora" aria-labelledby="ag-cli">
+          <div class="l1"><span class="hr">10:00–14:00</span><span data-st="agendada">Agendada</span></div>
+          <div class="cli" id="ag-cli">Padaria Bom Grão</div>
+          <div class="srv">Instalação split 12.000 BTUs · 2 técnicos</div>
+          <div class="end"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>R. Ipê, 210 · Centro · <span class="num nw">3,2 km · ≈ 12 min</span></span></div>
+          <div class="chips"><span data-st="concluida">Kit separado · 4 itens</span></div>
+          <div class="rod">
+            <button type="button" class="bt-ini" id="iniciar">Iniciar deslocamento</button>
+            <a class="bt-ic" href="tel:+5500988880000" aria-label="Ligar para Sr. Paulo, Padaria Bom Grão"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></a>
+            <a class="bt-ic" href="https://www.google.com/maps/dir/?api=1&amp;destination=R.+Ip%C3%AA+210+Centro" target="_blank" rel="noopener" aria-label="Rota até R. Ipê, 210 (abre Maps ou Waze)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 11 19-9-9 19-2-8-8-2z"/></svg></a>
+          </div>
+        </article>
+
+        <h2 class="sec" id="s-depois">Depois</h2>
+        <a class="card-v compacto" href="#" aria-describedby="s-depois">
+          <div class="l1"><span class="hr">14:00–16:00</span><span data-st="atencao">Aguardando material</span></div>
+          <div class="cli">Clínica Vida</div>
+          <div class="srv">Corretiva / diagnóstico · 1 técnico</div>
+          <div class="end"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Av. Brasil, 900 · Jardim América · <span class="num nw">5,8 km</span></span></div>
+          <div class="chips"><span data-st="atencao">Kit incompleto · falta 1 item</span></div>
+        </a>
+
+        <details class="feitas"><summary>Concluídas (1)</summary>
+          <a class="card-v compacto" href="#">
+            <div class="l1"><span class="hr">08:00–09:30</span><span data-st="concluida">Concluída</span></div>
+            <div class="cli">Academia Corpo em Forma</div>
+            <div class="srv">Preventiva split · 1 técnico</div>
+            <div class="end"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>R. das Palmeiras, 818 · Parque das Flores</span></div>
+            <div class="chips"><span data-st="concluida">Material conferido</span></div>
+          </a>
+        </details>
+      </div></div>
+      <div data-tela="caminho" hidden><div class="cv"><h2>Padaria Bom Grão</h2><p class="sub">R. Ipê, 210 · Centro · contato Sr. Paulo</p><p class="sub">Instalar split 12.000 BTU na sala de massas. Ponto elétrico existe.</p></div><div class="cv"><p class="sub"><span data-st="concluida">Kit entregue (4 itens)</span> <span data-st="concluida">Veículo conferido</span></p></div></div>
+      <div data-tela="cheguei" hidden><div class="cv"><span data-st="a-caminho">A caminho desde 09:41</span><p class="sub" style="margin-top:8px">O cliente foi avisado que você está a caminho.</p></div></div>
+      <div data-tela="checklist" hidden><div class="cv"><p class="sub">Item 3 de 6</p><h2>Vácuo da linha feito por 15 min?</h2></div><p class="sub">Respondeu “Não”? Peço só uma foto e uma frase.</p></div>
+      <div data-tela="fotos" hidden><button class="bt claro" type="button" style="min-height:140px;border-style:dashed">Tirar foto</button><p class="fila">3 fotos · “Depois” guardada no celular, sobe com sinal</p></div>
+      <div data-tela="material" hidden><p class="sub">Já vem com o kit. Ajuste só o que mudou.</p>
+        <div class="cv mat" role="group" aria-labelledby="m1"><div><h2 id="m1" style="font-size:var(--fsc-md)">Tubo de cobre 1/4 pol</h2><p class="sub">recebido 3 m</p></div><div class="qtd"><button type="button" aria-label="Diminuir tubo de cobre">−</button><input value="3" inputmode="decimal" aria-label="Tubo de cobre usado, metros"><button type="button" aria-label="Aumentar tubo de cobre">+</button></div></div>
+        <div class="cv mat" role="group" aria-labelledby="m2"><div><h2 id="m2" style="font-size:var(--fsc-md)">Cabo PP</h2><p class="sub">recebido 5 m · sobra 1 m</p></div><div class="qtd"><button type="button" aria-label="Diminuir cabo PP">−</button><input value="4" inputmode="decimal" aria-label="Cabo PP usado, metros"><button type="button" aria-label="Aumentar cabo PP">+</button></div></div></div>
+      <div data-tela="assinatura" hidden><div class="campo"><label for="nm" style="font-size:var(--fsc-sm)">Nome de quem acompanhou</label><input id="nm" class="input" style="min-height:56px;font-size:var(--fsc-md)" value="Paulo Mendes" autocomplete="off"></div><div class="pad" role="img" aria-label="Área de assinatura (opcional)"></div><label style="display:flex;gap:12px;min-height:56px;align-items:center"><input type="checkbox" style="width:28px;height:28px"> Cliente confirma que acompanhou (vale sem assinar)</label></div>
+      <div data-tela="concluir" hidden><div class="cv"><span data-st="concluida">Pronto para concluir</span><ul class="sub" style="margin-top:8px"><li>Checklist 6/6</li><li>3 fotos</li><li>Material confirmado</li><li>Ciência registrada</li></ul></div><p class="sub">O cliente recebe o resumo e um link para avaliar o atendimento.</p></div>
+      <div data-tela="feito" hidden><div class="estado-box"><span data-st="concluida">Atendimento concluído</span><p>Próxima: Clínica Vida às 14:00.</p></div></div>
+    </div>
+
+    <div class="acao" id="acao">
+      <div class="duo" id="contato" hidden><a class="bt claro" href="#">Abrir mapa</a><a class="bt claro" href="tel:+5500988880000">Ligar<span class="sr"> para Sr. Paulo</span></a></div>
+      <fieldset class="resp" id="resp" hidden><legend class="sr">Vácuo da linha feito por 15 min?</legend><label><input type="radio" name="r"><span><span class="m" aria-hidden="true">✓</span>Sim</span></label><label><input type="radio" name="r"><span><span class="m" aria-hidden="true">✕</span>Não</span></label><label><input type="radio" name="r"><span><span class="m" aria-hidden="true">–</span>N/A</span></label></fieldset>
+      <button type="button" class="bt navy" id="principal">Ir para a próxima visita</button>
+    </div>
+  </section>
+
+  <aside class="notas">
+    <h2>Fluxo do técnico (clique no botão de baixo)</h2>
+    <ol><li><b>Hoje</b>: próxima visita no topo, com kit e veículo já conferidos.</li><li><b>Estou a caminho</b>: avisa o cliente; status “a caminho”.</li><li><b>Cheguei</b>: inicia (check-in).</li><li><b>Checklist</b>: um item por vez, resposta na zona do polegar.</li><li><b>Fotos</b>: câmera grande; sem sinal, guarda no celular.</li><li><b>Material usado</b>: kit já preenchido, só − / +.</li><li><b>Ciência</b>: nome + assinatura opcional.</li><li><b>Concluir</b>: cliente recebe resumo e link de avaliação.</li></ol>
+    <p>Use “Sem internet” na barra: o fluxo continua e os registros ficam na fila de envio.</p>
+  </aside>
+</main>
+<script src="proto.js"></script>
+<script>
+  const etapas = [
+    ["hoje", "Hoje", "", "navy"],
+    ["caminho", "Padaria Bom Grão", "Estou a caminho", "roxo"],
+    ["cheguei", "Padaria Bom Grão", "Cheguei — iniciar", "verde"],
+    ["checklist", "Checklist · 3 de 6", "Próximo item", "navy"],
+    ["fotos", "Fotos", "Continuar", "navy"],
+    ["material", "Material usado", "Confirmar material", "navy"],
+    ["assinatura", "Ciência do cliente", "Revisar e concluir", "navy"],
+    ["concluir", "Concluir", "Concluir atendimento", "verde"],
+    ["feito", "Hoje · 1 restante", "Voltar para Hoje", "navy"],
+  ];
+  let i = 0;
+  const passos = document.getElementById("passos");
+  function mostrar() {
+    const [tela, tit, bt, cor] = etapas[i];
+    document.querySelectorAll("[data-tela]").forEach((t) => (t.hidden = t.dataset.tela !== tela));
+    document.getElementById("titulo").textContent = tit;
+    const p = document.getElementById("principal"); p.textContent = bt; p.className = "bt " + cor;
+    document.getElementById("contato").hidden = !["caminho", "cheguei"].includes(tela);
+    document.getElementById("resp").hidden = tela !== "checklist";
+    document.getElementById("voltar").hidden = i === 0 || tela === "feito";
+    document.getElementById("cab-hoje").hidden = tela !== "hoje";
+    document.getElementById("topo-f").hidden = tela === "hoje";
+    document.getElementById("acao").hidden = tela === "hoje";
+    passos.hidden = i === 0 || tela === "feito";
+    passos.innerHTML = etapas.slice(1, 8).map((_, k) => `<i class="${k + 1 < i ? "feito" : k + 1 === i ? "atual" : ""}"></i>`).join("");
+    const t = document.getElementById("titulo"); const etapa = i > 0 && tela !== "feito" ? ` · etapa ${i} de 7` : "";
+    t.textContent = tit + etapa; document.title = t.textContent + " — Técnico";
+    if (!primeira) (tela === "hoje" ? document.querySelector("#cab-hoje h1") : t).focus({ preventScroll: true });
+    primeira = false;
+  }
+  let primeira = true;
+  document.getElementById("principal").addEventListener("click", () => {
+    if (etapas[i][0] === "concluir") protoToast(document.body.dataset.estado === "sem internet" ? "Concluído no celular. Envia sozinho quando houver sinal." : "Atendimento concluído. Cliente avisado.");
+    i = i === etapas.length - 1 ? 0 : i + 1; mostrar();
+  });
+  document.getElementById("voltar").addEventListener("click", () => { i = Math.max(0, i - 1); mostrar(); });
+  document.getElementById("iniciar").addEventListener("click", () => { i = 2; mostrar(); protoToast("Deslocamento iniciado. Cliente avisado que você está a caminho."); });
+  document.querySelectorAll(".qtd").forEach((q) => { const inp = q.querySelector("input"); q.querySelectorAll("button").forEach((b, k) => b.addEventListener("click", () => { inp.value = Math.max(0, (+inp.value || 0) + (k === 0 ? -1 : 1)); })); });
+  mostrar();
+</script>
+</body>
+</html>

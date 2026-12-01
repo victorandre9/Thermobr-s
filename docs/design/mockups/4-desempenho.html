@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desempenho dos técnicos</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .ind { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: var(--s-3); margin-bottom: var(--s-4); }
+  .ind .card { padding: var(--s-4); }
+  .ind b { display: block; font-size: 28px; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+  .ind .rot { font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--text-2); }
+  .ind .var { font-size: var(--fs-xs); margin-top: 2px; } .sobe { color: var(--c-ok-700); } .desce { color: var(--c-bad-700); }
+  .ind .def { font-size: var(--fs-xs); color: var(--text-muted); margin-top: var(--s-2); }
+  .barra { display: flex; align-items: center; gap: var(--s-2); min-width: 120px; }
+  .barra i { flex: 1; height: 8px; border-radius: var(--r-pill); background: var(--c-n-100); position: relative; overflow: hidden; }
+  .barra i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--v); background: var(--cor, var(--c-ice-600)); border-radius: var(--r-pill); }
+  .barra span { width: 42px; text-align: right; font-variant-numeric: tabular-nums; }
+  .filtros { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .tw { overflow-x: auto; }
+  @media (max-width: 1100px) { .ind { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<a class="pular" href="#main">Ir para o conteúdo</a>
+<div class="app" data-raiz>
+  <nav class="nav" aria-label="Menu principal">
+    <div class="marca"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2v20M4.9 4.9l14.2 14.2M2 12h20M4.9 19.1 19.1 4.9"/></svg>Polar OS</div>
+    <a href="#">Início</a><a href="#">Painel do dia</a><a href="#">Ordens de serviço</a><a href="#">Agenda</a><a href="#">Materiais</a><a href="#" aria-current="page">Desempenho</a>
+  </nav>
+  <main class="main" id="main">
+    <div class="topo">
+      <div><h1 data-editavel>Desempenho dos técnicos</h1><p data-editavel>Qualidade primeiro: resolver na 1ª visita e não voltar valem mais que volume.</p></div>
+      <fieldset class="filtros" style="border:0;margin:0;padding:0"><legend class="sr">Período</legend><label class="chip"><input type="radio" name="per">7 dias</label><label class="chip"><input type="radio" name="per" checked>30 dias</label><label class="chip"><input type="radio" name="per">90 dias</label></fieldset>
+    </div>
+
+    <h2 class="sr">Resumo do período</h2>
+    <p role="status" class="sr">Mostrando os últimos 30 dias.</p>
+    <div class="ind">
+      <div class="card faixa st-feito"><span class="rot">Resolvido na 1ª visita</span><b>82%</b><div class="var sobe"><span aria-hidden="true">▲</span> 4 pts — melhorou</div><div class="def">Visitas concluídas sem precisar de continuação.</div></div>
+      <div class="card faixa st-bloqueio"><span class="rot">Retorno em 30 dias</span><b>6%</b><div class="var desce"><span aria-hidden="true">▲</span> 1 pt — piorou</div><div class="def">OS de retorno/garantia ligadas à original.</div></div>
+      <div class="card faixa st-planejado"><span class="rot">Pontualidade</span><b>91%</b><div class="var sobe"><span aria-hidden="true">▲</span> 2 pts — melhorou</div><div class="def">Check-in até 15 min após o horário.</div></div>
+      <div class="card faixa st-atencao"><span class="rot">Preventivas no prazo</span><b>74%</b><div class="var desce"><span aria-hidden="true">▼</span> 3 pts — piorou</div><div class="def">Visitas de contrato feitas no mês previsto.</div></div>
+    </div>
+
+    <section class="card" aria-labelledby="r"><header><h2 id="r">Por técnico</h2><span class="dica">ordenado por resolução na 1ª visita</span></header>
+      <div class="tw" tabindex="0" role="region" aria-label="Tabela por técnico (role para o lado)"><table class="tabela">
+        <caption class="sr">Indicadores por técnico nos últimos 30 dias</caption>
+        <thead><tr><th scope="col">Técnico</th><th scope="col" class="num">Visitas</th><th scope="col" aria-sort="descending">1ª visita</th><th scope="col">Retorno</th><th scope="col">Pontualidade</th><th scope="col" class="num">Tempo médio</th><th scope="col">Situação</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" style="text-align:left">Ana Ribeiro</th><td class="num">46</td><td><div class="barra" style="--v:91%"><i></i><span>91%</span></div></td><td><div class="barra" style="--v:2%"><i></i><span>2%</span></div></td><td><div class="barra" style="--v:96%"><i></i><span>96%</span></div></td><td class="num">1h22</td><td><span class="selo ok">Referência</span></td></tr>
+          <tr><th scope="row" style="text-align:left">Diego Alves</th><td class="num">39</td><td><div class="barra" style="--v:84%"><i></i><span>84%</span></div></td><td><div class="barra" style="--v:5%"><i></i><span>5%</span></div></td><td><div class="barra" style="--v:92%"><i></i><span>92%</span></div></td><td class="num">1h35</td><td><span class="selo neutro">No padrão</span></td></tr>
+          <tr><th scope="row" style="text-align:left">Bruno Lima</th><td class="num">31</td><td><div class="barra" style="--v:77%"><i></i><span>77%</span></div></td><td><div class="barra" style="--v:10%"><i></i><span>10%</span></div></td><td><div class="barra" style="--v:88%"><i></i><span>88%</span></div></td><td class="num">1h18</td><td><span class="selo atencao">Retorno alto</span></td></tr>
+          <tr><th scope="row" style="text-align:left">Caio Souza</th><td class="num">7</td><td><div class="barra" style="--v:71%"><i></i><span>71%</span></div></td><td><div class="barra" style="--v:0%"><i></i><span>0%</span></div></td><td><div class="barra" style="--v:71%"><i></i><span>71%</span></div></td><td class="num">1h50</td><td><span class="selo neutro">Poucos dados (&lt; 10)</span></td></tr>
+        </tbody>
+      </table></div>
+      <div class="corpo"><div class="aviso info">Números vêm do que já é registrado: resultado da visita, OS de retorno ligada à original, horário de check-in e ficha por equipamento. Sem nota de cliente ainda (não coletamos avaliação).</div></div>
+    </section>
+
+    <section class="card" style="margin-top:var(--s-4)" aria-labelledby="eq"><header><h2 id="eq">Equipamentos que mais voltam</h2></header>
+      <div class="tw" tabindex="0" role="region" aria-label="Equipamentos que mais voltam (role para o lado)"><table class="tabela"><caption class="sr">Equipamentos com mais visitas em 90 dias</caption><thead><tr><th scope="col">Equipamento</th><th scope="col">Cliente</th><th scope="col" class="num">Visitas em 90 dias</th><th scope="col">Último motivo</th></tr></thead>
+        <tbody><tr><td>Cassete 36.000 · Salão</td><td>Academia Corpo em Forma</td><td class="num">4</td><td>Falta de material (placa)</td></tr><tr><td>Split 12.000 · Recepção</td><td>Clínica Vida</td><td class="num">3</td><td>Vazamento</td></tr></tbody></table></div>
+    </section>
+  </main>
+</div>
+<script src="editor.js"></script>
+</body>
+</html>

@@ -4,7 +4,7 @@ import { useFormStatus } from "react-dom";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Loader2, OctagonAlert } from "lucide-react";
 
-export type EstadoAcao = { ok: boolean; erro?: string; msg?: string; redirecionar?: string; nonce?: number } | null;
+export type EstadoAcao = { ok: boolean; erro?: string; campo?: string; msg?: string; redirecionar?: string; nonce?: number } | null;
 type Acao = (estado: EstadoAcao, fd: FormData) => Promise<EstadoAcao>;
 
 function novaChave() { return typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Math.random()).slice(2); }
@@ -30,10 +30,10 @@ export function ActionForm({ action, children, className, confirmar, resetar = f
       <input type="hidden" name="_idem" value={idem} />
       {children}
       {estado && !estado.ok && estado.erro && (
-        <div role="alert" className="mt-3 flex gap-2 rounded-lg border border-[#F2C4C4] bg-bad-soft px-3 py-2 text-[13px] text-bad"><OctagonAlert size={16} className="mt-0.5 shrink-0" />{estado.erro}</div>
+        <div role="alert" className="mt-3 flex gap-2 rounded-lg border border-bad-line bg-bad-soft px-3 py-2 text-[13px] text-bad"><OctagonAlert size={16} className="mt-0.5 shrink-0" />{estado.erro}</div>
       )}
       {estado?.ok && mostrarSucesso && estado.msg && (
-        <div role="status" className="mt-3 flex gap-2 rounded-lg border border-[#BFE5D1] bg-ok-soft px-3 py-2 text-[13px] text-ok"><CheckCircle2 size={16} className="mt-0.5 shrink-0" />{estado.msg}</div>
+        <div role="status" className="mt-3 flex gap-2 rounded-lg border border-ok-line bg-ok-soft px-3 py-2 text-[13px] text-ok"><CheckCircle2 size={16} className="mt-0.5 shrink-0" />{estado.msg}</div>
       )}
     </form>
   );

@@ -17,7 +17,8 @@ export async function executar(fn: (tx: Tx, ctx: Ctx) => Promise<string | { msg:
     return { ok: true, msg, redirecionar: typeof r === "object" && r ? r.redirecionar : undefined, nonce: Date.now() };
   } catch (e) {
     const t = traduzirErroBanco(e);
-    if (t instanceof ErroNegocio || t instanceof ErroAcesso || t instanceof ErroNaoEncontrado) return { ok: false, erro: t.message, nonce: Date.now() };
+    if (t instanceof ErroNegocio) return { ok: false, erro: t.message, campo: t.campo, nonce: Date.now() };
+    if (t instanceof ErroAcesso || t instanceof ErroNaoEncontrado) return { ok: false, erro: t.message, nonce: Date.now() };
     console.error("[acao] erro inesperado", (e as Error)?.message);
     return { ok: false, erro: "Não foi possível concluir a operação. Tente novamente; se persistir, avise o gestor.", nonce: Date.now() };
   }

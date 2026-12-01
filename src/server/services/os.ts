@@ -4,11 +4,13 @@ import type { DBOrTx } from "../db";
 import {
   agendaReserva, cliente, clienteContato, clienteLocal, contador, contrato, equipamento, ordemServico, osEquipamento, osItem,
   pedidoExterno, profissional, usuario, visita, visitaExecucao, autonomoServico, pendencia,
-  obrigacao,
+  obrigacao, recursoReserva,
 } from "../db/schema";
 import { type Ctx, exigir, pode } from "../auth/contexto";
 import { ErroAcesso, ErroNegocio } from "../erros";
 import { auditar } from "./auditoria";
+import { normalizarCompetencias } from "./competencias";
+import { encerrarPendenciaKit, liberarReservasOS } from "./reservas-visita";
 import { exigirAcessoOS, osDoProfissionalSQL } from "./escopo";
 import type { OsEtapa } from "@/lib/dominio";
 import { parseQtdInput, valorItem } from "@/lib/quantidade";
@@ -28,6 +30,8 @@ export interface NovaOS {
   descricao: string; prioridade?: string; observacoes?: string | null;
   contratoId?: string | null; osOrigemId?: string | null; pedidoExternoId?: string | null; referenciaExterna?: string | null;
   equipamentos?: string[]; itens?: ItemOS[]; aprovada?: boolean; demo?: boolean;
+  /** Campos da OS completa (opcionais; caminhos antigos não usam). */
+  tipoServicoId?: string | null; competenciasExigidas?: string[]; qtdProfissionais?: number; chaveIdempotencia?: string | null;
 }
 
 export async function criarOS(tx: DBOrTx, ctx: Ctx, d: NovaOS) {
@@ -67,6 +71,8 @@ export async function criarOS(tx: DBOrTx, ctx: Ctx, d: NovaOS) {
     contratoId: d.origem === "contrato" ? d.contratoId! : null, osOrigemId: d.origem === "retorno_garantia" ? d.osOrigemId! : null,
     pedidoExternoId: d.pedidoExternoId ?? null, referenciaExterna: d.referenciaExterna ?? null,
     situacaoComercial: aprovada ? "aprovada" : "rascunho", abertaPor: ctx.usuarioId, demo: d.demo ?? false,
+    tipoServicoId: d.tipoServicoId ?? null, competenciasExigidas: normalizarCompetencias(d.competenciasExigidas ?? []), qtdProfissionais: d.qtdProfissionais ?? 1,
+    chaveIdempotencia: d.chaveIdempotencia ?? null,
   }).returning();
   if (d.equipamentos?.length) await vincularEquipamentos(tx, os.id, d.clienteId, d.equipamentos);
   for (const it of d.itens ?? []) await inserirItem(tx, ctx, os.id, it, "previsto");
@@ -80,7 +86,7 @@ async function vincularEquipamentos(tx: DBOrTx, osId: string, clienteId: string,
   await tx.insert(osEquipamento).values(eqs.map((e) => ({ osId, equipamentoId: e.id }))).onConflictDoNothing();
 }
 
-async function inserirItem(tx: DBOrTx, ctx: Ctx, osId: string, it: ItemOS, situacao: string, visitaId?: string | null) {
+export async function inserirItem(tx: DBOrTx, ctx: Ctx, osId: string, it: ItemOS, situacao: string, visitaId?: string | null) {
   if (!it.descricao?.trim()) throw new ErroNegocio("Descrição do item obrigatória.");
   const quantidade = parseQtdInput(it.quantidade, it.unidade);
   const [r] = await tx.insert(osItem).values({
@@ -134,6 +140,7 @@ export async function atualizarOS(tx: DBOrTx, ctx: Ctx, osId: string, d: Partial
   if (!antes) throw new ErroAcesso();
   if (["encerrada", "cancelada"].includes(antes.etapa)) throw new ErroNegocio("OS encerrada/cancelada não pode ser editada. Abra um retorno vinculado se necessário.");
   const { equipamentos, versao: versaoEsperada, ...campos } = d;
+  if (campos.competenciasExigidas) campos.competenciasExigidas = normalizarCompetencias(campos.competenciasExigidas);
   if (versaoEsperada !== undefined && versaoEsperada !== antes.versao) throw new ErroNegocio("Este registro foi alterado por outro usuário depois que você abriu a tela. Recarregue para ver a versão atual e refaça a alteração.");
   if (campos.responsavelResolucaoId) {
     const [u] = await tx.select().from(usuario).where(and(eq(usuario.id, campos.responsavelResolucaoId), eq(usuario.empresaId, ctx.empresaId)));
@@ -170,7 +177,12 @@ export async function cancelarOS(tx: DBOrTx, ctx: Ctx, osId: string, motivo: str
   for (const v of vs.filter((x) => x.situacao === "agendada" || x.situacao === "nao_agendada")) {
     await tx.update(visita).set({ situacao: "cancelada", canceladaMotivo: `OS cancelada: ${motivo}` }).where(eq(visita.id, v.id));
     await tx.update(agendaReserva).set({ ativo: false }).where(and(eq(agendaReserva.visitaId, v.id), sql`lower(${qc(agendaReserva.periodo)}) > now()`));
+    // veículo e ferramentas exclusivas reservados para a visita também são liberados (lacuna corrigida)
+    await tx.update(recursoReserva).set({ ativo: false }).where(eq(recursoReserva.visitaId, v.id));
+    await encerrarPendenciaKit(tx, ctx, v.id, "OS cancelada");
   }
+  // material reservado para a OS volta a ficar disponível (aprovado: Q1)
+  await liberarReservasOS(tx, ctx, osId, `OS cancelada: ${motivo}`);
   await tx.update(ordemServico).set({ etapa: "cancelada", etapaDesde: new Date(), situacaoComercial: "cancelada", canceladaMotivo: motivo, ultimoAvancoEm: new Date() }).where(eq(ordemServico.id, osId));
   await tx.update(autonomoServico).set({ situacao: "cancelado" }).where(and(eq(autonomoServico.osId, osId), inArray(autonomoServico.situacao, ["aguardando_valor", "aguardando_conferencia"])));
   await auditar(tx, ctx, { acao: "os.cancelada", entidadeTipo: "os", entidadeId: osId, motivo, antes: { etapa: o.etapa } });
@@ -190,6 +202,8 @@ export async function conferirOS(tx: DBOrTx, ctx: Ctx, osId: string, observacao?
     .where(eq(ordemServico.id, osId));
   // serviços de autônomos com valor passam a aguardar conferência financeira
   await tx.update(autonomoServico).set({ situacao: "aguardando_conferencia" }).where(and(eq(autonomoServico.osId, osId), eq(autonomoServico.situacao, "aguardando_valor"), sql`${qc(autonomoServico.valorCombinadoCentavos)} is not null`));
+  // OS encerrada não deixa material reservado (aprovado: Q2)
+  await liberarReservasOS(tx, ctx, osId, "OS conferida e encerrada");
   await auditar(tx, ctx, { acao: excecao ? "os.encerrada_excecao" : "os.conferida", entidadeTipo: "os", entidadeId: osId, motivo: excecao ?? observacao, antes: { etapa: o.etapa, visitas: vs.length } });
 }
 

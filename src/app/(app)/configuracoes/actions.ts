@@ -9,6 +9,8 @@ import { salvarModeloChecklist } from "@/server/services/veiculos";
 import { configurarCategoria } from "@/server/services/financeiro";
 import { definirDataCorte, definirPoliticaFinanceira, salvarParametros } from "@/server/services/implantacao";
 import { salvarFornecedor } from "@/server/services/cadastros";
+import { salvarCompetencia } from "@/server/services/competencias";
+import { aplicarSugestaoKit, criarTiposDeModelos, salvarTipoServico } from "@/server/services/tipos-servico";
 import { executarRotina, type NomeRotina } from "@/server/services/rotinas";
 import { exigirCtx } from "@/server/auth/sessao";
 import { exigir } from "@/server/auth/contexto";
@@ -40,7 +42,7 @@ export async function acaoProfissional(_: EstadoAcao, fd: FormData) {
   return executar(async (tx, ctx) => {
     const id = txt(fd, "id");
     if (!id) { await U.criarProfissional(tx, ctx, { nome: req(fd, "nome", "nome"), vinculo: req(fd, "vinculo") as "autonomo", funcao: txt(fd, "funcao") ?? "tecnico", telefone: txt(fd, "telefone") }); return "Profissional cadastrado."; }
-    await U.atualizarProfissional(tx, ctx, id, { vinculo: (txt(fd, "vinculo") ?? undefined) as "autonomo" | undefined, funcao: txt(fd, "funcao") ?? undefined, telefone: txt(fd, "telefone"), competencias: split(txt(fd, "competencias")), regioes: split(txt(fd, "regioes")), ativo: fd.get("ativo") !== "0" }, txt(fd, "motivo") ?? undefined);
+    await U.atualizarProfissional(tx, ctx, id, { vinculo: (txt(fd, "vinculo") ?? undefined) as "autonomo" | undefined, funcao: txt(fd, "funcao") ?? undefined, telefone: txt(fd, "telefone"), competencias: fd.has("competencias_form") ? lista(fd, "competencias") : undefined, regioes: split(txt(fd, "regioes")), ativo: fd.get("ativo") !== "0" }, txt(fd, "motivo") ?? undefined);
     return "Profissional atualizado.";
   }, C);
 }
@@ -63,7 +65,7 @@ export async function acaoImplantacao(_: EstadoAcao, fd: FormData) {
     if (op === "corte") { await definirDataCorte(tx, ctx, req(fd, "data", "data de corte")); return "Data de corte definida."; }
     if (op === "politica") { await definirPoliticaFinanceira(tx, ctx, fd.get("definida") === "1", txt(fd, "observacao") ?? ""); return "Política registrada."; }
     if (op === "parametros") {
-      await salvarParametros(tx, ctx, "materiais", { prazoCustodiaDias: int(fd, "prazoCustodia") ?? 15 });
+      await salvarParametros(tx, ctx, "materiais", { prazoCustodiaDias: int(fd, "prazoCustodia") ?? 15, almoxarifadoPadraoId: txt(fd, "almoxarifadoPadrao") });
       await salvarParametros(tx, ctx, "ferramentas", { prazoDevolucaoDias: int(fd, "prazoFerramenta") ?? 7 });
       await salvarParametros(tx, ctx, "autonomos", { diaSemanaPrevisaoPagamento: int(fd, "diaPagamento") ?? 5 });
       await salvarParametros(tx, ctx, "veiculos", { checklistSaidaObrigatorio: bool(fd, "checklistObrig"), bloquearComIrregularidadeCritica: bool(fd, "bloquearCritica") });
@@ -79,4 +81,34 @@ export async function acaoRotina(_: EstadoAcao, fd: FormData): Promise<EstadoAca
   const ctx = await exigirCtx();
   try { exigir(ctx, "configuracao.gerenciar"); const r = await executarRotina(db, String(fd.get("rotina")) as NomeRotina, ctx.empresaId, `usuario:${ctx.usuarioId}`); return { ok: r.status !== "erro", msg: `Resultado: ${r.status}`, erro: r.status === "erro" ? `Falhou: ${(r as { mensagem?: string }).mensagem}` : undefined }; }
   catch (e) { return { ok: false, erro: (e as Error).message }; }
+}
+
+export async function acaoCompetencia(_: EstadoAcao, fd: FormData) {
+  return executar(async (tx, ctx) => {
+    const id = txt(fd, "id");
+    await salvarCompetencia(tx, ctx, id, { nome: req(fd, "nome", "nome"), codigo: txt(fd, "codigo") ?? undefined, ativo: fd.get("ativo") !== "0" });
+    return id ? "Competência atualizada." : "Competência cadastrada.";
+  }, ["/configuracoes/competencias", "/configuracoes/profissionais"]);
+}
+
+export async function acaoTipoServico(_: EstadoAcao, fd: FormData) {
+  return executar(async (tx, ctx) => {
+    const id = txt(fd, "id");
+    const kit = Array.from({ length: 8 }, (_, i) => ({ materialId: txt(fd, `kit${i}_material`) ?? "", quantidade: txt(fd, `kit${i}_qtd`) ?? "" })).filter((k) => k.materialId);
+    await salvarTipoServico(tx, ctx, id, { nome: req(fd, "nome", "nome"), competencias: lista(fd, "competencias"), qtdProfissionais: int(fd, "qtdProfissionais") ?? 1, duracaoMin: int(fd, "duracaoMin") ?? 120, ativo: fd.get("ativo") !== "0", kit, versao: int(fd, "versao") ?? undefined, referencia: fd.has("referencia") ? txt(fd, "referencia") : undefined });
+    return id ? "Tipo de serviço atualizado." : "Tipo de serviço cadastrado.";
+  }, ["/configuracoes/tipos-servico", "/os/nova"]);
+}
+
+export async function acaoModelosServico(_: EstadoAcao, fd: FormData) {
+  return executar(async (tx, ctx) => {
+    const r = await criarTiposDeModelos(tx, ctx, lista(fd, "modelos"));
+    return `${r.criados.length} modelo(s) criado(s) como inativos${r.pulados.length ? `; ${r.pulados.length} já existia(m)` : ""}. Revise e ative.`;
+  }, ["/configuracoes/tipos-servico", "/configuracoes/competencias"]);
+}
+export async function acaoAplicarSugestaoKit(_: EstadoAcao, fd: FormData) {
+  return executar(async (tx, ctx) => {
+    await aplicarSugestaoKit(tx, ctx, req(fd, "id"), lista(fd, "materiais"), int(fd, "versao") ?? 0);
+    return "Kit atualizado a partir do uso.";
+  }, ["/configuracoes/tipos-servico", "/os/nova"]);
 }

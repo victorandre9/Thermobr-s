@@ -2,7 +2,7 @@
 export function Barras({ dados, formato = (v: number) => String(v), vazio = "Sem registros no período." }: { dados: Array<{ rotulo: string; valor: number; tom?: "navy" | "ice" | "ok" | "bad" | "warn" }>; formato?: (v: number) => string; vazio?: string }) {
   if (!dados.length || dados.every((d) => d.valor === 0)) return <p className="py-6 text-center text-[13px] text-muted">{vazio}</p>;
   const max = Math.max(...dados.map((d) => Math.abs(d.valor)));
-  const cor = { navy: "bg-navy", ice: "bg-ice", ok: "bg-ok", bad: "bg-bad", warn: "bg-[#D98A00]" };
+  const cor = { navy: "bg-navy", ice: "bg-ice", ok: "bg-ok", bad: "bg-bad", warn: "bg-warn-bar" };
   return (
     <ul className="space-y-2.5">
       {dados.map((d) => (

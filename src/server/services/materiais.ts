@@ -8,12 +8,12 @@
  *  - Confirmações usam UPDATE ... WHERE status = <esperado>: repetir não duplica efeito.
  *  - Diferenças viram divergência a investigar; nenhuma baixa automática.
  */
-import { and, asc, desc, eq, inArray, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, isNull, or, sql, type SQL } from "drizzle-orm";
 import { qc } from "../db/sql";
 import type { DBOrTx } from "../db";
 import {
   compra, compraItem, fornecedor, material, materialContagem, materialDivergencia, materialMovimento, materialPosicao, materialReserva, materialRetalho,
-  materialSaldo, ordemServico, osItem, profissional, usuario, veiculo, categoriaFinanceira,
+  materialSaldo, ordemServico, osItem, profissional, usuario, veiculo, categoriaFinanceira, visita,
 } from "../db/schema";
 import { type Ctx, exigir, pode } from "../auth/contexto";
 import { ErroAcesso, ErroNegocio, traduzirErroBanco } from "../erros";
@@ -138,12 +138,28 @@ export async function registrarEntrega(tx: DBOrTx, ctx: Ctx, d: { materialId: st
   const orig = await posicao(tx, ctx, d.origemPosicaoId);
   if (orig.virtual || orig.tipo === "segregado") throw new ErroNegocio("Origem inválida para entrega.");
   const dest = await posicaoDoProfissional(tx, ctx, d.profissionalId);
-  const { mov, repetido } = await inserirMov(tx, ctx, { materialId: m.id, tipo: "entrega", status: "em_transito", origemPosicaoId: orig.id, destinoPosicaoId: dest.id, quantidade: q, unidade: m.unidade, osId: d.osId ?? null, visitaId: d.visitaId ?? null, observacao: d.observacao, chaveIdempotencia: d.chave ?? null });
+  // visita de destino: informada, ou deduzida quando a OS tem reserva deste material para UMA única visita
+  let osId = d.osId ?? null; let visitaId = d.visitaId ?? null;
+  if (visitaId) {
+    const [v] = await tx.select({ osId: visita.osId }).from(visita).where(and(eq(visita.id, visitaId), eq(visita.empresaId, ctx.empresaId)));
+    if (!v || (osId && v.osId !== osId)) throw new ErroNegocio("Visita não pertence à OS informada.");
+    osId = v.osId;
+  }
+  // reserva a consumir: da visita; senão a da OS sem visita; NUNCA a de outra visita (aprovado: Q4)
+  let res: typeof materialReserva.$inferSelect | undefined;
+  if (osId) {
+    const base = and(eq(materialReserva.osId, osId), eq(materialReserva.materialId, m.id), eq(materialReserva.posicaoId, orig.id), eq(materialReserva.situacao, "ativa"));
+    if (visitaId) [res] = await tx.select().from(materialReserva).where(and(base, eq(materialReserva.visitaId, visitaId))).limit(1);
+    if (!res) [res] = await tx.select().from(materialReserva).where(and(base, isNull(materialReserva.visitaId))).limit(1);
+    if (!res && !visitaId) {
+      const porVisita = await tx.select().from(materialReserva).where(and(base, isNotNull(materialReserva.visitaId)));
+      if (new Set(porVisita.map((r) => r.visitaId)).size === 1) { res = porVisita[0]; visitaId = res.visitaId; }
+    }
+  }
+  const { mov, repetido } = await inserirMov(tx, ctx, { materialId: m.id, tipo: "entrega", status: "em_transito", origemPosicaoId: orig.id, destinoPosicaoId: dest.id, quantidade: q, unidade: m.unidade, osId, visitaId, observacao: d.observacao, chaveIdempotencia: d.chave ?? null });
   if (repetido) return mov;
-  // consome reserva da OS, se houver
   let liberar = "0";
-  if (d.osId) {
-    const [res] = await tx.select().from(materialReserva).where(and(eq(materialReserva.osId, d.osId), eq(materialReserva.materialId, m.id), eq(materialReserva.posicaoId, orig.id), eq(materialReserva.situacao, "ativa"))).limit(1);
+  {
     if (res) {
       const lib = toMilli(res.quantidade) < toMilli(q) ? res.quantidade : q;
       liberar = lib;
@@ -152,7 +168,7 @@ export async function registrarEntrega(tx: DBOrTx, ctx: Ctx, d: { materialId: st
     }
   }
   await debitar(tx, m.id, orig.id, q, liberar);
-  await auditar(tx, ctx, { acao: "material.entrega_registrada", entidadeTipo: "material_movimento", entidadeId: mov.id, depois: { material: m.nome, q, para: dest.nome, osId: d.osId } });
+  await auditar(tx, ctx, { acao: "material.entrega_registrada", entidadeTipo: "material_movimento", entidadeId: mov.id, depois: { material: m.nome, q, para: dest.nome, osId, visitaId } });
   return mov;
 }
 

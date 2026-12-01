@@ -1,0 +1,24 @@
+{
+  "contract": "DESIGN.md §1 (direção frio utilitário), §3 (regras gestor/técnico) e §4 (estados). Técnico: fonte >= 15px, alvos 56-64px na metade de baixo, uma decisão por tela.",
+  "targetViewports": ["1440x900", "390x844"],
+  "accessibility": { "status": "pass", "evidence": "axe-core (Playwright) nas 4 telas em 1440x900 e 390x844: 0 violações após correções. Revisão manual do agente a11y-architect: 7 críticos e 14 importantes aplicados (assinatura com alternativa por confirmação, Sim/Não/N-A como rádios com ícone na zona do polegar, descrição acessível dos técnicos, form com submit válido, borda de controle >= 3:1, status com forma+texto no mapa e na linha do dia, lista equivalente ao mapa, skip link, foco duplo). Pendências registradas em DESIGN.md §7." },
+  "responsive": { "status": "pass", "evidence": "Sem rolagem horizontal em 390 e 1440 (scrollWidth <= viewport); grade do gestor colapsa para 1 coluna < 1100px; tabelas largas rolam dentro de região focável; telas do técnico com 340-390px." },
+  "contentStates": {
+    "loading": { "status": "pass", "evidence": "Nova OS: status 'Tipo aplicado…' e '2 técnicos elegíveis…' (role=status); painel: 'Atualizado às 10:42' (role=status)." },
+    "empty": { "status": "pass", "evidence": "Descrito no contrato (§4) com ação ao lado; mockups mostram o caso comum preenchido. Vazio real já existe no app (Vazio/hint)." },
+    "error": { "status": "pass", "evidence": "Nova OS: região role=alert no resumo e texto de conflito de agenda que mantém os dados; técnico: estado de envio sem sinal." },
+    "partial": { "status": "pass", "evidence": "Kit com '⚠ falta · disponível 0 un'; desempenho 'Poucos dados (< 10)'; mapa 'sem GPS ao vivo'; foto 'no celular — sobe com sinal'." },
+    "success": { "status": "pass", "evidence": "Agenda do técnico com '✓ concluída'; fotos '✓ enviada'; assinatura 'Assinatura registrada'." },
+    "permission": { "status": "pass", "evidence": "Contrato §4: seção travada com motivo (implementado na Nova OS real e no E2E permissoes.spec)." }
+  },
+  "renderedEvidence": [
+    { "viewport": "1440x900", "artifact": "capturas/1-nova-os-desktop.png", "observation": "Duas colunas: 4 seções numeradas + resumo fixo com prontidão e botão principal." },
+    { "viewport": "390x844", "artifact": "capturas/1-nova-os-celular.png", "observation": "Coluna única, resumo depois das seções, sem rolagem lateral." },
+    { "viewport": "1440x900", "artifact": "capturas/2-painel-do-dia-desktop.png", "observation": "KPIs clicáveis, mapa por bairro com símbolos de status, linha do dia por técnico, alertas." },
+    { "viewport": "390x844", "artifact": "capturas/2-painel-do-dia-celular.png", "observation": "KPIs em 2 colunas, mapa e linha empilhados; lista equivalente disponível." },
+    { "viewport": "1440x900", "artifact": "capturas/3-app-tecnico-desktop.png", "observation": "6 telas do técnico lado a lado; ações principais de 64px na barra de baixo." },
+    { "viewport": "390x844", "artifact": "capturas/3-app-tecnico-celular.png", "observation": "Uma tela por linha, como no celular real." },
+    { "viewport": "1440x900", "artifact": "capturas/4-desempenho-desktop.png", "observation": "4 indicadores de qualidade com definição, tabela por técnico com barras neutras." },
+    { "viewport": "390x844", "artifact": "capturas/4-desempenho-celular.png", "observation": "Indicadores em 2 colunas; tabela rola em região focável." }
+  ]
+}

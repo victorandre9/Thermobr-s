@@ -10,7 +10,7 @@ export function Kpi({ i }: { i: Indicador }) {
   return (
     <Link href={i.href} className={`tile-kpi ${prob ? "problema" : i.tom === "ok" ? "ok" : ""}`}>
       <span className="flex items-start justify-between gap-1 text-[12.5px] font-semibold leading-tight text-text-2">{i.rotulo}<ChevronRight size={14} className="mt-0.5 shrink-0 text-muted" aria-hidden /></span>
-      <span className={`v num text-[21px] font-extrabold leading-tight tracking-tight ${prob ? "text-[#9A3B00]" : "text-navy"}`}>
+      <span className={`v num text-[21px] font-extrabold leading-tight tracking-tight ${prob ? "text-alerta" : "text-navy"}`}>
         {i.semBase || (i.moeda && i.valor === null) ? <span className="text-[13px] font-semibold text-muted">Sem base registrada</span> : i.valor === null ? "" : i.moeda ? formatBRL(i.valor) : i.valor}
       </span>
       {(prob || i.dica) && <span className="flex items-center gap-1 text-[11.5px] leading-snug text-muted">{prob && <AlertTriangle size={12} className="shrink-0 text-warn" aria-label="Atenção" />}{i.dica ?? "Requer atenção"}</span>}

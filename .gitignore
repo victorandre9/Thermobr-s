@@ -9,3 +9,6 @@ next-env.d.ts
 /storage
 /coverage
 .vercel
+
+/test-results/
+/playwright-report/

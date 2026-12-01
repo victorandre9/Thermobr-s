@@ -12,6 +12,7 @@ import { auditar } from "./auditoria";
 import { exigirAcessoVisita } from "./escopo";
 import { obterConfig } from "./config";
 import { checklistFerramentasValido } from "./ferramentas";
+import { situacaoKitVisita } from "./reservas-visita";
 
 export type StatusItem = "ok" | "impeditivo" | "alerta" | "nao_aplica";
 export interface ItemProntidao { codigo: string; rotulo: string; status: StatusItem; detalhe: string; responsavel: string; proximaAcao: string | null; liberacao?: { justificativa: string; por: string; em: Date } }
@@ -49,7 +50,19 @@ export async function prontidaoVisita(dbx: DBOrTx, ctx: Ctx, visitaId: string) {
   const previstos = await dbx.select().from(osItem).where(and(eq(osItem.osId, o.id), sql`${qc(osItem.materialId)} is not null`, inArray(osItem.situacao, ["previsto", "aprovado"])));
   const movs = await dbx.select().from(materialMovimento).where(and(eq(materialMovimento.osId, o.id), eq(materialMovimento.tipo, "entrega")));
   let matStatus: StatusItem = "ok"; let matDet = "Sem materiais previstos."; let matAcao: string | null = null;
+  const kit = await situacaoKitVisita(dbx, visitaId);
   if (o.situacaoMaterial === "pendente") { matStatus = "impeditivo"; matDet = "OS marcada como aguardando material."; matAcao = "Providenciar compra/separação e atualizar a situação de material"; }
+  else if (kit.length) {
+    // visita com kit: só entregue E confirmado conta como pronto; só reservado continua alerta (R-pr-01 não afrouxa)
+    const ok = kit.filter((k) => k.confirmado >= k.previsto).length;
+    const faltando = kit.filter((k) => k.falta > 0n);
+    if (ok === kit.length) matDet = `Kit da visita entregue e confirmado (${kit.length} material(is)).`;
+    else {
+      matStatus = "alerta";
+      matDet = `Kit da visita: ${ok} de ${kit.length} material(is) entregue(s) e confirmado(s)${faltando.length ? `; sem reserva: ${faltando.map((k) => k.nome).join(", ")}` : "; restante reservado"}.`;
+      matAcao = faltando.length ? "Providenciar o material em falta" : "Registrar a entrega do kit e o técnico confirmar o recebimento";
+    }
+  }
   else if (previstos.length) {
     const transito = movs.filter((m) => m.status === "em_transito").length; const conf = movs.filter((m) => m.status === "confirmado").length;
     if (!movs.length) { matStatus = "alerta"; matDet = `${previstos.length} material(is) previsto(s); separação/entrega não registrada.`; matAcao = "Registrar a entrega dos materiais"; }

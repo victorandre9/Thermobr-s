@@ -1,8 +1,10 @@
 "use server";
 import { executar, txt, req } from "@/server/acao";
-import { checkin, checkout, registrarParticipacao, salvarExecucao, solicitarExtra, solicitarMaterial } from "@/server/services/execucao";
+import { marcarACaminho, checkin, checkout, registrarParticipacao, salvarExecucao, solicitarExtra, solicitarMaterial } from "@/server/services/execucao";
 import { solicitarRemarcacao } from "@/server/services/agenda";
 import { informarMovimento } from "@/server/services/materiais";
+import { informarConsumoVisita } from "@/server/services/material-tecnico";
+import { gerarLinkCliente } from "@/server/services/link-cliente";
 import type { EstadoAcao } from "@/components/action-form";
 
 const rv = (id: string) => [`/visitas/${id}`, "/"];
@@ -34,4 +36,23 @@ export async function acaoSolicitacao(_: EstadoAcao, fd: FormData) {
 export async function acaoInformarMaterial(_: EstadoAcao, fd: FormData) {
   const id = String(fd.get("visitaId"));
   return executar(async (tx, ctx) => { await informarMovimento(tx, ctx, { tipo: req(fd, "tipo") as "consumo", materialId: req(fd, "materialId", "material"), quantidade: req(fd, "quantidade", "quantidade"), osId: txt(fd, "osId"), visitaId: id, observacao: txt(fd, "observacao"), retalho: fd.get("retalho") === "on", chave: txt(fd, "_idem") }); return "Informado. Aguarda conferência do escritório."; }, rv(id));
+}
+
+/** Design PR 3: consumo do kit em um envio (cada item vira consumo informado). */
+export async function acaoInformarConsumoKit(_: EstadoAcao, fd: FormData) {
+  const id = String(fd.get("visitaId"));
+  const itens = [...fd.entries()].filter(([k]) => k.startsWith("q:")).map(([k, v]) => ({ materialId: k.slice(2), quantidade: String(v) }));
+  return executar(async (tx, ctx) => { const m = await informarConsumoVisita(tx, ctx, { visitaId: id, itens, chave: txt(fd, "_idem") }); return `${m.length} material(is) informado(s). Aguarda conferência do escritório.`; }, rv(id));
+}
+
+/** Design PR 8 (D1): "Iniciar deslocamento" — avisa que o técnico está a caminho (horário do servidor). */
+export async function acaoACaminho(_: EstadoAcao, fd: FormData) {
+  const id = String(fd.get("visitaId"));
+  return executar(async (tx, ctx) => { const r = await marcarACaminho(tx, ctx, id); return r.repetido ? "Deslocamento já registrado." : "A caminho registrado. Boa viagem!"; }, rv(id));
+}
+
+/** Design PR 11 (D4): gera o link copiável da página do cliente (revoga o anterior). */
+export async function acaoLinkCliente(_: EstadoAcao, fd: FormData) {
+  const id = String(fd.get("visitaId"));
+  return executar(async (tx, ctx) => { const r = await gerarLinkCliente(tx, ctx, id); return `/c/${r.token}`; });
 }

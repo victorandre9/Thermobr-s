@@ -54,10 +54,10 @@ export type Tom = "neutro" | "info" | "ok" | "atencao" | "alerta" | "critico" | 
 const TONS: Record<Tom, string> = {
   neutro: "bg-surface-2 text-text-2 border-line",
   info: "bg-ice-soft text-ice-strong border-frost",
-  ok: "bg-ok-soft text-ok border-[#BFE5D1]",
-  atencao: "bg-warn-soft text-warn border-[#F5D9A8]",
-  alerta: "bg-[#FFE9D6] text-[#9A3B00] border-[#F6C59B]",
-  critico: "bg-bad-soft text-bad border-[#F2C4C4]",
+  ok: "bg-ok-soft text-ok border-ok-line",
+  atencao: "bg-warn-soft text-warn border-warn-line",
+  alerta: "bg-alerta-soft text-alerta border-alerta-line",
+  critico: "bg-bad-soft text-bad border-bad-line",
   navy: "bg-navy text-white border-navy",
 };
 const ICONES: Partial<Record<Tom, LucideIcon>> = { ok: CheckCircle2, atencao: AlertTriangle, alerta: AlertTriangle, critico: OctagonAlert, info: Info };

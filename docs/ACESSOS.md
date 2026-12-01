@@ -21,6 +21,16 @@ Gerado por `npx tsx scripts/gerar-matriz.ts` a partir de `src/server/auth/permis
 | Categorias restritas (salários, retiradas) exigem `financeiro.restrito.ver` | `financeiro.ts`, `fluxo.ts` |
 | Conta demo é recusada em produção (login e sessão) | `autenticacao.ts`, `contexto.ts` |
 | Usuário desativado perde sessões e, com elas, o acesso a anexos | `usuarios.ts` |
+| Competências e tipos de serviço: cadastrar/editar exige `configuracao.gerenciar`; ler exige também `os.gerenciar` (ou `agenda.gerenciar`/`profissional.gerenciar` para competências) | `competencias.ts`, `tipos-servico.ts` |
+| Nova OS em uma tela: OS exige `os.gerenciar`; visita/agenda exige `agenda.gerenciar` (seção enviada sem a permissão é recusada); reserva do kit exige `material.movimentar` | `os-completa.ts` |
+| Reservar material exige `material.movimentar`; **liberar** reserva ao cancelar/finalizar/conferir não exige (é compensação de ação já autorizada, só reduz o reservado e é auditada) | `reservas-visita.ts` |
+
+### Design v3 (passos 1–13, dez/2026)
+- **Painel do dia** (`/painel`) e **Desempenho** (`/desempenho`): exigem `agenda.ver` (empresa). Reatribuir (botão, diálogo ou arrastar) exige `agenda.gerenciar` e motivo.
+- **Entregar kit da visita**: `material.movimentar`.
+- **"A caminho"** e registros **sem internet** (`/api/offline/sincronizar`, só mesma origem): só o técnico **responsável** pela visita, com as mesmas regras do check-in.
+- **Link do cliente**: gera quem tem `os.gerenciar` ou o técnico da visita. **Página do cliente** (`/c/<token>`) é pública: o token (256 bits, só o hash no banco) é a autorização; mostra só tipo de serviço, janela, primeiro nome do técnico e status; avaliação 1–5 uma vez, após concluída; validade 7 dias após o fim real.
+- **Assinatura na ciência**: opcional; mesma permissão da ciência (`os.conferir` ou `visita.executar`).
 
 ## Matriz por papel padrão
 

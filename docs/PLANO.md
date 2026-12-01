@@ -144,6 +144,43 @@ Princípios de consistência:
 - [x] Filtro de região na agenda e nas visitas (regiões dos técnicos + bairros dos clientes)
 - [ ] Localização (GPS) no check-in/check-out — aguardando autorização da Thermobrás (dado pessoal do funcionário)
 
+## Reformulação — OS completa em uma tela (ver `docs/reformulacao-os.md`)
+Decisões aprovadas pelo Victor (2026-11-30): D1–D4 do council e Q1–Q8 com as recomendações; Q9 (tipos/kits reais) pendente — dados demo usam exemplos.
+- [x] PR-1 Competências viram lista (catálogo, normalização Q7, seletor no profissional e na OS, recomendação sem diferenciar maiúsculas)
+- [x] PR-2 Tipo de serviço + kit (cadastro em Configurações → Tipos de serviço; kit copiado para a OS na criação)
+- [x] PR-3a Reserva por visita (estrutura, sincronizar, liberar ao cancelar visita/OS, finalizar visita e conferir OS; cancelar OS também libera veículo/ferramenta; almoxarifado padrão em Implantação)
+- [x] PR-3b Entrega e prontidão por visita (entrega nunca consome reserva de outra visita; só entregue e confirmado conta como pronto)
+- [x] PR-4 Recomendação por requisitos + recálculo automático (programar sem "Verificar" nem campos ocultos; leituras GET em /api/os/recomendacao, /api/clientes/[id]/opcoes, /api/materiais/disponibilidade)
+- [x] PR-5 `criarOSCompleta` (tudo ou nada; idempotente pela chave do envio; erro de conflito aponta a seção da equipe)
+- [x] PR-6 Fila "Sem técnico" (agenda, sem OS encerradas/canceladas) + "Nova visita" abre a programação + agendar volta para a OS
+- [x] PR-7a/7b Tela única "Nova OS" (formulário antigo em /os/nova/classica)
+- [x] PR-8 Dados demo + Playwright + E2E (`npm run e2e`, banco `thermobras_e2e`; 7 cenários; caminho feliz = 4 interações, servidor 88 ms no build de produção)
+- [x] Kits sem conhecer o trabalho: tipo sem kit, modelos de partida genéricos (inativos, sem kit) e sugestão do kit pelo uso (consumo conferido, ≥ 3 OS)
+- [x] PR-9 Documentação final (FLUXOS, ACESSOS, diagnóstico §3, reformulacao-os §7)
+
+## Design e usabilidade v3 (ver `docs/design-review.md`)
+Proposta e decisões aprovadas pelo Victor (2026-12-01), com as recomendações:
+- D1 "A caminho" = campo novo `a_caminho_em` (a sequência agendada → em atendimento → finalizada não muda).
+- D2 Sem internet: guardar a hora do celular e a hora em que o servidor recebeu, marcar "registrado sem internet" e auditar.
+- D3 Assinatura desenhada opcional; "ciência não é aprovação" continua.
+- D4 Cliente recebe link copiável agora; WhatsApp/SMS só com provedor e custo aprovados.
+- D5 Página do cliente sem login por link de uso único com validade; passa por revisão de segurança.
+- D6 "Mais perto" = bairro/região até o GPS ser autorizado.
+
+- [x] 1 Componentes de campo: `SeloStatus` (cor + ícone + texto, tokens `st-*`), `BotaoCampo` (56/64 px), `BarraAcao`, toque mínimo 48 px em todo botão (`btn-sm` com área estendida)
+- [x] 2 Técnico "Hoje" (Agora / Depois / Concluídas, progresso do dia) + 1 botão por etapa na barra do polegar + Ligar e Rota (Android escolhe o app, ex.: Waze; iPhone abre Apple Maps com link do Waze)
+- [x] 3 Material do técnico com − / + a partir do kit da visita (sugestão = kit − já informado, limitada ao que está com ele; OS sem kit por visita usa o material previsto da OS; envio único, cada item vira consumo informado; sobra/perda/divergência continuam no formulário completo; etapa "Informar material" na barra)
+- [x] 4 Nova OS: busca de cliente (nome sem acento, telefone do cliente ou contato, CPF/CNPJ, endereço) + último serviço de cada equipamento + "por quê" do técnico em uma linha (critérios completos em "Ver todos")
+- [x] 5 Painel do dia (`/painel`): atrasadas no topo (Ligar, Reatribuir), linha do tempo 7h–19h por técnico com selo de status, "Atualizado às…", atalho "Sem técnico"; reatribuir = mesmo horário, motivo obrigatório (R-ag-05), veículo e ferramentas mantidos; filtros da Agenda quebram linha no celular (sem estouro)
+- [x] 6 Entregar o kit da visita em 1 toque (botão na visita da OS: entrega ao responsável tudo o que está reservado para ela, em trânsito até ele confirmar; avisa o que falta no estoque; repetir não duplica)
+- [x] 7 Desempenho v2 (`/desempenho`): pontualidade (check-in ≤ início + 15 min), retrabalho em 30 dias (mesmo equipamento), tempo médio, por tipo de serviço tempo real × cadastrado (com sugestão de ajuste) e material acima do kit; "poucos dados" (< 10) em vez de ranking; definições na tela; sem nota
+- [x] 8 Status "a caminho" (D1: coluna nova `visita.a_caminho_em`, migração 0012 só acrescenta; situação continua agendada até o check-in; só o responsável marca, horário do servidor, auditado, repetir não muda; selo "A caminho"; "Iniciar deslocamento" no cartão Agora e na barra; checklist do veículo pendente vem antes; aviso ao cliente fica para a página do cliente, passo 11)
+- [x] 9 Arrastar para reatribuir (bloco agendado → linha de outro técnico abre o mesmo diálogo com ele escolhido; motivo continua obrigatório; botão "Reatribuir" segue como alternativa por toque/teclado — WCAG 2.5.7)
+- [x] 10 Assinatura opcional (D3: coluna nova `relatorio_atendimento.ciencia_assinatura`, migração 0013 só acrescenta; caminho SVG só com M/L e números, validado no servidor e no PDF; só com ciência registrada; nome continua bastando; "ciência não é aprovação" mantido; aparece no PDF)
+- [x] 11 Página do cliente + avaliação (D4/D5: `/c/<token>` sem login; tabelas novas `link_cliente` e `avaliacao_atendimento`, migrações 0014–0015 só acrescentam; token de 256 bits, só o hash no banco; um link ativo por visita, gerar outro revoga; validade 7 dias após o fim real, regerar não estica; só tipo de serviço, janela, primeiro nome do técnico e status — sem telefone, endereço, documento, valores nem descrição livre; avaliação 1–5 uma vez, só após concluída; noindex, no-referrer, no-store; link copiável pelo gestor na OS e pelo técnico responsável na visita; revisão de segurança feita — pendente recomendado: limite de envios por IP e mascarar `/c/*` nos logs do provedor)
+- [x] 12 Técnico sem internet (D2: colunas novas `visita.a_caminho_aparelho_em` e `checkin_aparelho_em`, migração 0016 só acrescenta; "Iniciar deslocamento" e "Iniciar atendimento" ficam numa fila no celular sem internet e são enviados sozinhos ao voltar — mesmas regras do registro online, hora do servidor ao receber + hora do celular, marca "registrado sem internet", auditado, reenvio não duplica; hora do celular aceita de 48 h atrás a 5 min no futuro; envio só da mesma origem; faixa "Sem conexão · n aguardando envio"; app instalável com página "sem conexão". Pendente (próximo passo): ficha, fotos, material e check-out sem internet)
+- [x] 13 Mapa por bairro (D6: quadro por bairro no Painel do dia com contagem por status e técnicos, "sem GPS ao vivo"; sem mapa de terceiros — endereços não saem do sistema)
+
 ## Situação (fim desta sessão)
-- Todas as fases e itens do aditivo implementados com persistência, telas e testes (44 testes automatizados passando) e validação manual desktop/celular com dados demo.
+- Todas as fases e itens do aditivo implementados com persistência, telas e testes (209 testes automatizados + 21 cenários E2E passando, após os 13 passos do design v3) e validação manual desktop/celular com dados demo.
 - Pendências externas permanecem (ver seção acima): logo em arquivo, API de pedidos Treeunfe, credenciais Neon/bucket/domínio, política de delegação financeira e estrutura real da equipe.

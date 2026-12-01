@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel do dia</title>
+<link rel="stylesheet" href="proto.css">
+<style>
+  .atrasos { display: grid; gap: var(--s-2); margin-bottom: var(--s-4); }
+  .atraso { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-3) var(--s-4); border: 2px solid var(--st-atrasada); border-radius: var(--r-lg); background: var(--st-atrasada-bg); }
+  .grid2 { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: var(--s-4); }
+  .horas { display: grid; grid-template-columns: repeat(12, 1fr); font-size: var(--fs-xs); color: var(--text-muted); padding: var(--s-2) var(--s-4) 0 calc(120px + var(--s-4) + var(--s-3)); }
+  .lin { display: grid; grid-template-columns: 120px minmax(0,1fr); gap: var(--s-3); align-items: center; padding: var(--s-2) var(--s-4); border-bottom: 1px solid var(--line); }
+  .lin b { display: block; font-size: var(--fs-sm); } .lin small { font-size: var(--fs-xs); color: var(--text-muted); }
+  .trilho { position: relative; height: 56px; border-radius: var(--r-sm); background: repeating-linear-gradient(90deg, var(--c-n-100) 0 1px, transparent 1px calc(100%/12)); }
+  .trilho.alvo { outline: 3px dashed var(--c-ice-600); outline-offset: 2px; }
+  .bl { position: absolute; top: 4px; bottom: 4px; min-width: 64px; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 6px; border-radius: 6px; font: 600 12px var(--font); cursor: grab; overflow: hidden; white-space: nowrap; border: 2px solid currentColor; }
+  .bl svg { width: 14px; height: 14px; flex: none; }
+  .bl.agendada { color: var(--st-agendada); background: var(--st-agendada-bg); } .bl.execucao { color: #fff; background: var(--st-execucao); border-color: var(--st-execucao); }
+  .bl.concluida { color: var(--st-concluida); background: var(--st-concluida-bg); } .bl.atrasada { color: #fff; background: var(--st-atrasada); border-color: var(--st-atrasada); }
+  .bl.a-caminho { color: var(--st-a-caminho); background: var(--st-a-caminho-bg); } .bl.atencao { color: var(--st-atencao); background: var(--st-atencao-bg); }
+  .agora { position: absolute; top: -4px; bottom: -4px; width: 3px; background: var(--c-navy-900); }
+  .mapa { aspect-ratio: 4/3; background: #EAF2F8; }
+  .mapa svg { width: 100%; height: 100%; display: block; }
+  dialog { border: 0; border-radius: var(--r-lg); padding: 0; box-shadow: var(--sh-2); width: min(420px, 92vw); }
+  dialog::backdrop { background: rgba(11,24,40,.45); }
+  @media (max-width: 1100px) { .grid2 { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) { .lin { grid-template-columns: 1fr; } .horas { padding-left: var(--s-4); } }
+</style>
+</head>
+<body>
+<a class="pular" href="#main">Ir para o conteúdo</a>
+<div class="app" data-raiz>
+  <nav class="nav" aria-label="Menu principal"><div class="marca">Polar OS</div><a href="#" aria-current="page">Painel do dia</a><a href="nova-os.html">Nova OS</a><a href="desempenho.html">Desempenho</a></nav>
+  <main class="main" id="main">
+    <div class="faixa-offline" data-so="sem-internet" hidden data-icone="offline">Sem conexão. Mostrando os dados das 10:42. Arrastar e reatribuir voltam quando a internet voltar.</div>
+    <div class="topo"><div><h1>Hoje, quarta 02/12</h1><p role="status">Atualizado às 10:42 · posição = local da visita atual/próxima</p></div><a class="btn btn-primario" href="nova-os.html">+ Nova OS</a></div>
+
+    <div data-so="carregando" hidden class="grade"><div class="esqueleto" style="height:64px"></div><div class="esqueleto" style="height:240px"></div></div>
+    <div data-so="erro" hidden class="aviso erro" role="alert">Não foi possível atualizar o painel. <button class="btn btn-fantasma" style="margin-left:auto">Tentar de novo</button></div>
+    <div data-so="vazio" hidden class="card estado-box"><h2>Nenhuma visita hoje</h2><p>Há 3 visitas na fila “Sem técnico” para amanhã.</p><a class="btn btn-primario" href="#">Programar a fila</a></div>
+
+    <div data-so="normal sem-internet">
+      <section aria-labelledby="atr-t"><h2 id="atr-t" class="sr">Atrasadas</h2>
+        <div class="atrasos">
+          <div class="atraso"><span><span data-st="atrasada">Atrasada 1h42</span> <b>OS 813 · Caio Souza</b> — sem check-in desde 09:00 · Vila Nova</span><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-fantasma" href="tel:+5500000000">Ligar<span class="sr"> para Caio</span></a><button class="btn btn-primario" data-reatribuir="813">Reatribuir<span class="sr"> a OS 813</span></button></span></div>
+        </div>
+      </section>
+
+      <div class="grid2">
+        <section class="card" aria-labelledby="lt"><header><h2 id="lt">Linha do tempo</h2><span class="dica">arraste um bloco para outro técnico — ou toque nele</span></header>
+          <p class="dica" style="padding:8px 16px 0;margin:0">Linha preta = agora (10:42). Cor, ícone e nome do status estão na legenda do mapa.</p>
+          <div class="horas num" aria-hidden="true"><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span></div>
+          <div class="lin"><div><b>Ana Ribeiro</b><small>split · limpeza</small></div><div class="trilho" data-tec="Ana Ribeiro"><button class="bl concluida" style="left:8.3%;width:12.5%" draggable="true" data-os="812" data-st-bl="concluida" aria-label="OS 812 — concluída. Reatribuir">812</button><button class="bl execucao" style="left:25%;width:14%" draggable="true" data-os="815" data-st-bl="execucao" aria-label="OS 815 — em execução. Reatribuir">815</button><button class="bl agendada" style="left:50%;width:16.7%" draggable="true" data-os="820" data-st-bl="agendada" aria-label="OS 820 — agendada. Reatribuir">820</button><span class="agora" style="left:31%"></span></div></div>
+          <div class="lin"><div><b>Bruno Lima</b><small>autônomo · VRF</small></div><div class="trilho" data-tec="Bruno Lima"><button class="bl a-caminho" style="left:33.3%;width:16.7%" draggable="true" data-os="816" data-st-bl="a-caminho" aria-label="OS 816 — a caminho. Reatribuir">816</button><span class="agora" style="left:31%"></span></div></div>
+          <div class="lin"><div><b>Caio Souza</b><small>split</small></div><div class="trilho" data-tec="Caio Souza"><button class="bl atrasada" style="left:16.7%;width:16.7%" draggable="true" data-os="813" data-st-bl="atrasada" aria-label="OS 813 — atrasada. Reatribuir">813</button><span class="agora" style="left:31%"></span></div></div>
+          <div class="lin"><div><b>Diego Alves</b><small>split · elétrica</small></div><div class="trilho" data-tec="Diego Alves"><button class="bl concluida" style="left:0;width:16.7%" draggable="true" data-os="809" data-st-bl="concluida" aria-label="OS 809 — concluída. Reatribuir">809</button><button class="bl atencao" style="left:58.3%;width:16.7%" draggable="true" data-os="821" data-st-bl="atencao" aria-label="OS 821 — sem material. Reatribuir">821</button><span class="agora" style="left:31%"></span></div></div>
+        </section>
+
+        <section class="card" aria-labelledby="mp"><header><h2 id="mp">Mapa por bairro</h2><span class="selo neutro">sem GPS ao vivo</span></header>
+          <div class="mapa"><svg viewBox="0 0 400 300" role="img" aria-labelledby="mpt"><title id="mpt">Ana em execução no Centro; Bruno a caminho no Jardim América; Caio atrasado na Vila Nova; Diego no Parque das Flores com material pendente.</title>
+            <path d="M20 30l130-10 30 90-120 30z" fill="#DCEBF5"/><path d="M180 20l190 10-10 110-150 10z" fill="#E3F0F8"/><path d="M40 170l140-20 30 120-160 10z" fill="#E3F0F8"/><path d="M220 160l150-10 10 130-170 0z" fill="#DCEBF5"/>
+            <g font-family="Inter" font-size="13" font-weight="600" fill="#3D5068"><text x="60" y="60">Centro</text><text x="250" y="50">Jardim América</text><text x="70" y="200">Vila Nova</text><text x="245" y="190">Parque das Flores</text></g>
+            <g font-family="Inter" font-size="14" font-weight="700" fill="#fff" text-anchor="middle"><circle cx="100" cy="95" r="16" fill="#102238" stroke="#fff" stroke-width="3"/><text x="100" y="100">▶</text>
+              <circle cx="300" cy="90" r="16" fill="#6B3FA0" stroke="#fff" stroke-width="3"/><text x="300" y="95">→</text>
+              <circle cx="120" cy="230" r="18" fill="#A61F1F" stroke="#fff" stroke-width="3"/><text x="120" y="235">!</text>
+              <circle cx="300" cy="235" r="16" fill="#8A4B00" stroke="#fff" stroke-width="3"/><text x="300" y="240">⚠</text></g></svg></div>
+          <div class="corpo" style="display:flex;flex-wrap:wrap;gap:8px"><span data-st="execucao">Em execução</span><span data-st="a-caminho">A caminho</span><span data-st="atrasada">Atrasada</span><span data-st="atencao">Sem material</span></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+<dialog id="reat" aria-labelledby="reat-t">
+  <form method="dialog" class="corpo grade" style="gap:var(--s-3)">
+    <h2 id="reat-t" style="font-size:var(--fs-lg)">Reatribuir OS <span id="reat-os"></span></h2>
+    <div class="campo"><label for="reat-tec">Para</label><select id="reat-tec" class="select"><option>Ana Ribeiro — livre após 12:00</option><option selected>Diego Alves — livre agora, a 1 bairro</option><option disabled>Bruno Lima — ocupado das 11 às 13 (indisponível)</option></select></div>
+    <div class="campo"><label for="reat-mot">Motivo (fica no histórico)</label><input id="reat-mot" class="input" required value="Caio sem check-in; cliente aguardando"></div>
+    <p class="dica">Mantém o horário se o novo técnico estiver livre. Conflito de agenda é recusado e nada muda.</p>
+    <p id="reat-erro" role="alert" class="aviso erro" hidden></p>
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-direction:row-reverse"><button value="ok" class="btn btn-primario">Reatribuir</button><button type="button" formnovalidate class="btn btn-fantasma" onclick="this.closest('dialog').close('cancel')">Cancelar</button></div>
+  </form>
+</dialog>
+<script src="proto.js"></script>
+<script>
+  const ic = { concluida: "concluida", execucao: "execucao", agendada: "agendada", "a-caminho": "a-caminho", atrasada: "atrasada", atencao: "atencao" };
+  document.querySelectorAll(".bl").forEach((b) => b.insertAdjacentHTML("afterbegin", protoIcone(ic[b.dataset.stBl])));
+  const dlg = document.getElementById("reat");
+  const abrir = (os) => { document.getElementById("reat-os").textContent = os; dlg.showModal(); };
+  document.querySelectorAll("[data-reatribuir]").forEach((b) => b.addEventListener("click", () => abrir(b.dataset.reatribuir)));
+  document.querySelectorAll(".bl").forEach((b) => {
+    b.addEventListener("click", () => abrir(b.dataset.os)); // teclado/toque: Enter abre o diálogo
+    b.addEventListener("dragstart", (e) => e.dataTransfer.setData("text/plain", b.dataset.os));
+  });
+  document.querySelectorAll(".trilho").forEach((t) => {
+    t.addEventListener("dragover", (e) => { e.preventDefault(); t.classList.add("alvo"); });
+    t.addEventListener("dragleave", () => t.classList.remove("alvo"));
+    t.addEventListener("drop", (e) => { e.preventDefault(); t.classList.remove("alvo"); const os = e.dataTransfer.getData("text/plain"); const op = [...document.getElementById("reat-tec").options].find((o) => o.text.startsWith(t.dataset.tec) && !o.disabled); if (op) document.getElementById("reat-tec").value = op.text; abrir(os); });
+  });
+  dlg.querySelector("form").addEventListener("submit", (e) => {
+    const erro = document.getElementById("reat-erro"); const mot = document.getElementById("reat-mot");
+    if (!mot.value.trim()) { e.preventDefault(); erro.textContent = "Informe o motivo (fica no histórico da OS)."; erro.hidden = false; mot.setAttribute("aria-invalid", "true"); mot.focus(); return; }
+    erro.hidden = true; mot.removeAttribute("aria-invalid");
+  });
+  dlg.addEventListener("close", () => {
+    if (dlg.returnValue !== "ok") return;
+    const escolha = document.getElementById("reat-tec").value;
+    protoToast(`OS ${document.getElementById("reat-os").textContent} reatribuída para ${escolha.split(" —")[0]}. Técnico e cliente avisados.`);
+  });
+</script>
+</body>
+</html>

@@ -42,7 +42,7 @@ async function main() {
     await db.execute(sql`update usuario set email = replace(email, '@demo.thermobras.local', '@demo.polaros.local') where empresa_id = ${ja.id} and email like '%@demo.thermobras.local'`);
     console.log("Empresa demonstrativa renomeada para", NOME_EMPRESA);
   }
-  if (ja) { console.log("Demonstração base já existe."); await popularMassa(db, ja.id); await despesasDemonstrativas(ja.id); if (await db.transaction((t) => garantirChecklistVeiculoLeve(t, ja.id))) console.log("Checklist de veículo leve atualizado."); await renomearDemonstrativo(); await pool.end(); return; }
+  if (ja) { console.log("Demonstração base já existe."); await catalogoDemonstrativo(ja.id); await popularMassa(db, ja.id); await despesasDemonstrativas(ja.id); if (await db.transaction((t) => garantirChecklistVeiculoLeve(t, ja.id))) console.log("Checklist de veículo leve atualizado."); await renomearDemonstrativo(); await pool.end(); return; }
   const [emp] = await db.insert(s.empresa).values({ nome: NOME_EMPRESA, config: { financeiro: { politicaDelegacaoDefinida: false } } }).returning();
   await tx((t) => garantirEstrutura(t, emp.id));
   const hash = await hashSenha(SENHA);
@@ -182,10 +182,42 @@ async function main() {
   console.log("\nDemonstração criada (dados FICTÍCIOS). Senha de todas as contas demo:", SENHA);
   for (const e of ["gestor", "socio", "admin", "financeiro", "autonomo.a", "autonomo.b", "autonomo.c", "proprio1", "proprio2"]) console.log(`  ${e}@demo.polaros.local`);
   void aut3; void prop2; void caixa;
+  await catalogoDemonstrativo(emp.id);
   await popularMassa(db, emp.id);
   await despesasDemonstrativas(emp.id);
   await renomearDemonstrativo();
   await pool.end();
+}
+
+/**
+ * Competências e tipos de serviço com kit (exemplos — Q9: trocar pelos tipos reais da empresa).
+ * Idempotente: roda também quando a demonstração já existe.
+ */
+async function catalogoDemonstrativo(empresaId: string) {
+  const nomes: Record<string, string> = { split: "Split (instalação/manutenção)", cassete: "Cassete", vrf: "VRF / VRV", limpeza: "Limpeza e higienização", eletrica: "Elétrica", pmoc: "PMOC" };
+  const usadas = await db.execute<{ c: string }>(sql`select distinct lower(btrim(x)) as c from profissional p, jsonb_array_elements_text(p.competencias) x where p.empresa_id = ${empresaId}`);
+  for (const codigo of new Set([...Object.keys(nomes), ...usadas.rows.map((r) => r.c).filter(Boolean)])) {
+    await db.insert(s.competencia).values({ empresaId, codigo, nome: nomes[codigo] ?? codigo }).onConflictDoNothing();
+  }
+  const mat = async (codigo: string, nome: string, unidade: string) => {
+    const [m] = await db.select().from(s.material).where(and(eq(s.material.empresaId, empresaId), eq(s.material.codigo, codigo)));
+    if (m) return m.id;
+    const [n] = await db.insert(s.material).values({ empresaId, codigo, nome, unidade, fracionavel: unidade !== "un" }).returning();
+    return n.id;
+  };
+  const tipos: Array<{ nome: string; competencias: string[]; qtd: number; dur: number; kit: Array<[string, string, string, string]> }> = [
+    { nome: "Preventiva split", competencias: ["split", "limpeza"], qtd: 1, dur: 120, kit: [["GAS-410", "Gás refrigerante R-410A", "kg", "0.5"], ["CABO-PP", "Cabo PP 4x1,5 mm²", "m", "2"]] },
+    { nome: "Instalação split até 12.000 BTU", competencias: ["split"], qtd: 2, dur: 240, kit: [["CU-14", "Tubo de cobre", "m", "3"], ["CU-38", "Tubo de cobre", "m", "3"], ["CABO-PP", "Cabo PP 4x1,5 mm²", "m", "5"], ["SUP-500", "Suporte para condensadora", "un", "1"]] },
+    { nome: "Corretiva VRF", competencias: ["vrf"], qtd: 1, dur: 180, kit: [["PLACA-U", "Placa eletrônica universal (sem estoque)", "un", "1"]] },
+  ];
+  for (const t of tipos) {
+    const [ex] = await db.select().from(s.tipoServico).where(and(eq(s.tipoServico.empresaId, empresaId), sql`lower(${s.tipoServico.nome}) = lower(${t.nome})`));
+    if (ex) continue;
+    const [novo] = await db.insert(s.tipoServico).values({ empresaId, nome: t.nome, competencias: t.competencias, qtdProfissionais: t.qtd, duracaoMin: t.dur }).returning();
+    let ordem = 0;
+    for (const [codigo, nome, un, q] of t.kit) await db.insert(s.tipoServicoKitItem).values({ tipoServicoId: novo.id, materialId: await mat(codigo, nome, un), quantidade: q, ordem: ordem++ });
+  }
+  console.log("Competências e tipos de serviço demonstrativos garantidos.");
 }
 
 /** Diárias e reembolsos fictícios da equipe própria (uma vez): aguardando, aprovada e paga. */

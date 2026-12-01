@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Users, UserCog, CalendarClock, ClipboardCheck, Tags, Plug, Rocket, Truck, Timer } from "lucide-react";
+import { Users, UserCog, BadgeCheck, Wrench, CalendarClock, ClipboardCheck, Tags, Plug, Rocket, Truck, Timer } from "lucide-react";
 import { exigirCtx } from "@/server/auth/sessao";
 import { pode } from "@/server/auth/contexto";
 import { PageHeader } from "@/components/ui";
@@ -10,6 +10,8 @@ export default async function Config() {
   const itens = [
     [pode(ctx, "usuario.gerenciar"), "/configuracoes/usuarios", "Usuários e permissões", "Papéis, concessões individuais, desativação, redefinição de senha", Users],
     [pode(ctx, "profissional.gerenciar"), "/configuracoes/profissionais", "Profissionais", "Vínculo (autônomo/próprio), competências e regiões", UserCog],
+    [pode(ctx, "configuracao.gerenciar"), "/configuracoes/competencias", "Competências", "Lista fechada usada em profissionais, tipos de serviço e OS", BadgeCheck],
+    [pode(ctx, "configuracao.gerenciar"), "/configuracoes/tipos-servico", "Tipos de serviço", "Competências, nº de técnicos, duração e kit de material", Wrench],
     [pode(ctx, "configuracao.gerenciar"), "/configuracoes/agenda", "Agenda", "Vagas diárias e horários", CalendarClock],
     [pode(ctx, "checklist.gerenciar"), "/configuracoes/checklists", "Checklists", "Modelos versionados de veículo e ferramentas", ClipboardCheck],
     [pode(ctx, "configuracao.gerenciar") && pode(ctx, "financeiro.aprovar"), "/configuracoes/categorias", "Categorias financeiras", "Dupla aprovação e categorias restritas", Tags],

@@ -9,6 +9,7 @@ import {
 import { type Ctx, pode } from "../auth/contexto";
 import { ErroAcesso, ErroNegocio } from "../erros";
 import { auditar } from "./auditoria";
+import { encerrarPendenciaKit, liberarReservasVisita } from "./reservas-visita";
 import { exigirAcessoVisita } from "./escopo";
 import { recalcularEtapa, tocarOS } from "./os";
 import { garantirPendencia } from "./pendencias";
@@ -161,6 +162,9 @@ export async function checkout(tx: DBOrTx, ctx: Ctx, visitaId: string, d: DadosC
     });
     if (d.motivo === "falta_material" || d.motivo === "peca_divergente") await tx.update(ordemServico).set({ situacaoMaterial: "pendente" }).where(eq(ordemServico.id, v.osId));
   }
+  // fim do atendimento: o que sobrou reservado para esta visita volta a ficar disponível (aprovado: Q2)
+  await liberarReservasVisita(tx, ctx, visitaId, "Visita finalizada");
+  await encerrarPendenciaKit(tx, ctx, visitaId, "Visita finalizada");
   await auditar(tx, ctx, { acao: "visita.checkout", entidadeTipo: "visita", entidadeId: visitaId, depois: { resultado: d.resultado, motivo: d.motivo, em: v.checkoutEm } });
   await recalcularEtapa(tx, v.osId);
   return { visita: v, repetido: false };
@@ -190,3 +194,19 @@ export function condVisitaAtrasada() {
   return sql`${qc(visita.situacao)} = 'agendada' and ${qc(visita.inicioPrevisto)} < now()`;
 }
 
+
+/**
+ * Design PR 8 (decisão D1): técnico responsável avisa que saiu para o local. Só preenche `a_caminho_em`;
+ * a situação continua "agendada" até o check-in. Repetir não altera o horário já registrado (horário do servidor).
+ */
+export async function marcarACaminho(tx: DBOrTx, ctx: Ctx, visitaId: string) {
+  await exigirAcessoVisita(tx, ctx, visitaId, "visita.executar");
+  await exigirResponsavel(tx, ctx, visitaId);
+  const [v] = await tx.select().from(visita).where(and(eq(visita.id, visitaId), eq(visita.empresaId, ctx.empresaId))).for("update");
+  if (!v) throw new ErroAcesso();
+  if (v.situacao !== "agendada") throw new ErroNegocio("Só uma visita agendada (ainda não iniciada) pode ficar “a caminho”.");
+  if (v.aCaminhoEm) return { aCaminhoEm: v.aCaminhoEm, repetido: true };
+  const [u] = await tx.update(visita).set({ aCaminhoEm: sql`now()` }).where(eq(visita.id, visitaId)).returning({ aCaminhoEm: visita.aCaminhoEm });
+  await auditar(tx, ctx, { acao: "visita.a_caminho", entidadeTipo: "visita", entidadeId: visitaId, depois: { aCaminhoEm: u.aCaminhoEm } });
+  return { aCaminhoEm: u.aCaminhoEm!, repetido: false };
+}

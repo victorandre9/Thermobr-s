@@ -20,14 +20,43 @@
   --color-warn-soft: #FFF3DC;
   --color-bad: #C62828;
   --color-bad-soft: #FDECEC;
-  --color-muted: #657486;
+  --color-muted: #5f6e80; /* escurecido levemente: contraste AA (4,5:1) sobre o fundo gelo */
   --color-line: #DCE7EF;
+  /* borda de controles (campos, listas): ≥ 3:1 contra o branco — WCAG 1.4.11 */
+  --color-line-control: #7A8DA1;
+  /* bordas e tons de apoio dos status (antes eram hex soltos nos componentes) */
+  --color-ok-line: #BFE5D1;
+  --color-warn-line: #F5D9A8;
+  --color-warn-bar: #D98A00;
+  --color-bad-line: #F2C4C4;
+  --color-bad-faint: #FFF9F9;
+  --color-alerta: #9A3B00;
+  --color-alerta-soft: #FFE9D6;
+  --color-alerta-line: #F6C59B;
   --color-line-strong: #C3D5E2;
   --color-page: #F3F8FB;
   --color-surface: #FFFFFF;
   --color-surface-2: #F5F9FC;
   --color-text: #102238;
   --color-text-2: #3D5068;
+  /* escala de texto do técnico (modo campo: sol, uma mão) — nunca abaixo de 15px */
+  --text-campo-sm: 15px;
+  --text-campo-md: 17px;
+  --text-campo-lg: 20px;
+  --text-campo-xl: 24px;
+  --text-campo-2xl: 28px;
+  /* alturas de toque: mínimo 48px no app, técnico 56px, ação principal do técnico 64px (min-h-toque, min-h-toque-campo, min-h-toque-acao) */
+  --spacing-toque: 48px;
+  --spacing-toque-campo: 56px;
+  --spacing-toque-acao: 64px;
+  /* status do desenho — sempre cor + ícone + texto (SeloStatus em src/components/campo.tsx) */
+  --color-st-agendada: #1C6FA6;  --color-st-agendada-bg: #E4F2FB;
+  --color-st-a-caminho: #6B3FA0; --color-st-a-caminho-bg: #F1EAF9;
+  --color-st-execucao: #102238;  --color-st-execucao-bg: #E3E8EF;
+  --color-st-concluida: #136A45; --color-st-concluida-bg: #E6F6EE;
+  --color-st-atrasada: #A61F1F;  --color-st-atrasada-bg: #FDECEC;
+  --color-st-atencao: #8A4B00;   --color-st-atencao-bg: #FFF3DC;
+  --color-st-cancelada: #4E5F73; --color-st-cancelada-bg: #EEF3F7;
   --radius-card: 14px;
   --shadow-card: 0 1px 2px rgba(16, 34, 56, .05), 0 1px 3px rgba(16, 34, 56, .06);
   --shadow-lift: 0 6px 18px rgba(16, 34, 56, .08);
@@ -38,7 +67,7 @@ html { background: var(--color-page); color: var(--color-text); }
 body { background: transparent; color: var(--color-text); }
 body { font-family: var(--font-sans); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; font-feature-settings: "cv11", "ss01", "tnum" 0; }
 .num, .tabular-nums { font-variant-numeric: tabular-nums; }
-:focus-visible { outline: 2px solid var(--color-ice); outline-offset: 2px; border-radius: 6px; }
+:focus-visible { outline: 3px solid var(--color-navy); outline-offset: 2px; border-radius: 6px; }
 ::selection { background: var(--color-ice-soft); }
 
 /* Fundo frio: degradê suave + floco de neve (cristal de gelo) discreto */
@@ -105,7 +134,7 @@ body { font-family: var(--font-sans); font-size: 14px; line-height: 1.5; -webkit
 .ic-3d { background: var(--gl-acc-body); color: #fff; border: 1px solid rgba(255,255,255,.5); box-shadow: var(--gl-edges), 0 8px 10px -5px rgba(28,111,166,.4); border-radius: 999px !important; }
 
 /* botões em cápsula */
-.btn { --gl-ring: 2px; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: 999px; padding: .62rem 1.15rem; font-weight: 600; font-size: 13.5px; line-height: 1.2; letter-spacing: .01em; white-space: nowrap; cursor: pointer; border: 1px solid rgba(255,255,255,.45); transition: filter .15s, transform .08s, box-shadow .15s; }
+.btn { --gl-ring: 2px; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: 999px; padding: .62rem 1.15rem; font-weight: 600; font-size: 13.5px; line-height: 1.2; letter-spacing: .01em; white-space: nowrap; min-height: var(--spacing-toque); cursor: pointer; border: 1px solid rgba(255,255,255,.45); transition: filter .15s, transform .08s, box-shadow .15s; }
 .btn:active:not(:disabled) { transform: translateY(1px); }
 .btn:disabled { opacity: .6; filter: grayscale(.4); cursor: not-allowed; }
 .btn-ghost { background: var(--gl-body), var(--gl-base); color: var(--color-navy); box-shadow: var(--gl-edges), var(--gl-drop); border-color: rgba(255,255,255,.9); }
@@ -118,7 +147,12 @@ body { font-family: var(--font-sans); font-size: 14px; line-height: 1.5; -webkit
 .btn-primary svg, .btn-ice svg, .btn-ok svg { filter: drop-shadow(0 1px 1px rgba(16,34,56,.3)); }
 .btn-danger { background: var(--gl-body), #FFF4F4; color: var(--color-bad); box-shadow: var(--gl-edges), 0 12px 14px -9px rgba(198,40,40,.3); border-color: rgba(255,255,255,.9); }
 .btn-lg { --gl-ring: 2.5px; padding: 1rem 1.4rem; font-size: 16px; min-height: 54px; }
-.btn-sm { padding: .42rem .85rem; font-size: 12.5px; }
+.btn-sm { --alvo-extra: 6px; padding: .42rem .85rem; font-size: 12.5px; min-height: 36px; }
+/* botão pequeno (tabelas): visual de 36px, área de toque de 48px (estende 6px acima e abaixo) */
+.btn-sm::after { content: ""; position: absolute; inset: calc(-1 * var(--alvo-extra)) 0; }
+/* botões do técnico (BotaoCampo): 56px e 17px; ação principal 64px e 20px. Classes próprias porque .btn não está em camada e vence utilitários */
+.btn-campo { min-height: var(--spacing-toque-campo); font-size: var(--text-campo-md); width: 100%; }
+.btn-campo-principal { min-height: var(--spacing-toque-acao); font-size: var(--text-campo-lg); }
 
 /* atalhos grandes (tiles) */
 .tile { --gl-ring: 6px; --gl-r: 22px; display: flex; flex-direction: column; justify-content: space-between; gap: .75rem; min-height: 104px; padding: 14px 16px; border-radius: 22px; font-weight: 600; font-size: 14px; color: #fff; text-shadow: var(--gl-txt-shadow); border: 1px solid rgba(255,255,255,.5); background: var(--gl-navy-body); box-shadow: var(--gl-edges), var(--gl-navy-drop); transition: filter .15s, transform .08s; }
@@ -132,9 +166,9 @@ body { font-family: var(--font-sans); font-size: 14px; line-height: 1.5; -webkit
 /* campos: vidro afundado */
 .input, .select, .textarea { width: 100%; color: var(--color-text); border-radius: 999px; padding: .58rem .95rem; font-size: 14px;
   background: linear-gradient(180deg, rgba(36,48,64,.06), rgba(255,255,255,.3) 60%), rgba(255,255,255,.85);
-  border: 1px solid rgba(255,255,255,.95); box-shadow: inset 0 3px 6px rgba(28, 60, 90, .12), inset 0 -1px 0 rgba(255,255,255,.7), 0 1px 0 rgba(255,255,255,.6); }
+  border: 1px solid var(--color-line-control); box-shadow: inset 0 3px 6px rgba(28, 60, 90, .12), inset 0 -1px 0 rgba(255,255,255,.7), 0 1px 0 rgba(255,255,255,.6); }
 .textarea { border-radius: 18px; }
-.input:focus, .select:focus, .textarea:focus { outline: none; border-color: #fff; box-shadow: inset 0 3px 6px rgba(28,60,90,.12), 0 0 0 3px rgba(42,139,200,.25); }
+.input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--color-navy); box-shadow: inset 0 3px 6px rgba(28,60,90,.12), 0 0 0 2px var(--color-navy); }
 .input::placeholder, .textarea::placeholder { color: #7A8797; }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--color-ice-strong); width: 16px; height: 16px; }
 .label { display: block; font-size: 12.5px; font-weight: 600; color: var(--color-text-2); margin-bottom: .3rem; padding-left: .35rem; }
@@ -154,9 +188,14 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--color-ice-stro
 /* Celular: tabelas viram listas roláveis com toque confortável */
 @media (max-width: 640px) {
   .tbl th, .tbl td { padding: .55rem .6rem; font-size: 13px; }
-  .btn { min-height: 42px; }
-  .btn-sm { min-height: 34px; }
   .card { border-radius: 16px; }
+}
+
+/* barra de ação do polegar (técnico): presa embaixo, acima da área segura do celular */
+.barra-acao { position: sticky; bottom: 0; z-index: 20; display: grid; gap: .5rem; padding: .75rem 1rem calc(.75rem + env(safe-area-inset-bottom)); background: var(--color-surface); box-shadow: 0 -6px 18px rgba(16,34,56,.10); }
+/* técnico no celular: o menu rápido fica fixo embaixo — a barra flutua logo acima dele */
+@media (max-width: 1023px) {
+  :root:has([data-menu-inferior]) .barra-acao { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 76px); padding: .75rem; border-radius: var(--radius-card); }
 }
 
 /* navegação em vidro */
