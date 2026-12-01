@@ -25,3 +25,8 @@ export function atrasoVisita(v: { situacao: string | null; inicio: Date; fim: Da
   if (v.situacao === "em_atendimento" && v.fim < agora) return `Passou do fim previsto (${fmtHora(v.fim)})`;
   return null;
 }
+
+/** Arrastar para reatribuir: só visita agendada, para outro técnico. */
+export function podeSoltar(origem: { profissionalId: string; situacao: string | null; visitaId: string | null }, destinoProfissionalId: string): boolean {
+  return !!origem.visitaId && origem.situacao === "agendada" && origem.profissionalId !== destinoProfissionalId;
+}

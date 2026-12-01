@@ -67,3 +67,13 @@ describe("painelDoDia e reatribuirVisita", () => {
     await expect(tx((t) => reatribuirVisita(t, c.ctx.aut, { visitaId, deProfissionalId: c.prof.aut2, paraProfissionalId: c.prof.aut, motivo: "x" }))).rejects.toThrow();
   });
 });
+
+describe("arrastar para reatribuir", () => {
+  it("só visita agendada, para outro técnico", async () => {
+    const { podeSoltar } = await import("@/lib/painel");
+    expect(podeSoltar({ profissionalId: "a", situacao: "agendada", visitaId: "v" }, "b")).toBe(true);
+    expect(podeSoltar({ profissionalId: "a", situacao: "agendada", visitaId: "v" }, "a")).toBe(false);
+    expect(podeSoltar({ profissionalId: "a", situacao: "em_atendimento", visitaId: "v" }, "b")).toBe(false);
+    expect(podeSoltar({ profissionalId: "a", situacao: null, visitaId: null }, "b")).toBe(false);
+  });
+});

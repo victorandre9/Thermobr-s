@@ -9,7 +9,7 @@ import { SeloStatus, situacaoVisitaStatus, type StatusVisual } from "@/component
 import { fmtDia, fmtHora } from "@/lib/datas";
 import { HORA_FIM, HORA_INI } from "@/lib/painel";
 import { linkTelefone } from "@/lib/tecnico";
-import { Reatribuir } from "./reatribuir";
+import { ArrasteReatribuir, Reatribuir } from "./reatribuir";
 
 export const metadata = { title: "Painel do dia" };
 export const dynamic = "force-dynamic";
@@ -63,12 +63,12 @@ export default async function Painel() {
       <Card titulo="Linha do tempo de hoje" pad={false}>
         {p.tecnicos.length === 0 ? <Vazio titulo="Nenhum técnico ativo" /> : (
           <div className="overflow-x-auto p-4" role="region" aria-label="Linha do tempo por técnico (role para o lado)" tabIndex={0}>
-            <div className="min-w-[720px]">
+            <ArrasteReatribuir opcoes={opcoes}><div className="min-w-[720px]">
               <div className="ml-40 flex justify-between text-[12px] text-muted" aria-hidden="true">{horas.map((h) => <span key={h} className="w-0 text-center">{h}h</span>)}</div>
               <ul className="mt-1 space-y-2">{p.tecnicos.map((t) => (
-                <li key={t.id} className="flex items-center gap-2">
+                <li key={t.id} className="flex items-center gap-2" data-linha-prof={t.id}>
                   <div className="w-38 shrink-0 pr-2"><div className="truncate text-[13.5px] font-semibold text-navy">{t.nome}</div><div className="text-[12px] text-muted">{t.blocos.filter((b) => b.visitaId).length} visita(s)</div></div>
-                  <div className="relative h-14 flex-1 rounded-lg bg-surface-2">
+                  <div className="relative h-14 flex-1 rounded-lg bg-surface-2 [[data-alvo]_&]:ring-2 [[data-alvo]_&]:ring-navy">
                     {t.blocos.length === 0 && <span className="absolute inset-0 flex items-center px-3 text-[12.5px] text-muted">Livre o dia todo</span>}
                     {t.blocos.map((b) => {
                       const { st, rotulo } = b.visitaId ? situacaoVisitaStatus(b.situacao ?? "", b.resultado, { inicio: b.inicio, agora, aCaminho: b.aCaminho }) : { st: "cancelada" as const, rotulo: b.motivo ?? "Indisponível" };
@@ -76,7 +76,8 @@ export default async function Painel() {
                       const estilo = { left: `${b.esquerda}%`, width: `${b.largura}%` };
                       const cls = `absolute inset-y-1 overflow-hidden rounded-md border-l-4 px-1.5 py-1 text-[12px] leading-tight ${BLOCO[st]}`;
                       return b.visitaId
-                        ? <Link key={b.reservaId} href={`/visitas/${b.visitaId}`} style={estilo} className={cls} title={txt}><span className="block truncate font-semibold">{b.clienteNome}</span><span className="block truncate">{rotulo}</span><span className="sr-only">{`, ${fmtHora(b.inicio)} a ${fmtHora(b.fim)}${b.osNumero ? `, OS ${b.osNumero}` : ""}`}</span></Link>
+                        ? <Link key={b.reservaId} href={`/visitas/${b.visitaId}`} style={estilo} className={cls} title={txt}
+                            {...(gerencia && b.situacao === "agendada" ? { draggable: true, "data-arrastar": "", "data-visita": b.visitaId, "data-de": t.id, "data-de-nome": t.nome, "data-cliente": b.clienteNome ?? "", "data-situacao": b.situacao } : {})}><span className="block truncate font-semibold">{b.clienteNome}</span><span className="block truncate">{rotulo}</span><span className="sr-only">{`, ${fmtHora(b.inicio)} a ${fmtHora(b.fim)}${b.osNumero ? `, OS ${b.osNumero}` : ""}`}</span></Link>
                         : <span key={b.reservaId} style={estilo} className={cls} title={txt}><span className="block truncate">{rotulo}</span></span>;
                     })}
                   </div>
@@ -85,7 +86,8 @@ export default async function Painel() {
               <p className="mt-3 flex flex-wrap gap-2 text-[12px]" aria-label="Legenda">
                 <SeloStatus st="agendada">Agendada</SeloStatus><SeloStatus st="execucao">Em atendimento</SeloStatus><SeloStatus st="concluida">Concluída</SeloStatus><SeloStatus st="atrasada">Atrasada</SeloStatus><SeloStatus st="atencao">Parcial / pendente</SeloStatus>
               </p>
-            </div>
+              {gerencia && <p className="mt-2 text-[12.5px] text-muted">Dica: arraste uma visita agendada para a linha de outro técnico para reatribuir. Também dá pelo botão “Reatribuir” nas atrasadas ou na própria visita.</p>}
+            </div></ArrasteReatribuir>
           </div>
         )}
       </Card>

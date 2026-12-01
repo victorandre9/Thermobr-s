@@ -40,3 +40,19 @@ test("Reatribuir pelo diálogo exige motivo e troca o técnico", async ({ page }
   await dlg.getByRole("button", { name: "Reatribuir" }).click();
   await expect(dlg.getByText(/Visita reatribuída|já tem|conflito|compromisso/i)).toBeVisible();
 });
+
+test("Arrastar uma visita agendada para outro técnico abre o diálogo já com ele escolhido", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await entrar(page, "gestor@demo.polaros.local");
+  await page.goto("/painel");
+  const bloco = page.locator("[data-arrastar]").first();
+  test.skip(await bloco.count() === 0, "sem visita agendada hoje na demonstração");
+  const de = await bloco.getAttribute("data-de");
+  const destino = page.locator(`[data-linha-prof]:not([data-linha-prof="${de}"])`).first();
+  const para = await destino.getAttribute("data-linha-prof");
+  await bloco.dragTo(destino.locator("div.relative"));
+  const dlg = page.getByRole("dialog", { name: "Reatribuir visita" });
+  await expect(dlg).toBeVisible();
+  await expect(dlg.getByLabel("Passar para")).toHaveValue(para!);
+  await expect(dlg.getByLabel("Motivo (obrigatório)")).toHaveValue("");
+});
