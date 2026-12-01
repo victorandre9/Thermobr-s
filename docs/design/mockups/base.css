@@ -12,7 +12,7 @@ p, li, dd { text-wrap: pretty; }
 img { outline: 1px solid rgba(0,0,0,.1); outline-offset: -1px; }
 
 /* barra do protótipo (fora do design) */
-.proto { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 16px; background: var(--c-navy-900); color: #fff; font-size: 13px; }
+.proto { position: static; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 16px; background: var(--c-navy-900); color: #fff; font-size: 13px; }
 .proto b { margin-right: auto; }
 .proto button { min-height: 36px; padding: 0 12px; border-radius: var(--r-pill); border: 1px solid rgba(255,255,255,.35); background: transparent; color: #fff; font: inherit; cursor: pointer; }
 .proto button[aria-pressed="true"] { background: #fff; color: var(--c-navy-900); }
@@ -92,3 +92,5 @@ body.editando [data-editavel] { outline: 1px dashed var(--c-ice-500); outline-of
   .chip[aria-pressed="true"], .chip:has(input:checked) { outline: 3px solid CanvasText; }
 }
 @media (prefers-contrast: more) { :root { --line: var(--c-n-500); --text-muted: var(--c-n-700); } }
+
+@media (min-width: 901px) { .proto { position: sticky; } }

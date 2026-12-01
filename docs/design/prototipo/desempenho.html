@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desempenho</title>
+<link rel="stylesheet" href="proto.css">
+<style>
+  .ind { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: var(--s-3); margin: 0 0 var(--s-4); padding: 0; list-style: none; }
+  .ind li { padding: var(--s-4); }
+  .ind b { display: block; font-size: 28px; font-variant-numeric: tabular-nums; }
+  .ind .rot { font-size: var(--fs-sm); font-weight: 600; color: var(--text-2); } .ind .def { font-size: var(--fs-xs); color: var(--text-muted); margin-top: 6px; }
+  .var { font-size: var(--fs-xs); margin-top: 2px; font-weight: 600; } .melhor { color: var(--st-concluida); } .pior { color: var(--st-atrasada); }
+  .barra { display: flex; align-items: center; gap: 8px; min-width: 120px; } .barra i { flex: 1; height: 8px; border-radius: 999px; background: var(--c-n-100); position: relative; overflow: hidden; } .barra i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--v); background: var(--c-ice-600); }
+  .barra span { width: 48px; text-align: right; font-variant-numeric: tabular-nums; }
+  .tw { overflow-x: auto; }
+  .filtros { display: flex; flex-wrap: wrap; gap: 8px; border: 0; margin: 0; padding: 0; }
+  .filtros .chip { min-height: var(--hit-min); }
+  @media (max-width: 1200px) { .ind { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<a class="pular" href="#main">Ir para o conteúdo</a>
+<div class="app" data-raiz>
+  <nav class="nav" aria-label="Menu principal"><div class="marca">Polar OS</div><a href="painel-do-dia.html">Painel do dia</a><a href="nova-os.html">Nova OS</a><a href="#" aria-current="page">Desempenho</a></nav>
+  <main class="main" id="main">
+    <div class="faixa-offline" data-so="sem-internet" hidden data-icone="offline">Sem conexão. Números calculados até 10:42.</div>
+    <div class="topo"><div><h1>Desempenho</h1><p>Tudo calculado dos registros do dia a dia — ninguém digita relatório.</p></div>
+      <fieldset class="filtros"><legend class="sr">Período</legend><label class="chip"><input type="radio" name="p">7 dias</label><label class="chip"><input type="radio" name="p" checked>30 dias</label><label class="chip"><input type="radio" name="p">90 dias</label></fieldset></div>
+
+    <div data-so="carregando" hidden class="grade"><div class="esqueleto" style="height:120px"></div><div class="esqueleto" style="height:260px"></div></div>
+    <div data-so="vazio" hidden class="card estado-box"><h2>Ainda sem dados suficientes</h2><p>Os números aparecem depois de 10 visitas concluídas no período. Hoje: 4.</p></div>
+    <div data-so="erro" hidden class="aviso erro" role="alert">Não foi possível calcular agora. <button class="btn btn-fantasma" style="margin-left:auto">Tentar de novo</button></div>
+
+    <div data-so="normal sem-internet">
+      <h2 class="sr">Resumo do período</h2>
+      <ul class="ind">
+        <li class="card faixa st-feito"><span class="rot">Pontualidade</span><b>91%</b><div class="var melhor"><span aria-hidden="true">▲</span> 2 pts — melhorou</div><div class="def">Check-in até 15 min do início da janela. Fonte: horário de check-in.</div></li>
+        <li class="card faixa st-bloqueio"><span class="rot">Retrabalho em 30 dias</span><b>6%</b><div class="var pior"><span aria-hidden="true">▲</span> 1 pt — piorou</div><div class="def">OS de retorno/garantia ligada à original. Fonte: vínculo de retorno.</div></li>
+        <li class="card faixa st-planejado"><span class="rot">Nota do cliente</span><b>4,6 <small style="font-size:14px">/ 5</small></b><div class="var melhor">38 avaliações — 61% responderam</div><div class="def">Link enviado ao concluir. Fonte: avaliação do cliente (novo).</div></li>
+        <li class="card faixa st-andamento"><span class="rot">Tempo médio</span><b>1h28</b><div class="var">por visita concluída</div><div class="def">Check-in → check-out. Por tipo na tabela abaixo.</div></li>
+        <li class="card faixa st-atencao"><span class="rot">Material vs kit</span><b>+12%</b><div class="var pior"><span aria-hidden="true">▲</span> acima do kit</div><div class="def">Consumo conferido ÷ kit previsto. Fonte: baixa conferida.</div></li>
+      </ul>
+
+      <section class="card" aria-labelledby="pt"><header><h2 id="pt">Por técnico</h2><span class="dica">ordenado por retrabalho (menor primeiro)</span></header>
+        <div class="tw" tabindex="0" role="region" aria-label="Tabela por técnico, role para o lado"><table class="tabela"><caption class="sr">Indicadores por técnico nos últimos 30 dias</caption>
+          <thead><tr><th scope="col">Técnico</th><th scope="col" class="num">Visitas</th><th scope="col">Pontualidade</th><th scope="col" aria-sort="ascending">Retrabalho</th><th scope="col" class="num">Nota</th><th scope="col">Material vs kit</th><th scope="col">Situação</th></tr></thead>
+          <tbody>
+            <tr><th scope="row" style="text-align:left">Ana Ribeiro</th><td class="num">46</td><td><div class="barra" style="--v:96%"><i></i><span>96%</span></div></td><td class="num">2%</td><td class="num">4,9</td><td class="num">+3%</td><td><span data-st="concluida">Referência</span></td></tr>
+            <tr><th scope="row" style="text-align:left">Diego Alves</th><td class="num">39</td><td><div class="barra" style="--v:92%"><i></i><span>92%</span></div></td><td class="num">5%</td><td class="num">4,6</td><td class="num">+9%</td><td><span class="selo neutro">No padrão</span></td></tr>
+            <tr><th scope="row" style="text-align:left">Bruno Lima</th><td class="num">31</td><td><div class="barra" style="--v:88%"><i></i><span>88%</span></div></td><td class="num">10%</td><td class="num">4,2</td><td class="num">+28%</td><td><span data-st="atencao">Material acima do kit</span></td></tr>
+            <tr><th scope="row" style="text-align:left">Caio Souza</th><td class="num">7</td><td><div class="barra" style="--v:71%"><i></i><span>71%</span></div></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td><span class="selo neutro">Poucos dados (&lt; 10)</span></td></tr>
+          </tbody></table></div>
+      </section>
+
+      <section class="card" style="margin-top:var(--s-4)" aria-labelledby="tt"><header><h2 id="tt">Tempo médio por tipo de serviço</h2></header>
+        <div class="tw" tabindex="0" role="region" aria-label="Tempo por tipo de serviço"><table class="tabela"><caption class="sr">Tempo médio e kit por tipo de serviço</caption>
+          <thead><tr><th scope="col">Tipo</th><th scope="col" class="num">Visitas</th><th scope="col" class="num">Previsto</th><th scope="col" class="num">Real (média)</th><th scope="col">Sugestão</th></tr></thead>
+          <tbody><tr><td>Preventiva split</td><td class="num">58</td><td class="num">1h30</td><td class="num">1h12</td><td>Reduzir duração para 1h15 (libera agenda)</td></tr>
+            <tr><td>Instalação split 12.000</td><td class="num">17</td><td class="num">4h00</td><td class="num">4h40</td><td>Aumentar para 4h30; cobre 1/4 acima do kit em 70% das OS</td></tr></tbody></table></div>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="proto.js"></script>
+</body>
+</html>

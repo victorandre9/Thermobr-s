@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nova OS</title>
+<link rel="stylesheet" href="proto.css">
+<style>
+  .duas { display: grid; grid-template-columns: minmax(0,1fr) 340px; gap: var(--s-5); align-items: start; }
+  .pilha { display: grid; gap: var(--s-4); }
+  .resumo { position: sticky; top: 64px; }
+  .resumo dl { display: grid; grid-template-columns: auto 1fr; gap: 6px var(--s-3); margin: 0; font-size: var(--fs-sm); }
+  .resumo dt { color: var(--text-muted); } .resumo dd { margin: 0; font-weight: var(--fw-medium); }
+  .hist { margin: var(--s-3) 0 0; padding: 0; list-style: none; display: grid; gap: var(--s-2); }
+  .hist li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2); padding: var(--s-2) var(--s-3); border: 1px solid var(--line); border-radius: var(--r-md); font-size: var(--fs-sm); }
+  .hist label { display: flex; align-items: center; gap: var(--s-2); min-height: var(--hit-min); cursor: pointer; font-weight: var(--fw-semibold); }
+  .hist input { width: 20px; height: 20px; }
+  .janelas { display: flex; flex-wrap: wrap; gap: var(--s-2); border: 0; margin: 0; padding: 0; }
+  .janelas .chip { min-height: var(--hit-min); }
+  .sug { display: grid; grid-template-columns: 1fr auto; gap: var(--s-3); padding: var(--s-4); border: 2px solid var(--c-navy-800); border-radius: var(--r-lg); background: #fff; }
+  .sug h3 { font-size: var(--fs-lg); }
+  .sug ul { margin: var(--s-2) 0 0; padding: 0; list-style: none; font-size: var(--fs-sm); display: grid; gap: 4px; }
+  .sug li::before { content: "✓ "; color: var(--c-ok-700); font-weight: 700; }
+  .sug li.lim::before { content: "• "; color: var(--text-muted); }
+  .outros { margin-top: var(--s-2); }
+  .outros summary { min-height: var(--hit-min); display: flex; align-items: center; cursor: pointer; font-weight: var(--fw-semibold); color: var(--c-ice-700); }
+  .kit { list-style: none; margin: 0; padding: 0; }
+  .kit li { display: grid; grid-template-columns: minmax(0,1fr) 96px 160px; gap: var(--s-2); align-items: center; padding: var(--s-2) 0; border-bottom: 1px solid var(--line); }
+  .contador { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--r-pill); background: var(--c-ice-100); color: var(--c-ice-700); font-weight: var(--fw-semibold); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+  @media (max-width: 1100px) { .duas { grid-template-columns: 1fr; } .resumo { position: static; } .kit li { grid-template-columns: 1fr 80px; } .kit li .disp { grid-column: 1/-1; } }
+</style>
+</head>
+<body>
+<a class="pular" href="#main">Ir para o conteúdo</a>
+<div class="app" data-raiz>
+  <nav class="nav" aria-label="Menu principal"><div class="marca">Polar OS</div><a href="painel-do-dia.html">Painel do dia</a><a href="#" aria-current="page">Nova OS</a><a href="desempenho.html">Desempenho</a></nav>
+  <main class="main" id="main">
+    <div class="faixa-offline" data-so="sem-internet" data-icone="offline">Sem conexão. Você pode continuar preenchendo; o botão “Criar OS” volta quando a internet voltar. Nada se perde.</div>
+    <div class="topo"><div><h1>Nova ordem de serviço</h1><p>Cliente → serviço → janela. O sistema sugere técnico e material; você confirma.</p></div>
+      <span class="contador" aria-live="polite">Toques: <span id="toques">0</span> de 8</span></div>
+    <div class="duas">
+      <form id="nova-os" class="pilha" novalidate onsubmit="event.preventDefault()">
+        <section class="card" aria-labelledby="s1"><header><h2 id="s1"><span class="passo" aria-hidden="true">1</span>Cliente</h2></header>
+          <div class="corpo">
+            <div class="campo ac"><label for="cli">Buscar cliente (nome, telefone, CNPJ ou endereço)</label>
+              <input id="cli" class="input" role="combobox" aria-expanded="false" aria-controls="cli-lista" aria-autocomplete="list" autocomplete="off" placeholder="Ex.: Academia, 9600…">
+              <ul id="cli-lista" role="listbox" hidden></ul></div>
+            <div data-so="vazio" hidden class="estado-box"><h3>Nenhum cliente com “Acad Fit”</h3><p>Confira a grafia ou cadastre agora sem sair da OS.</p><button type="button" class="btn btn-fantasma">+ Cadastrar cliente rápido</button></div>
+            <div id="cli-info" hidden>
+              <p class="dica" style="margin-top:var(--s-3)"><b id="cli-nome"></b> · <span id="cli-end"></span></p>
+              <span class="rotulo">Equipamentos (histórico)</span>
+              <ul class="hist" id="hist"></ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="s2"><header><h2 id="s2"><span class="passo" aria-hidden="true">2</span>Serviço e janela</h2></header>
+          <div class="corpo grade" style="gap:var(--s-4)">
+            <div class="grade g2">
+              <div class="campo"><label for="tipo">Tipo de serviço</label><select id="tipo" class="select"><option value="">Escolha…</option><option value="prev">Preventiva split</option><option value="inst">Instalação split 12.000</option><option value="corr">Corretiva / diagnóstico</option></select></div>
+              <div class="campo"><label for="dia">Dia</label><input id="dia" class="input" type="date" value="2026-12-02"></div>
+            </div>
+            <fieldset class="janelas"><legend class="rotulo">Janela</legend>
+              <label class="chip"><input type="radio" name="jan" value="08:00–10:00">Manhã 08–10</label>
+              <label class="chip"><input type="radio" name="jan" value="10:00–12:00">Manhã 10–12</label>
+              <label class="chip"><input type="radio" name="jan" value="13:00–15:00" checked>Tarde 13–15</label>
+              <label class="chip"><input type="radio" name="jan" value="15:00–17:00">Tarde 15–17</label>
+            </fieldset>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="s3"><header><h2 id="s3"><span class="passo" aria-hidden="true">3</span>Técnico sugerido</h2><span class="dica">o sistema escolhe; você confirma</span></header>
+          <div class="corpo" aria-live="polite">
+            <div data-so="carregando" hidden><div class="esqueleto" style="height:96px"></div><p class="dica" style="margin-top:8px">Procurando quem está livre e tem a habilidade…</p></div>
+            <div data-so="normal sem-internet erro vazio" id="sug-box">
+              <p class="dica" id="sug-vazio">Escolha cliente e serviço para ver a sugestão.</p>
+              <div class="sug" id="sug" hidden>
+                <div><h3>Ana Ribeiro <span data-st="agendada">Livre 13–15</span></h3>
+                  <ul><li>Tem a habilidade: split e limpeza</li><li>Mais perto: atende o bairro do cliente (Parque das Flores) e a visita anterior é no bairro vizinho</li><li>Já atendeu este equipamento 2 vezes</li><li class="lim">1 visita no dia — carga leve</li></ul></div>
+                <span class="selo info" style="align-self:start">Responsável</span>
+              </div>
+              <details class="outros"><summary>Trocar técnico (2 outros elegíveis)</summary>
+                <ul style="list-style:none;padding:0;margin:0;display:grid;gap:6px">
+                  <li><label class="chip" style="min-height:48px"><input type="radio" name="tec">Bruno Lima — livre, 3 visitas no dia, não conhece o cliente</label></li>
+                  <li><label class="chip" style="min-height:48px"><input type="radio" name="tec">Diego Alves — livre, região diferente</label></li>
+                </ul></details>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="s4"><header><h2 id="s4"><span class="passo" aria-hidden="true">4</span>Kit de material</h2><span id="kit-selo"></span></header>
+          <div class="corpo"><p class="dica" id="kit-vazio">O kit do tipo de serviço aparece aqui. Sem kit cadastrado? Tudo bem: a OS sai sem material previsto.</p><ul class="kit" id="kit"></ul></div>
+        </section>
+      </form>
+
+      <aside class="card resumo" aria-labelledby="res"><header><h2 id="res">Confirmar</h2></header>
+        <div class="corpo grade" style="gap:var(--s-4)">
+          <dl><dt>Cliente</dt><dd id="r-cli">—</dd><dt>Serviço</dt><dd id="r-tipo">—</dd><dt>Quando</dt><dd id="r-quando" class="num">02/12 · 13:00–15:00</dd><dt>Técnico</dt><dd id="r-tec">—</dd></dl>
+          <div class="aviso erro" role="alert" data-so="erro" hidden>Ana acabou de ser agendada por outra pessoa às 13:00. Escolha outra janela ou técnico — nada foi salvo e seus dados continuam aqui.</div>
+          <button type="button" id="criar" class="btn btn-primario btn-grande" data-so="normal carregando vazio erro">Criar OS e agendar</button>
+          <button type="button" class="btn btn-primario btn-grande" disabled data-so="sem-internet" hidden>Sem conexão — aguardando</button>
+          <p class="dica">Cliente recebe a confirmação com data, janela e nome do técnico.</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+<script src="proto.js"></script>
+<script>
+  const clientes = [
+    { nome: "Academia Corpo em Forma", end: "R. das Palmeiras, 818 · Parque das Flores", eq: [["Sala 2 · split 12.000", "última: preventiva 02/09 · OK"], ["Salão · cassete 36.000", "última: corretiva 20/11 · voltou 2x"]] },
+    { nome: "Academia Vida Ativa", end: "Av. Brasil, 1200 · Centro", eq: [["Recepção · split 9.000", "última: instalação 10/06"]] },
+    { nome: "Padaria Bom Grão", end: "R. Ipê, 210 · Centro", eq: [["Sala de massas · split 12.000", "novo — instalação pendente"]] },
+  ];
+  const kits = { prev: [["Gás R-410A", "0,5 kg", "disp. 10,8 kg", ""], ["Filtro de ar 30×40", "2 un", "falta · disp. 0", "falta"]], inst: [["Tubo de cobre 1/4 pol", "3 m", "disp. 54 m", ""], ["Tubo de cobre 3/8 pol", "3 m", "disp. 40 m", ""], ["Cabo PP", "5 m", "disp. 96 m", ""], ["Suporte 450 mm", "1 un", "disp. 6 un", ""]], corr: [] };
+  const nomesTipo = { prev: "Preventiva split", inst: "Instalação split 12.000", corr: "Corretiva / diagnóstico" };
+  let toques = 0; const conta = () => { document.getElementById("toques").textContent = ++toques; };
+  const cli = document.getElementById("cli"), lista = document.getElementById("cli-lista");
+  let ativo = -1;
+  cli.addEventListener("input", () => {
+    const q = cli.value.toLowerCase(); const r = q ? clientes.filter((c) => (c.nome + c.end).toLowerCase().includes(q)) : [];
+    lista.innerHTML = r.map((c, i) => `<li role="option" id="op${i}" aria-selected="false" data-i="${clientes.indexOf(c)}"><b>${c.nome}</b><small>${c.end} · ${c.eq.length} equipamento(s)</small></li>`).join("");
+    lista.hidden = !r.length; cli.setAttribute("aria-expanded", String(!!r.length)); ativo = -1;
+  });
+  cli.addEventListener("keydown", (e) => {
+    const ops = [...lista.querySelectorAll("li")]; if (!ops.length) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); ativo = (ativo + (e.key === "ArrowDown" ? 1 : -1) + ops.length) % ops.length; ops.forEach((o, i) => o.setAttribute("aria-selected", String(i === ativo))); cli.setAttribute("aria-activedescendant", ops[ativo].id); }
+    if (e.key === "Enter" && ativo >= 0) { e.preventDefault(); escolher(+ops[ativo].dataset.i); }
+  });
+  lista.addEventListener("click", (e) => { const li = e.target.closest("li"); if (li) escolher(+li.dataset.i); });
+  function escolher(i) {
+    conta(); const c = clientes[i]; cli.value = c.nome; lista.hidden = true; cli.setAttribute("aria-expanded", "false");
+    document.getElementById("cli-info").hidden = false; document.getElementById("cli-nome").textContent = c.nome; document.getElementById("cli-end").textContent = c.end;
+    document.getElementById("hist").innerHTML = c.eq.map(([n, h], k) => `<li><label><input type="checkbox" ${k === 0 ? "checked" : ""}> ${n}</label><span class="dica">${h}</span></li>`).join("");
+    document.getElementById("r-cli").textContent = c.nome; sugerir();
+  }
+  document.getElementById("tipo").addEventListener("change", (e) => {
+    conta(); const k = kits[e.target.value] || [];
+    document.getElementById("kit").innerHTML = k.map(([n, q, d, f]) => `<li><span>${n}</span><input class="input num" value="${q}" aria-label="Quantidade de ${n}"><span class="disp dica ${f ? "at-txt" : ""}" style="${f ? "color:var(--st-atencao);font-weight:600" : ""}">${f ? "⚠ " : ""}${d}</span></li>`).join("");
+    document.getElementById("kit-vazio").hidden = k.length > 0;
+    document.getElementById("kit-selo").innerHTML = k.some((x) => x[3]) ? '<span class="st atencao">' + protoIcone("atencao") + "1 item sem saldo</span>" : "";
+    document.getElementById("r-tipo").textContent = nomesTipo[e.target.value] || "—"; sugerir();
+  });
+  document.querySelectorAll('input[name="jan"]').forEach((r) => r.addEventListener("change", () => { conta(); document.getElementById("r-quando").textContent = "02/12 · " + r.value; }));
+  function sugerir() {
+    const pronto = document.getElementById("r-cli").textContent !== "—" && document.getElementById("r-tipo").textContent !== "—";
+    document.getElementById("sug").hidden = !pronto; document.getElementById("sug-vazio").hidden = pronto;
+    document.getElementById("r-tec").textContent = pronto ? "Ana Ribeiro (sugerida)" : "—";
+  }
+  document.getElementById("criar").addEventListener("click", () => { conta(); protoToast(`OS 1043 criada e agendada em ${toques} toques. Cliente avisado.`); });
+</script>
+</body>
+</html>

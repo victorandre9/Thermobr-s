@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo Polar OS</title>
+<link rel="stylesheet" href="proto.css">
+<style>.w { max-width: 860px; margin: 0 auto; padding: var(--s-6) var(--s-4); display: grid; gap: var(--s-4); } .w a.card { display: block; padding: var(--s-4); text-decoration: none; color: inherit; min-height: var(--hit-min); } .w a.card b { font-size: var(--fs-lg); }</style>
+</head>
+<body>
+<main class="w" data-raiz id="main">
+  <h1>Protótipo clicável — Polar OS v3</h1>
+  <p>Use a barra do topo para trocar de tela e de estado (normal, carregando, vazio, erro, sem internet). Detalhes e decisões em <code>docs/design-review.md</code>.</p>
+  <a class="card" href="nova-os.html"><b>Nova OS (gestor)</b><p class="dica">Busca de cliente com histórico de equipamentos → serviço → janela → técnico sugerido com o porquê → kit. Contador de toques.</p></a>
+  <a class="card" href="painel-do-dia.html"><b>Painel do dia (gestor)</b><p class="dica">Atrasadas no topo, linha do tempo por técnico, mapa por bairro, arrastar para reatribuir (com motivo).</p></a>
+  <a class="card" href="tecnico.html"><b>App do técnico</b><p class="dica">“Hoje” + a caminho → cheguei → checklist → fotos → material → ciência → concluir. Funciona sem internet.</p></a>
+  <a class="card" href="desempenho.html"><b>Desempenho</b><p class="dica">Pontualidade, retrabalho, nota do cliente, tempo por tipo, material vs kit — calculados dos registros.</p></a>
+  <a class="card" href="cliente.html"><b>Cliente</b><p class="dica">Confirmação da visita, aviso de conclusão e avaliação de 1 a 5.</p></a>
+</main>
+<script src="proto.js"></script>
+</body>
+</html>

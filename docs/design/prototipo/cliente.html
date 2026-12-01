@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cliente — confirmação e avaliação</title>
+<link rel="stylesheet" href="proto.css">
+<style>
+  .pg { max-width: 420px; margin: 0 auto; padding: var(--s-6) var(--s-4); display: grid; gap: var(--s-4); font-size: var(--fsc-sm); }
+  .cv { background: #fff; border: 1px solid var(--line-control); border-radius: var(--r-lg); padding: var(--s-4); }
+  .estrelas { display: flex; gap: var(--s-2); border: 0; padding: 0; margin: 0; }
+  .estrelas label { position: relative; display: grid; place-items: center; width: 56px; height: 56px; border: 2px solid var(--line-control); border-radius: var(--r-md); font-size: 24px; cursor: pointer; }
+  .estrelas input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .estrelas label:has(input:checked) { border-width: 4px; border-color: var(--c-navy-800); background: var(--c-ice-100); }
+  .estrelas label:has(input:focus-visible) { outline: 3px solid var(--c-navy-800); outline-offset: 2px; }
+  .bt { min-height: 56px; width: 100%; border: 0; border-radius: var(--r-lg); background: var(--c-navy-800); color: #fff; font: inherit; font-weight: 700; font-size: var(--fsc-md); }
+</style>
+</head>
+<body>
+<main class="pg" data-raiz id="main">
+  <div class="faixa-offline" data-so="sem-internet" hidden data-icone="offline">Sem conexão. A avaliação é enviada quando a internet voltar.</div>
+  <h1 style="font-size:var(--fsc-xl)">Climatização Modelo</h1>
+  <section class="cv" aria-labelledby="c1"><h2 id="c1" style="font-size:var(--fsc-md)">Visita confirmada</h2><p><span data-st="agendada">Qua 02/12 · 13h–15h</span></p><p>Técnica: <b>Ana Ribeiro</b> · Preventiva split · Sala 2</p><p class="dica">Você recebe um aviso quando ela estiver a caminho. Precisa remarcar? <a href="#">Falar com o escritório</a></p></section>
+  <section class="cv" aria-labelledby="c2"><h2 id="c2" style="font-size:var(--fsc-md)">Atendimento concluído</h2><p><span data-st="concluida">Concluído às 14:32</span></p><p>Serviço: limpeza e teste. Equipamento funcionando (12 °C na saída). 3 fotos.</p><a href="#" class="dica">Ver relatório (PDF)</a></section>
+  <form class="cv" aria-labelledby="c3" onsubmit="event.preventDefault();protoToast('Obrigado! Sua avaliação foi registrada.')" data-so="normal sem-internet">
+    <h2 id="c3" style="font-size:var(--fsc-md)">Como foi o atendimento?</h2>
+    <p class="dica" style="margin:4px 0 8px">1 = muito ruim · 5 = ótimo</p><fieldset class="estrelas"><legend class="sr">Nota de 1 a 5</legend>
+      <label><input type="radio" name="n" aria-label="1 de 5, muito ruim">1</label><label><input type="radio" name="n" aria-label="2 de 5">2</label><label><input type="radio" name="n" aria-label="3 de 5">3</label><label><input type="radio" name="n" aria-label="4 de 5">4</label><label><input type="radio" name="n" aria-label="5 de 5, ótimo">5</label></fieldset>
+    <div class="campo" style="margin:12px 0"><label for="com">Comentário (opcional)</label><input id="com" class="input" style="min-height:48px"></div>
+    <button class="bt">Enviar avaliação</button>
+  </form>
+  <div data-so="erro" hidden class="aviso erro" role="alert">Este link expirou. Peça um novo ao escritório.</div>
+  <div data-so="vazio" hidden class="estado-box"><h2>Avaliação já enviada</h2><p>Obrigado! Você deu nota 5.</p></div>
+  <div data-so="carregando" hidden class="esqueleto" style="height:160px"></div>
+</main>
+<script src="proto.js"></script>
+</body>
+</html>
