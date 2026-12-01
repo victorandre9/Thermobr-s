@@ -88,7 +88,7 @@ export function Shell({ itens, tecnico, usuario, papel, naoLidas, marca, sair, d
       )}
 
       {tecnico && (
-        <nav aria-label="Navegação rápida" className="glass-bar fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-30 grid grid-cols-5 gap-1 rounded-full p-1.5 lg:hidden">
+        <nav aria-label="Navegação rápida" data-menu-inferior className="glass-bar fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-30 grid grid-cols-5 gap-1 rounded-full p-1.5 lg:hidden">
           {inferior.map((i) => { const I = ICONES[i.icone] ?? Home; const a = ativo(path, i.href); return (
             <Link key={i.href} href={i.href} aria-current={a ? "page" : undefined} className="bn-item"><I size={20} aria-hidden />{(() => { const r = i.rotulo.replace("Minhas ", "").replace("Minha ", ""); return r.charAt(0).toUpperCase() + r.slice(1); })()}</Link>
           ); })}

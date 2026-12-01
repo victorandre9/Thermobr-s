@@ -1,7 +1,7 @@
 import { and, asc, eq, gte, inArray, lt, sql } from "drizzle-orm";
 import { qc } from "../db/sql";
 import type { DBOrTx } from "../db";
-import { recursoReserva, veiculo, ferramenta, agendaReserva, agendaVaga, cliente, clienteLocal, ordemServico, pendencia, profissional, visita, visitaReagendamento, autonomoServico } from "../db/schema";
+import { recursoReserva, veiculo, ferramenta, agendaReserva, agendaVaga, cliente, clienteContato, clienteLocal, ordemServico, pendencia, profissional, visita, visitaReagendamento, autonomoServico } from "../db/schema";
 import { type Ctx, exigir, pode } from "../auth/contexto";
 import { ErroAcesso, ErroNegocio, traduzirErroBanco } from "../erros";
 import { auditar } from "./auditoria";
@@ -176,20 +176,26 @@ export async function visitasSemAgenda(dbx: DBOrTx, ctx: Ctx) {
 export async function minhasVisitas(dbx: DBOrTx, ctx: Ctx, inicio: Date, fim: Date) {
   exigir(ctx, "visita.executar", "proprio");
   if (!ctx.profissional) return [];
-  return dbx.select({
-    id: visita.id, situacao: visita.situacao, resultado: visita.resultado, inicio: visita.inicioPrevisto, fim: visita.fimPrevisto, sequencia: visita.sequencia, tipo: visita.tipo,
-    osId: ordemServico.id, osNumero: ordemServico.numero, descricao: ordemServico.descricao, prioridade: ordemServico.prioridade,
-    clienteNome: cliente.nome, localNome: clienteLocal.nome, logradouro: clienteLocal.logradouro, numero: clienteLocal.numero, bairro: clienteLocal.bairro, cidade: clienteLocal.cidade,
-  }).from(visita).innerJoin(ordemServico, eq(ordemServico.id, visita.osId)).innerJoin(cliente, eq(cliente.id, ordemServico.clienteId)).leftJoin(clienteLocal, eq(clienteLocal.id, ordemServico.localId))
+  return selecionarVisitasTecnico(dbx)
     .where(and(eq(visita.empresaId, ctx.empresaId), visitaDoProfissionalSQL(ctx.profissional.id), gte(visita.inicioPrevisto, inicio), lt(visita.inicioPrevisto, fim), sql`${qc(visita.situacao)} <> 'cancelada'`))
     .orderBy(asc(visita.inicioPrevisto));
+}
+
+/** Campos do cartão de visita do técnico (Hoje): inclui telefone do contato da OS, senão o do cliente, e o check-in. */
+function selecionarVisitasTecnico(dbx: DBOrTx) {
+  return dbx.select({
+    id: visita.id, situacao: visita.situacao, resultado: visita.resultado, inicio: visita.inicioPrevisto, fim: visita.fimPrevisto, sequencia: visita.sequencia, tipo: visita.tipo, checkinEm: visita.checkinEm,
+    osId: ordemServico.id, osNumero: ordemServico.numero, descricao: ordemServico.descricao, prioridade: ordemServico.prioridade,
+    clienteNome: cliente.nome, localNome: clienteLocal.nome, logradouro: clienteLocal.logradouro, numero: clienteLocal.numero, bairro: clienteLocal.bairro, cidade: clienteLocal.cidade,
+    telefone: sql<string | null>`coalesce(${clienteContato.telefone}, ${cliente.telefone})`,
+  }).from(visita).innerJoin(ordemServico, eq(ordemServico.id, visita.osId)).innerJoin(cliente, eq(cliente.id, ordemServico.clienteId)).leftJoin(clienteLocal, eq(clienteLocal.id, ordemServico.localId))
+    .leftJoin(clienteContato, eq(clienteContato.id, ordemServico.contatoId));
 }
 
 /** Visitas do técnico em atendimento (independente da data) — para retomar. */
 export async function minhasVisitasEmAndamento(dbx: DBOrTx, ctx: Ctx) {
   if (!ctx.profissional) return [];
-  return dbx.select({ id: visita.id, osNumero: ordemServico.numero, clienteNome: cliente.nome, checkinEm: visita.checkinEm })
-    .from(visita).innerJoin(ordemServico, eq(ordemServico.id, visita.osId)).innerJoin(cliente, eq(cliente.id, ordemServico.clienteId))
+  return selecionarVisitasTecnico(dbx)
     .where(and(eq(visita.empresaId, ctx.empresaId), visitaDoProfissionalSQL(ctx.profissional.id), eq(visita.situacao, "em_atendimento")));
 }
 

@@ -168,7 +168,7 @@ Proposta e decisões aprovadas pelo Victor (2026-12-01), com as recomendações:
 - D6 "Mais perto" = bairro/região até o GPS ser autorizado.
 
 - [x] 1 Componentes de campo: `SeloStatus` (cor + ícone + texto, tokens `st-*`), `BotaoCampo` (56/64 px), `BarraAcao`, toque mínimo 48 px em todo botão (`btn-sm` com área estendida)
-- [ ] 2 Técnico "Hoje" + 1 botão por etapa + Ligar e Mapa
+- [x] 2 Técnico "Hoje" (Agora / Depois / Concluídas, progresso do dia) + 1 botão por etapa na barra do polegar + Ligar e Rota (Android escolhe o app, ex.: Waze; iPhone abre Apple Maps com link do Waze)
 - [ ] 3 Material do técnico com − / + a partir do kit da visita
 - [ ] 4 Nova OS: busca de cliente + histórico de equipamentos
 - [ ] 5 Painel do dia: atrasadas, linha do tempo, reatribuir com motivo
@@ -182,5 +182,5 @@ Proposta e decisões aprovadas pelo Victor (2026-12-01), com as recomendações:
 - [ ] 13 Mapa por bairro
 
 ## Situação (fim desta sessão)
-- Todas as fases e itens do aditivo implementados com persistência, telas e testes (119 testes automatizados + 7 cenários E2E passando, após o PR 1 de design) e validação manual desktop/celular com dados demo.
+- Todas as fases e itens do aditivo implementados com persistência, telas e testes (146 testes automatizados + 9 cenários E2E passando, após o PR 2 de design) e validação manual desktop/celular com dados demo.
 - Pendências externas permanecem (ver seção acima): logo em arquivo, API de pedidos Treeunfe, credenciais Neon/bucket/domínio, política de delegação financeira e estrutura real da equipe.

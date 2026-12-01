@@ -89,3 +89,12 @@ describe("BotaoCampo e BarraAcao", () => {
     expect(html).toContain("barra-acao");
   });
 });
+
+describe("BarraAcao no celular do técnico", () => {
+  it("fica acima do menu rápido fixo (não é coberta por ele)", () => {
+    const css = readFileSync(path.resolve(__dirname, "../src/app/globals.css"), "utf8");
+    expect(css).toMatch(/:root:has\(\[data-menu-inferior\]\) \.barra-acao \{[^}]*bottom:\s*calc\([^;]*\d+px\)/);
+    const shell = readFileSync(path.resolve(__dirname, "../src/components/shell.tsx"), "utf8");
+    expect(shell).toMatch(/aria-label="Navegação rápida" data-menu-inferior/);
+  });
+});

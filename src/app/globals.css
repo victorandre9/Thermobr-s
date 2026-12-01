@@ -193,6 +193,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--color-ice-stro
 
 /* barra de ação do polegar (técnico): presa embaixo, acima da área segura do celular */
 .barra-acao { position: sticky; bottom: 0; z-index: 20; display: grid; gap: .5rem; padding: .75rem 1rem calc(.75rem + env(safe-area-inset-bottom)); background: var(--color-surface); box-shadow: 0 -6px 18px rgba(16,34,56,.10); }
+/* técnico no celular: o menu rápido fica fixo embaixo — a barra flutua logo acima dele */
+@media (max-width: 1023px) {
+  :root:has([data-menu-inferior]) .barra-acao { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 76px); padding: .75rem; border-radius: var(--radius-card); }
+}
 
 /* navegação em vidro */
 .nav-item { position: relative; isolation: isolate; display: flex; align-items: center; gap: .7rem; border-radius: 999px; padding: .45rem .75rem .45rem .45rem; font-size: 13.5px; font-weight: 500; color: var(--color-text-2); transition: background .15s; }
