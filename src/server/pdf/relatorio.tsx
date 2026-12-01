@@ -1,5 +1,6 @@
 import "server-only";
-import { Document, Image, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
+import { Document, Image, Page, Path, StyleSheet, Svg, Text, View, renderToBuffer } from "@react-pdf/renderer";
+import { assinaturaValida } from "@/lib/assinatura";
 import type { ConteudoExterno } from "../services/relatorio-atendimento";
 import { fmtDataHora } from "@/lib/datas";
 
@@ -21,7 +22,7 @@ const s = StyleSheet.create({
 
 const L = ({ k, v }: { k: string; v?: string | null }) => <View style={s.linha}><Text style={s.k}>{k}</Text><Text style={s.v}>{v || "—"}</Text></View>;
 
-export async function gerarPdfRelatorio(c: ConteudoExterno, meta: { versao: number; emitidoEm: Date; id: string; ciencia: { situacao: string; nome: string | null; em: Date | null; observacao: string | null } }, fotos: Array<{ nome: string; dados: Buffer; mime: string }>) {
+export async function gerarPdfRelatorio(c: ConteudoExterno, meta: { versao: number; emitidoEm: Date; id: string; ciencia: { situacao: string; nome: string | null; em: Date | null; observacao: string | null; assinatura?: string | null } }, fotos: Array<{ nome: string; dados: Buffer; mime: string }>) {
   const ident = c.escopo === "visita" ? `Relatório de atendimento — VISITA ${c.visitaSequencia} da OS ${c.osNumero}` : `Relatório de atendimento — OS ${c.osNumero} (todas as visitas finalizadas)`;
   const doc = (
     <Document title={ident} author={c.empresa}>
@@ -67,6 +68,9 @@ export async function gerarPdfRelatorio(c: ConteudoExterno, meta: { versao: numb
             : meta.ciencia.situacao === "pendente" ? <Text style={s.muted}>Não registrada nesta versão.</Text>
             : <L k={meta.ciencia.situacao === "ausente" ? "Ausente" : "Recusou-se"} v={meta.ciencia.observacao} />}
           {meta.ciencia.situacao === "registrada" && meta.ciencia.observacao ? <L k="Observações" v={meta.ciencia.observacao} /> : null}
+          {meta.ciencia.situacao === "registrada" && meta.ciencia.assinatura && assinaturaValida(meta.ciencia.assinatura) ? (
+            <Svg viewBox="0 0 300 120" style={{ width: 150, height: 60, marginTop: 4 }}><Path d={meta.ciencia.assinatura} fill="none" stroke="#102238" strokeWidth={2.5} /></Svg>
+          ) : null}
           <Text style={[s.muted, { marginTop: 4, fontSize: 7.5 }]}>Registro de ciência do atendimento; não constitui assinatura digital certificada nem aprovação de valores.</Text>
         </View>
         <Text style={s.rodape} fixed render={({ pageNumber, totalPages }) => `${c.empresa} · Documento ${meta.id.slice(0, 8)} · versão ${meta.versao} · página ${pageNumber}/${totalPages}`} />

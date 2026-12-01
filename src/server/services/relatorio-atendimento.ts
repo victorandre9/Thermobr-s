@@ -4,6 +4,7 @@
  * custos, preços, observações internas ou dados financeiros. Cada emissão gera nova versão com snapshot imutável.
  * "Ciência" registra nome/data/observação de quem acompanhou — não é assinatura digital certificada nem aprovação do cliente.
  */
+import { assinaturaValida } from "@/lib/assinatura";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import type { DBOrTx } from "../db";
 import { anexo, agendaReserva, cliente, clienteLocal, empresa, equipamento, ordemServico, osEquipamento, profissional, relatorioAtendimento, usuario, visita, visitaExecucao, visitaParticipacao } from "../db/schema";
@@ -73,16 +74,20 @@ export async function emitirRelatorio(tx: DBOrTx, ctx: Ctx, d: { osId: string; v
   return r;
 }
 
-export async function registrarCiencia(tx: DBOrTx, ctx: Ctx, relatorioId: string, d: { situacao: "registrada" | "ausente" | "recusada"; nome?: string | null; observacao?: string | null }) {
+export async function registrarCiencia(tx: DBOrTx, ctx: Ctx, relatorioId: string, d: { situacao: "registrada" | "ausente" | "recusada"; nome?: string | null; observacao?: string | null; assinatura?: string | null }) {
   const [r] = await tx.select().from(relatorioAtendimento).where(and(eq(relatorioAtendimento.id, relatorioId), eq(relatorioAtendimento.empresaId, ctx.empresaId)));
   if (!r) throw new ErroAcesso();
   await exigirAcessoOS(tx, ctx, r.osId);
   if (!ctx.grants.has("os.conferir") && !ctx.grants.has("visita.executar")) throw new ErroAcesso();
   if (d.situacao === "registrada" && !d.nome?.trim()) throw new ErroNegocio("Informe o nome de quem tomou ciência.");
   if (d.situacao !== "registrada" && !d.observacao?.trim()) throw new ErroNegocio("Descreva a ausência/recusa.");
+  // D3: assinatura desenhada é opcional, só acompanha a ciência registrada, e só aceita traços (sem script)
+  const assinatura = d.assinatura?.trim() || null;
+  if (assinatura && d.situacao !== "registrada") throw new ErroNegocio("A assinatura só acompanha a ciência registrada.", "assinatura");
+  if (assinatura && !assinaturaValida(assinatura)) throw new ErroNegocio("Assinatura inválida. Limpe e assine de novo.", "assinatura");
   if (r.cienciaSituacao !== "pendente") throw new ErroNegocio("Ciência já registrada para esta versão. Emita nova versão se necessário.");
-  await tx.update(relatorioAtendimento).set({ cienciaSituacao: d.situacao, cienciaNome: d.nome ?? null, cienciaObservacao: d.observacao ?? null, cienciaEm: new Date(), cienciaRegistradaPor: ctx.usuarioId }).where(eq(relatorioAtendimento.id, relatorioId));
-  await auditar(tx, ctx, { acao: `relatorio_atendimento.ciencia_${d.situacao}`, entidadeTipo: "os", entidadeId: r.osId, depois: { relatorioId, nome: d.nome } });
+  await tx.update(relatorioAtendimento).set({ cienciaSituacao: d.situacao, cienciaNome: d.nome ?? null, cienciaObservacao: d.observacao ?? null, cienciaAssinatura: assinatura, cienciaEm: new Date(), cienciaRegistradaPor: ctx.usuarioId }).where(eq(relatorioAtendimento.id, relatorioId));
+  await auditar(tx, ctx, { acao: `relatorio_atendimento.ciencia_${d.situacao}`, entidadeTipo: "os", entidadeId: r.osId, depois: { relatorioId, nome: d.nome, assinatura: !!assinatura } });
 }
 
 export async function listarRelatoriosOS(dbx: DBOrTx, ctx: Ctx, osId: string) {

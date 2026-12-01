@@ -92,6 +92,13 @@
       "when": 1796123694662,
       "tag": "0012_visita_a_caminho",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796124140144,
+      "tag": "0013_ciencia_assinatura",
+      "breakpoints": true
     }
   ]
 }

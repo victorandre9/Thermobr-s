@@ -1224,6 +1224,8 @@ export const relatorioAtendimento = pgTable("relatorio_atendimento", {
   cienciaNome: text("ciencia_nome"),
   cienciaEm: ts("ciencia_em"),
   cienciaObservacao: text("ciencia_observacao"),
+  /** assinatura desenhada opcional (D3): só o caminho SVG (comandos M/L e números); ciência não é aprovação */
+  cienciaAssinatura: text("ciencia_assinatura"),
   cienciaRegistradaPor: uuid("ciencia_registrada_por").references(() => usuario.id),
 }, (t) => [uniqueIndex("relatorio_versao_uq").on(t.osId, t.escopo, sql`coalesce(${t.visitaId}, '00000000-0000-0000-0000-000000000000'::uuid)`, t.versao)]);
 

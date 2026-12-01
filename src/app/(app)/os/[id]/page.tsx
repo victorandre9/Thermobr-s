@@ -24,6 +24,7 @@ import { listarCompetencias } from "@/server/services/competencias";
 import { SeletorCompetencias } from "@/components/seletor-competencias";
 import { situacaoKitVisita } from "@/server/services/reservas-visita";
 import { PackageCheck } from "lucide-react";
+import { QuadroAssinatura } from "@/components/assinatura";
 
 export const metadata = { title: "OS" };
 
@@ -245,11 +246,12 @@ export default async function DetalheOS({ params }: { params: Promise<{ id: stri
               <ul className="space-y-3">{relatorios.map(({ r, emitidoPorNome }) => (
                 <li key={r.id} className="rounded-lg border border-line p-3 text-[13px]">
                   <div className="flex items-center justify-between gap-2"><b>{r.escopo === "visita" ? `Visita ${(r.conteudo as { visitaSequencia?: number }).visitaSequencia}` : "OS completa"} · v{r.versao}</b><a className="btn btn-ghost btn-sm" href={`/api/relatorios-atendimento/${r.id}/pdf`}><FileDown size={14} />PDF</a></div>
-                  <div className="text-muted">Emitido por {emitidoPorNome} em {fmtDataHora(r.emitidoEm)} · ciência: {r.cienciaSituacao}{r.cienciaNome ? ` (${r.cienciaNome})` : ""}</div>
+                  <div className="text-muted">Emitido por {emitidoPorNome} em {fmtDataHora(r.emitidoEm)} · ciência: {r.cienciaSituacao}{r.cienciaNome ? ` (${r.cienciaNome})` : ""}{r.cienciaAssinatura ? " · com assinatura" : ""}</div>
                   {r.cienciaSituacao === "pendente" && (
                     <ActionForm action={A.acaoCiencia} className="mt-2 grid gap-2 sm:grid-cols-[130px_1fr_1fr_auto]">{H}<input type="hidden" name="relatorioId" value={r.id} />
                       <select name="situacao" className="select" aria-label="Ciência"><option value="registrada">Ciente</option><option value="ausente">Responsável ausente</option><option value="recusada">Recusou-se</option></select>
                       <input name="nome" placeholder="Nome de quem acompanhou" className="input" /><input name="observacao" placeholder="Observações" className="input" /><Enviar className="btn btn-ghost btn-sm">Registrar</Enviar>
+                      <div className="sm:col-span-4"><QuadroAssinatura /></div>
                     </ActionForm>
                   )}
                 </li>

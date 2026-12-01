@@ -124,7 +124,7 @@ export async function acaoEmitirRelatorio(_: EstadoAcao, fd: FormData) {
 }
 export async function acaoCiencia(_: EstadoAcao, fd: FormData) {
   const id = String(fd.get("osId"));
-  return executar(async (tx, ctx) => { await registrarCiencia(tx, ctx, req(fd, "relatorioId"), { situacao: req(fd, "situacao") as "registrada", nome: txt(fd, "nome"), observacao: txt(fd, "observacao") }); return "Ciência registrada."; }, [`/os/${id}`]);
+  return executar(async (tx, ctx) => { await registrarCiencia(tx, ctx, req(fd, "relatorioId"), { situacao: req(fd, "situacao") as "registrada", nome: txt(fd, "nome"), observacao: txt(fd, "observacao"), assinatura: txt(fd, "assinatura") }); return "Ciência registrada."; }, [`/os/${id}`]);
 }
 
 /** OS completa em uma tela (AC-001..009). Recebe o estado da tela em JSON ("payload") + _idem. */
