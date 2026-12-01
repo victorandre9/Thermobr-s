@@ -172,7 +172,7 @@ Proposta e decisões aprovadas pelo Victor (2026-12-01), com as recomendações:
 - [x] 3 Material do técnico com − / + a partir do kit da visita (sugestão = kit − já informado, limitada ao que está com ele; OS sem kit por visita usa o material previsto da OS; envio único, cada item vira consumo informado; sobra/perda/divergência continuam no formulário completo; etapa "Informar material" na barra)
 - [x] 4 Nova OS: busca de cliente (nome sem acento, telefone do cliente ou contato, CPF/CNPJ, endereço) + último serviço de cada equipamento + "por quê" do técnico em uma linha (critérios completos em "Ver todos")
 - [x] 5 Painel do dia (`/painel`): atrasadas no topo (Ligar, Reatribuir), linha do tempo 7h–19h por técnico com selo de status, "Atualizado às…", atalho "Sem técnico"; reatribuir = mesmo horário, motivo obrigatório (R-ag-05), veículo e ferramentas mantidos; filtros da Agenda quebram linha no celular (sem estouro)
-- [ ] 6 Entregar o kit da visita em 1 toque
+- [x] 6 Entregar o kit da visita em 1 toque (botão na visita da OS: entrega ao responsável tudo o que está reservado para ela, em trânsito até ele confirmar; avisa o que falta no estoque; repetir não duplica)
 - [ ] 7 Desempenho v2
 - [ ] 8 Status "a caminho" (banco, D1)
 - [ ] 9 Arrastar para reatribuir

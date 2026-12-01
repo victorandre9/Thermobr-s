@@ -9,6 +9,7 @@ import { reservarParaOS, autorizarCustodiaRemanescente } from "@/server/services
 import { definirValorAutonomo, adicionarAcordoAutonomo, marcarCoberto } from "@/server/services/autonomos";
 import { ErroNegocio } from "@/server/erros";
 import { criarOSCompleta } from "@/server/services/os-completa";
+import { entregarKitVisita } from "@/server/services/entregar-kit";
 import type { PayloadOSCompleta } from "./nova/tipos";
 import { instanteSP, somarMeses } from "@/lib/datas";
 import { dividirParcelas } from "@/lib/money";
@@ -150,3 +151,13 @@ export async function acaoCriarOSCompleta(_: EstadoAcao, fd: FormData) {
   }, ["/os", "/agenda", "/visitas"]);
 }
 
+
+/** Design PR 6: entregar o kit da visita em 1 toque (almoxarifado). */
+export async function acaoEntregarKit(_: EstadoAcao, fd: FormData) {
+  const osId = String(fd.get("osId"));
+  return executar(async (tx, ctx) => {
+    const r = await entregarKitVisita(tx, ctx, { visitaId: req(fd, "visitaId"), chave: txt(fd, "_idem") });
+    const falta = r.faltam.length ? ` Falta no estoque: ${r.faltam.map((f) => `${f.nome} (${f.quantidade.replace(/\.?0+$/, "")} ${f.unidade})`).join(", ")}.` : "";
+    return r.entregues ? `${r.entregues} item(ns) entregue(s) ao técnico. Ficam em trânsito até ele confirmar o recebimento.${falta}` : `Nada novo para entregar.${falta}`;
+  }, [`/os/${osId}`]);
+}

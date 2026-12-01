@@ -22,6 +22,8 @@ import { valorItem } from "@/lib/quantidade";
 import * as A from "../actions";
 import { listarCompetencias } from "@/server/services/competencias";
 import { SeletorCompetencias } from "@/components/seletor-competencias";
+import { situacaoKitVisita } from "@/server/services/reservas-visita";
+import { PackageCheck } from "lucide-react";
 
 export const metadata = { title: "OS" };
 
@@ -33,6 +35,8 @@ export default async function DetalheOS({ params }: { params: Promise<{ id: stri
   const gerenciar = pode(ctx, "os.gerenciar"); const agenda = pode(ctx, "agenda.gerenciar");
   const operacional = pode(ctx, "agenda.ver", "empresa") || gerenciar;
   const catalogo = gerenciar ? await listarCompetencias(db, ctx) : [];
+  // kit por visita agendada: quanto está reservado e ainda não foi entregue (botão "Entregar kit")
+  const kits = pode(ctx, "material.movimentar") ? await Promise.all(d.visitas.filter((v) => v.situacao === "agendada").map(async (v) => { const k = await situacaoKitVisita(db, v.id); return { id: v.id, itens: k.filter((x) => x.reservado > 0n).length, temKit: k.length > 0 }; })) : [];
   const [conc, posicoes, mats, autonomos, relatorios, evid, anexosOS, prontidoes, hist, obrigs, usuarios] = await Promise.all([
     pode(ctx, "material.ver", "empresa") ? conciliacaoOS(db, ctx, id) : Promise.resolve([]),
     pode(ctx, "material.movimentar") ? listarPosicoes(db, ctx) : Promise.resolve([]),
@@ -112,7 +116,10 @@ export default async function DetalheOS({ params }: { params: Promise<{ id: stri
                   <li key={v.id} className="p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2"><span className="font-semibold text-navy">Visita {v.sequencia}</span><SituacaoVisita s={v.situacao} r={v.resultado} />{pr && <Badge tom={pr.pronta ? "ok" : "critico"}>{pr.situacao}</Badge>}</div>
-                      <div className="flex gap-2"><Link className="btn btn-ghost btn-sm" href={`/visitas/${v.id}`}>Abrir</Link>{agenda && ["nao_agendada", "agendada"].includes(v.situacao) && <Link className="btn btn-primary btn-sm" href={`/os/${id}/programar?visitaId=${v.id}`}>{v.situacao === "agendada" ? "Reagendar" : "Programar"}</Link>}</div>
+                      <div className="flex flex-wrap gap-2">{(() => { const k = kits.find((x) => x.id === v.id); if (!k?.temKit || v.participantes.length === 0) return null;
+                        return <ActionForm action={A.acaoEntregarKit} className="contents">{H}<input type="hidden" name="visitaId" value={v.id} />{k.itens > 0
+                          ? <Enviar className="btn btn-ok btn-sm" pendente="Entregando…"><PackageCheck size={16} aria-hidden="true" />Entregar kit ({k.itens})</Enviar>
+                          : <span className="inline-flex min-h-[36px] items-center gap-1 text-[12.5px] font-semibold text-ok"><PackageCheck size={16} aria-hidden="true" />Kit entregue</span>}</ActionForm>; })()}<Link className="btn btn-ghost btn-sm" href={`/visitas/${v.id}`}>Abrir</Link>{agenda && ["nao_agendada", "agendada"].includes(v.situacao) && <Link className="btn btn-primary btn-sm" href={`/os/${id}/programar?visitaId=${v.id}`}>{v.situacao === "agendada" ? "Reagendar" : "Programar"}</Link>}</div>
                     </div>
                     <div className="mt-1 text-[13px] text-text-2">{v.inicioPrevisto ? `${fmtDataHora(v.inicioPrevisto)} – ${fmtHora(v.fimPrevisto)}` : "Sem data"} · {v.participantes.map((p) => `${p.nome}${p.papel === "responsavel" ? " (resp.)" : ""}`).join(", ") || "sem equipe"}</div>
                     {v.checkinEm && <div className="text-[12.5px] text-muted">Realizado: {fmtDataHora(v.checkinEm)} – {v.checkoutEm ? fmtHora(v.checkoutEm) : "em andamento"}</div>}
