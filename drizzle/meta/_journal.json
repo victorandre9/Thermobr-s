@@ -99,6 +99,20 @@
       "when": 1796124140144,
       "tag": "0013_ciencia_assinatura",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796124381155,
+      "tag": "0014_link_cliente_avaliacao",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796124381995,
+      "tag": "0015_avaliacao_constraints",
+      "breakpoints": true
     }
   ]
 }

@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { BarraAcao, BotaoCampo } from "@/components/campo";
 import { proximaEtapaVisita, plataformaDe } from "@/lib/tecnico";
 import { LigarRota } from "../../_home/tecnico-hoje";
+import { LinkCliente } from "@/components/link-cliente";
 import Link from "next/link";
 import { Navigation, MapPin, Phone, Users, ClipboardCheck, PlayCircle, Flag, PackagePlus, MessageSquareWarning } from "lucide-react";
 import { db } from "@/server/db";
@@ -51,6 +52,7 @@ export default async function Visita({ params }: { params: Promise<{ id: string 
         <h1 className="mt-1 text-[22px] font-bold text-navy">{d.cliente.nome}</h1>
         <div className="flex flex-wrap items-center gap-2 text-[13px] text-text-2">OS #{d.os.numero} · visita {v.sequencia} <SituacaoVisita s={v.situacao} r={v.resultado} aCaminho={!!v.aCaminhoEm} />{["agendada", "nao_agendada"].includes(v.situacao) && <Badge tom={pr.pronta ? "ok" : "critico"}>{pr.situacao}</Badge>}</div>
         {souEquipe && v.situacao !== "finalizada" && v.situacao !== "cancelada" && <div className="mt-3"><LigarRota telefone={telefone} endereco={endereco ?? ""} plataforma={plataforma} /></div>}
+        {d.podeConduzir && v.situacao !== "cancelada" && v.situacao !== "nao_agendada" && <div className="mt-2"><LinkCliente visitaId={id} acao={A.acaoLinkCliente} /></div>}
       </div>
 
       <Card>

@@ -25,6 +25,8 @@ import { SeletorCompetencias } from "@/components/seletor-competencias";
 import { situacaoKitVisita } from "@/server/services/reservas-visita";
 import { PackageCheck } from "lucide-react";
 import { QuadroAssinatura } from "@/components/assinatura";
+import { LinkCliente } from "@/components/link-cliente";
+import { acaoLinkCliente } from "../../visitas/actions";
 
 export const metadata = { title: "OS" };
 
@@ -123,6 +125,7 @@ export default async function DetalheOS({ params }: { params: Promise<{ id: stri
                           : <span className="inline-flex min-h-[36px] items-center gap-1 text-[12.5px] font-semibold text-ok"><PackageCheck size={16} aria-hidden="true" />Kit entregue</span>}</ActionForm>; })()}<Link className="btn btn-ghost btn-sm" href={`/visitas/${v.id}`}>Abrir</Link>{agenda && ["nao_agendada", "agendada"].includes(v.situacao) && <Link className="btn btn-primary btn-sm" href={`/os/${id}/programar?visitaId=${v.id}`}>{v.situacao === "agendada" ? "Reagendar" : "Programar"}</Link>}</div>
                     </div>
                     <div className="mt-1 text-[13px] text-text-2">{v.inicioPrevisto ? `${fmtDataHora(v.inicioPrevisto)} – ${fmtHora(v.fimPrevisto)}` : "Sem data"} · {v.participantes.map((p) => `${p.nome}${p.papel === "responsavel" ? " (resp.)" : ""}`).join(", ") || "sem equipe"}</div>
+                    {gerenciar && v.situacao !== "cancelada" && v.situacao !== "nao_agendada" && <div className="mt-2"><LinkCliente visitaId={v.id} acao={acaoLinkCliente} /></div>}
                     {v.checkinEm && <div className="text-[12.5px] text-muted">Realizado: {fmtDataHora(v.checkinEm)} – {v.checkoutEm ? fmtHora(v.checkoutEm) : "em andamento"}</div>}
                     {v.motivoResultado && <div className="mt-1 text-[12.5px]"><b>{rotulo(MOTIVOS_RESULTADO, v.motivoResultado)}</b>: {v.pendenciaDescricao} → {v.proximaAcao}</div>}
                     {pr && !pr.pronta && <ul className="mt-2 space-y-1 text-[12.5px]">{pr.itens.filter((i) => i.status === "impeditivo").map((i) => (

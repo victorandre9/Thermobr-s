@@ -1243,3 +1243,30 @@ export const rotinaExecucao = pgTable("rotina_execucao", {
   resultado: jsonb("resultado").$type<unknown>(),
   disparadoPor: text("disparado_por").notNull().default("agendador"), // agendador | usuario:<id>
 }, (t) => [uniqueIndex("rotina_chave_uq").on(t.rotina, t.chave)]);
+
+// ---------------------------------------------------------------------------
+// Página do cliente (design PR 11, decisões D4/D5): link sem login, com validade, só os dados do atendimento
+/** Link copiável enviado ao cliente. Guarda só o hash do token; um link ativo por visita (gerar outro revoga o anterior). */
+export const linkCliente = pgTable("link_cliente", {
+  id: id(),
+  empresaId: empresaId(),
+  visitaId: uuid("visita_id").notNull().references(() => visita.id),
+  tokenHash: text("token_hash").notNull(),
+  expiraEm: ts("expira_em").notNull(),
+  revogadoEm: ts("revogado_em"),
+  /** preenchido quando o cliente envia a avaliação (uso único da avaliação) */
+  usadoEm: ts("usado_em"),
+  criadoPor: uuid("criado_por").notNull().references(() => usuario.id),
+  criadoEm: criadoEm(),
+}, (t) => [uniqueIndex("link_cliente_token_uq").on(t.tokenHash), index("link_cliente_visita_idx").on(t.visitaId)]);
+
+/** Avaliação do cliente (1 a 5) — uma por visita. Não é nota do técnico no Desempenho (só registro do cliente). */
+export const avaliacaoAtendimento = pgTable("avaliacao_atendimento", {
+  id: id(),
+  empresaId: empresaId(),
+  visitaId: uuid("visita_id").notNull().references(() => visita.id),
+  linkId: uuid("link_id").references(() => linkCliente.id),
+  nota: smallint("nota").notNull(),
+  comentario: text("comentario"),
+  criadoEm: criadoEm(),
+}, (t) => [uniqueIndex("avaliacao_visita_uq").on(t.visitaId)]);

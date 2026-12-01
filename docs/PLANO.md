@@ -177,7 +177,7 @@ Proposta e decisões aprovadas pelo Victor (2026-12-01), com as recomendações:
 - [x] 8 Status "a caminho" (D1: coluna nova `visita.a_caminho_em`, migração 0012 só acrescenta; situação continua agendada até o check-in; só o responsável marca, horário do servidor, auditado, repetir não muda; selo "A caminho"; "Iniciar deslocamento" no cartão Agora e na barra; checklist do veículo pendente vem antes; aviso ao cliente fica para a página do cliente, passo 11)
 - [x] 9 Arrastar para reatribuir (bloco agendado → linha de outro técnico abre o mesmo diálogo com ele escolhido; motivo continua obrigatório; botão "Reatribuir" segue como alternativa por toque/teclado — WCAG 2.5.7)
 - [x] 10 Assinatura opcional (D3: coluna nova `relatorio_atendimento.ciencia_assinatura`, migração 0013 só acrescenta; caminho SVG só com M/L e números, validado no servidor e no PDF; só com ciência registrada; nome continua bastando; "ciência não é aprovação" mantido; aparece no PDF)
-- [ ] 11 Página do cliente + avaliação (banco, D4/D5)
+- [x] 11 Página do cliente + avaliação (D4/D5: `/c/<token>` sem login; tabelas novas `link_cliente` e `avaliacao_atendimento`, migrações 0014–0015 só acrescentam; token de 256 bits, só o hash no banco; um link ativo por visita, gerar outro revoga; validade 7 dias após o fim real, regerar não estica; só tipo de serviço, janela, primeiro nome do técnico e status — sem telefone, endereço, documento, valores nem descrição livre; avaliação 1–5 uma vez, só após concluída; noindex, no-referrer, no-store; link copiável pelo gestor na OS e pelo técnico responsável na visita; revisão de segurança feita — pendente recomendado: limite de envios por IP e mascarar `/c/*` nos logs do provedor)
 - [ ] 12 Técnico sem internet (banco, D2)
 - [ ] 13 Mapa por bairro
 

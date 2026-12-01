@@ -4,6 +4,7 @@ import { marcarACaminho, checkin, checkout, registrarParticipacao, salvarExecuca
 import { solicitarRemarcacao } from "@/server/services/agenda";
 import { informarMovimento } from "@/server/services/materiais";
 import { informarConsumoVisita } from "@/server/services/material-tecnico";
+import { gerarLinkCliente } from "@/server/services/link-cliente";
 import type { EstadoAcao } from "@/components/action-form";
 
 const rv = (id: string) => [`/visitas/${id}`, "/"];
@@ -48,4 +49,10 @@ export async function acaoInformarConsumoKit(_: EstadoAcao, fd: FormData) {
 export async function acaoACaminho(_: EstadoAcao, fd: FormData) {
   const id = String(fd.get("visitaId"));
   return executar(async (tx, ctx) => { const r = await marcarACaminho(tx, ctx, id); return r.repetido ? "Deslocamento já registrado." : "A caminho registrado. Boa viagem!"; }, rv(id));
+}
+
+/** Design PR 11 (D4): gera o link copiável da página do cliente (revoga o anterior). */
+export async function acaoLinkCliente(_: EstadoAcao, fd: FormData) {
+  const id = String(fd.get("visitaId"));
+  return executar(async (tx, ctx) => { const r = await gerarLinkCliente(tx, ctx, id); return `/c/${r.token}`; });
 }
