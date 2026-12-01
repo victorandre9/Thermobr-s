@@ -416,6 +416,9 @@ export const visita = pgTable("visita", {
   veiculoId: uuid("veiculo_id"),
   /** técnico saiu para o local (decisão D1: campo novo, a situação da visita não muda) */
   aCaminhoEm: ts("a_caminho_em"),
+  /** D2: hora do CELULAR quando o registro foi feito sem internet (a_caminho_em/checkin_em continuam sendo a hora em que o servidor recebeu) */
+  aCaminhoAparelhoEm: ts("a_caminho_aparelho_em"),
+  checkinAparelhoEm: ts("checkin_aparelho_em"),
   checkinEm: ts("checkin_em"),
   checkinPor: uuid("checkin_por").references(() => usuario.id),
   checkoutEm: ts("checkout_em"),

@@ -4,6 +4,7 @@ import { BarraAcao, BotaoCampo } from "@/components/campo";
 import { proximaEtapaVisita, plataformaDe } from "@/lib/tecnico";
 import { LigarRota } from "../../_home/tecnico-hoje";
 import { LinkCliente } from "@/components/link-cliente";
+import { BotaoComFila } from "@/components/fila-offline";
 import Link from "next/link";
 import { Navigation, MapPin, Phone, Users, ClipboardCheck, PlayCircle, Flag, PackagePlus, MessageSquareWarning } from "lucide-react";
 import { db } from "@/server/db";
@@ -60,7 +61,7 @@ export default async function Visita({ params }: { params: Promise<{ id: string 
           <div className="flex gap-2"><MapPin size={18} className="mt-0.5 shrink-0 text-ice-strong" /><span>{endereco ?? <b className="text-warn">Endereço não informado</b>}{d.local?.instrucoesAcesso && <span className="block text-[13px] text-muted">Acesso: {d.local.instrucoesAcesso}</span>}</span></div>
           <div className="flex gap-2"><Phone size={18} className="mt-0.5 shrink-0 text-ice-strong" />{d.contato ? `${d.contato.nome} · ${d.contato.telefone ?? "sem telefone"}` : d.cliente.telefone ?? "Sem contato"}</div>
           <div className="flex gap-2"><Users size={18} className="mt-0.5 shrink-0 text-ice-strong" />{d.equipe.map((e) => `${e.nome}${e.papel === "responsavel" ? " (responsável)" : ""}`).join(", ")}</div>
-          <div className="text-[13px] text-muted">Previsto: {v.inicioPrevisto ? `${fmtDataHora(v.inicioPrevisto)} – ${fmtHora(v.fimPrevisto)}` : "sem data"}{v.checkinEm && ` · Início real ${fmtHora(v.checkinEm)}`}{v.checkoutEm && ` · Fim ${fmtHora(v.checkoutEm)}`}</div>
+          <div className="text-[13px] text-muted">Previsto: {v.inicioPrevisto ? `${fmtDataHora(v.inicioPrevisto)} – ${fmtHora(v.fimPrevisto)}` : "sem data"}{v.aCaminhoEm && ` · A caminho ${fmtHora(v.aCaminhoAparelhoEm ?? v.aCaminhoEm)}${v.aCaminhoAparelhoEm ? " (registrado sem internet)" : ""}`}{v.checkinEm && ` · Início real ${fmtHora(v.checkinAparelhoEm ?? v.checkinEm)}${v.checkinAparelhoEm ? ` (registrado sem internet; recebido ${fmtHora(v.checkinEm)})` : ""}`}{v.checkoutEm && ` · Fim ${fmtHora(v.checkoutEm)}`}</div>
           <p className="rounded-2xl bg-white/60 p-3 text-[14px]"><b>Serviço:</b> {d.os.descricao}{v.instrucoes && <><br /><b>Instruções:</b> {v.instrucoes}</>}</p>
           {d.equipamentos.length > 0 && <div className="text-[13.5px]"><b>Equipamentos:</b> {d.equipamentos.map((e) => [e.identificacao, e.tipo, e.marca, e.modelo].filter(Boolean).join(" · ")).join("; ")}</div>}
           {d.itens.length > 0 && <ul className="text-[13px] text-text-2">{d.itens.map((i) => <li key={i.id}>• {i.descricao} — <Qtd v={i.quantidade} u={i.unidade} />{i.situacao === "extra_solicitado" && " (extra aguardando aprovação)"}</li>)}</ul>}
@@ -180,9 +181,9 @@ export default async function Visita({ params }: { params: Promise<{ id: string 
       {etapa && (
         <BarraAcao rotulo="Próxima etapa da visita">
           {etapa.codigo === "a_caminho"
-            ? <ActionForm action={A.acaoACaminho}>{H}<Enviar className="btn btn-primary btn-campo btn-campo-principal" pendente="Registrando…"><Navigation size={22} aria-hidden="true" />{etapa.rotulo}</Enviar><p className="hint mt-1 text-center">Avisa o escritório que você saiu para o local.</p></ActionForm>
+            ? <ActionForm action={A.acaoACaminho}>{H}<BotaoComFila tipo="a_caminho" visitaId={id} className="btn btn-primary btn-campo btn-campo-principal"><Navigation size={22} aria-hidden="true" />{etapa.rotulo}</BotaoComFila><p className="hint mt-1 text-center">Avisa o escritório que você saiu para o local.</p></ActionForm>
             : etapa.codigo === "checkin"
-            ? <ActionForm action={A.acaoCheckin}>{H}<Enviar className="btn btn-ok btn-campo btn-campo-principal" pendente="Registrando…"><PlayCircle size={22} aria-hidden="true" />{etapa.rotulo}</Enviar><p className="hint mt-1 text-center">Horário registrado pelo servidor. Toques repetidos não duplicam.</p></ActionForm>
+            ? <ActionForm action={A.acaoCheckin}>{H}<BotaoComFila tipo="checkin" visitaId={id} className="btn btn-ok btn-campo btn-campo-principal"><PlayCircle size={22} aria-hidden="true" />{etapa.rotulo}</BotaoComFila><p className="hint mt-1 text-center">Horário registrado pelo servidor. Toques repetidos não duplicam.</p></ActionForm>
             : <BotaoCampo principal href={etapa.href!}>{etapa.rotulo}</BotaoCampo>}
         </BarraAcao>
       )}

@@ -19,5 +19,16 @@ export default async function setup() {
     pp as (insert into papel_permissao (papel_id, permissao, escopo) select pa.id, x, 'empresa' from pa, unnest(array['os.ver','os.gerenciar','cliente.ver','material.ver']) x returning papel_id),
     u as (insert into usuario (empresa_id, nome, email, senha_hash, demo) select empresa_id, 'OS sem agenda (E2E)', 'os.sem.agenda@demo.polaros.local', senha_hash, true from g returning id)
     insert into usuario_papel (usuario_id, papel_id) select u.id, pa.id from u, pa`);
+  // visita agendada daqui a 5 min para o Autônomo C (responsável) — cenário "sem internet" (design PR 12)
+  await p.query(`
+    with g as (select u.id as uid, u.empresa_id from usuario u where u.email = 'gestor@demo.polaros.local'),
+    t as (select pr.id as pid from profissional pr join usuario u on u.id = pr.usuario_id where u.email = 'autonomo.c@demo.polaros.local'),
+    cl as (select c.id as cid from cliente c, g where c.empresa_id = g.empresa_id order by c.nome limit 1),
+    os as (insert into ordem_servico (empresa_id, numero, origem, cliente_id, descricao, aberta_por)
+      select g.empresa_id, (select coalesce(max(numero), 0) + 1 from ordem_servico), 'avulso', cl.cid, 'Visita E2E sem internet', g.uid from g, cl returning id, empresa_id),
+    v as (insert into visita (empresa_id, os_id, sequencia, situacao, inicio_previsto, fim_previsto)
+      select os.empresa_id, os.id, 1, 'agendada', now() + interval '5 minutes', now() + interval '65 minutes' from os returning id, empresa_id, inicio_previsto, fim_previsto)
+    insert into agenda_reserva (empresa_id, profissional_id, visita_id, tipo, papel_na_visita, periodo, criado_por)
+      select v.empresa_id, t.pid, v.id, 'visita', 'responsavel', tstzrange(v.inicio_previsto, v.fim_previsto), g.uid from v, t, g`);
   await p.end();
 }

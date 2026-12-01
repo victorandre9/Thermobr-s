@@ -7,6 +7,7 @@ import {
   CheckSquare, LineChart, Phone, BarChart3, Settings, Bell, Menu, X, LogOut, type LucideIcon,
 } from "lucide-react";
 import type { ItemNav } from "@/lib/nav";
+import { FilaOffline, RegistrarSW } from "./fila-offline";
 import { ASSINATURA } from "@/lib/marca";
 
 const ICONES: Record<string, LucideIcon> = { home: Home, calendar: Calendar, wrench: Wrench, package: Package, truck: Truck, wallet: Wallet, alert: AlertTriangle, inbox: Inbox, clipboard: ClipboardList, map: Map, users: Users, file: FileText, arrowDown: ArrowDownCircle, arrowUp: ArrowUpCircle, check: CheckSquare, chart: LineChart, phone: Phone, report: BarChart3, settings: Settings };
@@ -69,6 +70,7 @@ export function Shell({ itens, tecnico, usuario, papel, naoLidas, marca, sair, d
           </Link>
           </div>
         </header>
+        {tecnico && <><FilaOffline /><RegistrarSW /></>}
         <main className={`mx-auto w-full max-w-[1400px] px-4 py-5 lg:px-8 lg:py-7 ${tecnico ? "pb-28 lg:pb-7" : ""}`}>{children}</main>
       </div>
 

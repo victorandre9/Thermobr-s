@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ActionForm, Enviar } from "@/components/action-form";
+import { ActionForm } from "@/components/action-form";
+import { BotaoComFila } from "@/components/fila-offline";
 import { acaoACaminho } from "../visitas/actions";
 import { CalendarDays, ChevronDown, MapPin, Navigation, Package, Phone } from "lucide-react";
 import { SeloStatus, BotaoCampo, situacaoVisitaStatus } from "@/components/campo";
@@ -52,7 +53,7 @@ export function CartaoAgora({ v, plataforma, agora, podeDeslocar = true }: { v: 
       </div>
       {v.situacao === "agendada" && v.souResponsavel && !v.aCaminhoEm && podeDeslocar ? (
         <>
-          <ActionForm action={acaoACaminho}><input type="hidden" name="visitaId" value={v.id} /><Enviar className="btn btn-primary btn-campo btn-campo-principal" pendente="Registrando…"><Navigation size={22} aria-hidden="true" />Iniciar deslocamento</Enviar></ActionForm>
+          <ActionForm action={acaoACaminho}><input type="hidden" name="visitaId" value={v.id} /><BotaoComFila tipo="a_caminho" visitaId={v.id} className="btn btn-primary btn-campo btn-campo-principal"><Navigation size={22} aria-hidden="true" />Iniciar deslocamento</BotaoComFila></ActionForm>
           <BotaoCampo href={`/visitas/${v.id}`}>Abrir visita</BotaoCampo>
         </>
       ) : <BotaoCampo principal href={`/visitas/${v.id}`}>{v.situacao === "em_atendimento" ? "Continuar atendimento" : "Abrir visita"}</BotaoCampo>}
