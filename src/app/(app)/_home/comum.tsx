@@ -47,7 +47,7 @@ export function SeletorVisao({ ctx, atual }: { ctx: Ctx; atual: Visao }) {
 export function AvisoConfig({ a }: { a: { texto: string; podeConfigurar: boolean } | null }) {
   if (!a) return null;
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#F5D9A8] bg-warn-soft px-3 py-2 text-[13px] text-warn" role="status">
+    <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-warn-line bg-warn-soft px-3 py-2 text-[13px] text-warn" role="status">
       <AlertTriangle size={16} className="shrink-0" aria-hidden /><span className="flex-1">{a.texto}</span>
       {a.podeConfigurar && <Link href="/configuracoes/implantacao" className="btn btn-ghost btn-sm">Configurar</Link>}
     </div>

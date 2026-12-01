@@ -52,7 +52,7 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<R
                   return (
                     <td key={d} className="!p-1.5">
                       <div className="space-y-1.5">{rs.map((r) => r.tipo === "indisponibilidade" ? (
-                        <div key={r.reservaId} className="rounded-xl border border-[#F5D9A8] bg-warn-soft px-2 py-1 text-[11.5px] text-warn"><b>Indisponível</b> {fmtHora(r.inicio)}–{fmtHora(r.fim)}<div>{r.motivo}</div>
+                        <div key={r.reservaId} className="rounded-xl border border-warn-line bg-warn-soft px-2 py-1 text-[11.5px] text-warn"><b>Indisponível</b> {fmtHora(r.inicio)}–{fmtHora(r.fim)}<div>{r.motivo}</div>
                           {pode(ctx, "agenda.gerenciar") && <ActionForm action={acaoRemoverIndisp} mostrarSucesso={false}><input type="hidden" name="reservaId" value={r.reservaId} /><Enviar className="text-[11px] underline">remover</Enviar></ActionForm>}</div>
                       ) : (
                         <Link key={r.reservaId} href={`/visitas/${r.visitaId}`} className="block rounded-xl border border-white bg-white/75 px-2 py-1.5 text-[11.5px] shadow-[0_6px_10px_-6px_rgba(28,111,166,.35)] hover:bg-white">

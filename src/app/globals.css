@@ -22,12 +22,32 @@
   --color-bad-soft: #FDECEC;
   --color-muted: #5f6e80; /* escurecido levemente: contraste AA (4,5:1) sobre o fundo gelo */
   --color-line: #DCE7EF;
+  /* borda de controles (campos, listas): ≥ 3:1 contra o branco — WCAG 1.4.11 */
+  --color-line-control: #7A8DA1;
+  /* bordas e tons de apoio dos status (antes eram hex soltos nos componentes) */
+  --color-ok-line: #BFE5D1;
+  --color-warn-line: #F5D9A8;
+  --color-warn-bar: #D98A00;
+  --color-bad-line: #F2C4C4;
+  --color-bad-faint: #FFF9F9;
+  --color-alerta: #9A3B00;
+  --color-alerta-soft: #FFE9D6;
+  --color-alerta-line: #F6C59B;
   --color-line-strong: #C3D5E2;
   --color-page: #F3F8FB;
   --color-surface: #FFFFFF;
   --color-surface-2: #F5F9FC;
   --color-text: #102238;
   --color-text-2: #3D5068;
+  /* escala de texto do técnico (modo campo: sol, uma mão) — nunca abaixo de 15px */
+  --text-campo-sm: 15px;
+  --text-campo-md: 17px;
+  --text-campo-lg: 20px;
+  --text-campo-xl: 24px;
+  --text-campo-2xl: 28px;
+  /* alturas de toque: gestor 44px, técnico 56px (h-toque, h-toque-campo, min-h-…) */
+  --spacing-toque: 44px;
+  --spacing-toque-campo: 56px;
   --radius-card: 14px;
   --shadow-card: 0 1px 2px rgba(16, 34, 56, .05), 0 1px 3px rgba(16, 34, 56, .06);
   --shadow-lift: 0 6px 18px rgba(16, 34, 56, .08);
@@ -38,7 +58,7 @@ html { background: var(--color-page); color: var(--color-text); }
 body { background: transparent; color: var(--color-text); }
 body { font-family: var(--font-sans); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; font-feature-settings: "cv11", "ss01", "tnum" 0; }
 .num, .tabular-nums { font-variant-numeric: tabular-nums; }
-:focus-visible { outline: 2px solid var(--color-ice); outline-offset: 2px; border-radius: 6px; }
+:focus-visible { outline: 3px solid var(--color-navy); outline-offset: 2px; border-radius: 6px; }
 ::selection { background: var(--color-ice-soft); }
 
 /* Fundo frio: degradê suave + floco de neve (cristal de gelo) discreto */
@@ -132,9 +152,9 @@ body { font-family: var(--font-sans); font-size: 14px; line-height: 1.5; -webkit
 /* campos: vidro afundado */
 .input, .select, .textarea { width: 100%; color: var(--color-text); border-radius: 999px; padding: .58rem .95rem; font-size: 14px;
   background: linear-gradient(180deg, rgba(36,48,64,.06), rgba(255,255,255,.3) 60%), rgba(255,255,255,.85);
-  border: 1px solid rgba(255,255,255,.95); box-shadow: inset 0 3px 6px rgba(28, 60, 90, .12), inset 0 -1px 0 rgba(255,255,255,.7), 0 1px 0 rgba(255,255,255,.6); }
+  border: 1px solid var(--color-line-control); box-shadow: inset 0 3px 6px rgba(28, 60, 90, .12), inset 0 -1px 0 rgba(255,255,255,.7), 0 1px 0 rgba(255,255,255,.6); }
 .textarea { border-radius: 18px; }
-.input:focus, .select:focus, .textarea:focus { outline: none; border-color: #fff; box-shadow: inset 0 3px 6px rgba(28,60,90,.12), 0 0 0 3px rgba(42,139,200,.25); }
+.input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--color-navy); box-shadow: inset 0 3px 6px rgba(28,60,90,.12), 0 0 0 2px var(--color-navy); }
 .input::placeholder, .textarea::placeholder { color: #7A8797; }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--color-ice-strong); width: 16px; height: 16px; }
 .label { display: block; font-size: 12.5px; font-weight: 600; color: var(--color-text-2); margin-bottom: .3rem; padding-left: .35rem; }

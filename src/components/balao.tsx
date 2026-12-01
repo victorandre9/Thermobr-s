@@ -5,9 +5,9 @@ import { formatBRL } from "@/lib/money";
 
 const EST = {
   info: { cls: "", icone: Info, rot: "Informativo", cor: "text-ice-strong", ic: "" },
-  atencao: { cls: "border-[#F5D9A8]", icone: AlertTriangle, rot: "Atenção", cor: "text-warn", ic: "warn" },
-  alta: { cls: "border-[#F6C59B]", icone: AlertTriangle, rot: "Prioridade alta", cor: "text-[#9A3B00]", ic: "warn" },
-  critica: { cls: "border-[#F2C4C4] bg-[#FFF9F9]", icone: OctagonAlert, rot: "Crítico", cor: "text-bad", ic: "bad" },
+  atencao: { cls: "border-warn-line", icone: AlertTriangle, rot: "Atenção", cor: "text-warn", ic: "warn" },
+  alta: { cls: "border-alerta-line", icone: AlertTriangle, rot: "Prioridade alta", cor: "text-alerta", ic: "warn" },
+  critica: { cls: "border-bad-line bg-bad-faint", icone: OctagonAlert, rot: "Crítico", cor: "text-bad", ic: "bad" },
 } as const;
 
 /** Balão de pendência clicável: quantidade, valor (se autorizado), gravidade em texto+ícone e acesso à lista filtrada. */

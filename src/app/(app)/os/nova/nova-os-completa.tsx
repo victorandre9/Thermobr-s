@@ -152,7 +152,7 @@ export function NovaOSCompleta({ clientes, tipos, catalogo, vagas, veiculos, exc
     startTransition(() => formAction(fd)); // sem <form action>: o React não limpa a tela em caso de erro
   }
 
-  const Erro = ({ secao }: { secao: string }) => { const e = erroEm(secao); return e ? <div id={`err-${secao}`} role="alert" className="mt-3 flex gap-2 rounded-lg border border-[#F2C4C4] bg-bad-soft px-3 py-2 text-[13px] text-bad"><OctagonAlert size={16} className="mt-0.5 shrink-0" />{e}</div> : null; };
+  const Erro = ({ secao }: { secao: string }) => { const e = erroEm(secao); return e ? <div id={`err-${secao}`} role="alert" className="mt-3 flex gap-2 rounded-lg border border-bad-line bg-bad-soft px-3 py-2 text-[13px] text-bad"><OctagonAlert size={16} className="mt-0.5 shrink-0" />{e}</div> : null; };
   const secao = (id: string) => ({ id: `sec-${id}`, tabIndex: -1, "aria-describedby": erroEm(id) ? `err-${id}` : undefined, className: "outline-none" });
 
   return (

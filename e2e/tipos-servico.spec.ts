@@ -5,7 +5,7 @@ import { entrar } from "./apoio";
 test("gestor cadastra tipo de serviço com kit", async ({ page }) => {
   await entrar(page, "gestor@demo.polaros.local");
   await page.goto("/configuracoes/tipos-servico");
-  const novo = page.locator("form").last();
+  const novo = page.locator("section.card", { has: page.getByRole("heading", { name: "Novo tipo de serviço" }) }).locator("form");
   await novo.getByLabel("Nome").fill("Higienização cassete (E2E)");
   await novo.getByLabel("Cassete").check();
   await novo.getByLabel("Material 1 do kit").selectOption({ index: 1 });
