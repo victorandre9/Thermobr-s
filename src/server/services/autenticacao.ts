@@ -2,9 +2,10 @@
 import { and, eq, gt, isNull, sql, count } from "drizzle-orm";
 import { qc } from "../db/sql";
 import type { DBOrTx } from "../db";
-import { loginTentativa, redefinicaoSenha, sessao, usuario } from "../db/schema";
+import { loginTentativa, papel, redefinicaoSenha, sessao, usuario, usuarioPapel } from "../db/schema";
 import { conferirSenha, gerarToken, hashSenha, hashToken, validarForcaSenha } from "../auth/senha";
-import { ErroNegocio } from "../erros";
+import { ErroAcesso, ErroNegocio } from "../erros";
+import { type Ctx, ehGestor, exigir } from "../auth/contexto";
 import { auditar } from "./auditoria";
 
 export const SESSAO_DIAS = 7;
@@ -55,9 +56,20 @@ export async function trocarSenha(dbx: DBOrTx, usuarioId: string, atual: string,
 }
 
 /** Gestor emite link de uso único (1h). Sem provedor de e-mail configurado, o gestor entrega o link ao usuário. */
-export async function emitirRedefinicao(dbx: DBOrTx, empresaId: string, gestorId: string, usuarioId: string) {
+/**
+ * Link de troca de senha de uso único (1 hora). S1 (docs/seguranca-lgpd.md): só quem gerencia usuários emite,
+ * e a senha de um gestor só pode ser redefinida por outro gestor (senão vira tomada de conta).
+ */
+export async function emitirRedefinicao(dbx: DBOrTx, ctx: Ctx, usuarioId: string) {
+  exigir(ctx, "usuario.gerenciar");
+  const empresaId = ctx.empresaId, gestorId = ctx.usuarioId;
   const [u] = await dbx.select().from(usuario).where(and(eq(usuario.id, usuarioId), eq(usuario.empresaId, empresaId)));
   if (!u) throw new ErroNegocio("Usuário não encontrado.");
+  if (!ehGestor(ctx)) {
+    const [alvoGestor] = await dbx.select({ id: usuarioPapel.usuarioId }).from(usuarioPapel).innerJoin(papel, eq(papel.id, usuarioPapel.papelId))
+      .where(and(eq(usuarioPapel.usuarioId, usuarioId), eq(papel.codigo, "gestor")));
+    if (alvoGestor) throw new ErroAcesso("Só um gestor pode redefinir a senha de outro gestor.");
+  }
   const token = gerarToken();
   await dbx.insert(redefinicaoSenha).values({ usuarioId, tokenHash: hashToken(token), expiraEm: new Date(Date.now() + 3600000), criadoPor: gestorId });
   await auditar(dbx, { usuarioId: gestorId, empresaId }, { acao: "senha.redefinicao_emitida", entidadeTipo: "usuario", entidadeId: usuarioId });

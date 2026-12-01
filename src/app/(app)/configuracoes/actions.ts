@@ -34,7 +34,7 @@ export async function acaoUsuario(_: EstadoAcao, fd: FormData) {
     if (op === "conceder") { await U.concederPermissao(tx, ctx, id, req(fd, "permissao") as Permissao, (txt(fd, "escopo") ?? "empresa") as Escopo, req(fd, "motivo", "motivo")); return "Permissão concedida."; }
     if (op === "revogar") { await U.revogarPermissao(tx, ctx, id, req(fd, "permissao"), txt(fd, "motivo") ?? "revogação"); return "Permissão revogada."; }
     if (op === "ativo") { await U.definirAtivo(tx, ctx, id, fd.get("ativo") === "1", req(fd, "motivo", "motivo")); return fd.get("ativo") === "1" ? "Usuário reativado." : "Usuário desativado (histórico preservado, sessões e acesso a anexos revogados)."; }
-    if (op === "redefinir") { const t = await emitirRedefinicao(tx, ctx.empresaId, ctx.usuarioId, id); const h = await headers(); const base = process.env.APP_URL ?? `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`; return `Link de uso único (1 hora) — entregue ao usuário: ${base}/redefinir-senha/${t}`; }
+    if (op === "redefinir") { const t = await emitirRedefinicao(tx, ctx, id); const h = await headers(); const base = process.env.APP_URL ?? `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`; return `Link de uso único (1 hora) — entregue ao usuário: ${base}/redefinir-senha/${t}`; }
     return "—";
   }, [...C, `/configuracoes/usuarios/${id}`]);
 }

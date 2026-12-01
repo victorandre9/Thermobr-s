@@ -8,7 +8,7 @@ Cada achado passou por conferência manual antes de entrar aqui. O S1 foi confir
 
 | # | Gravidade | Problema | Onde | Correção proposta |
 |---|---|---|---|---|
-| **S1** | **Alta — urgente (está em produção)** | Qualquer usuário logado (técnico, financeiro, administrativo) consegue gerar um link de troca de senha para **qualquer** usuário, inclusive o gestor, e tomar a conta. A ação não confere a permissão `usuario.gerenciar`. | `src/server/services/autenticacao.ts:58` (`emitirRedefinicao`), chamada por `src/app/(app)/configuracoes/actions.ts:37` (`acaoUsuario`, op "redefinir") | Exigir `usuario.gerenciar` dentro do serviço. Só gestor pode redefinir a senha de outro gestor. Teste para cada papel. |
+| **S1** ✔ corrigido no branch `claude/skills-ecc` (ainda não publicado) | **Alta** | Qualquer usuário logado (técnico, financeiro, administrativo) consegue gerar um link de troca de senha para **qualquer** usuário, inclusive o gestor, e tomar a conta. A ação não confere a permissão `usuario.gerenciar`. | `src/server/services/autenticacao.ts:58` (`emitirRedefinicao`), chamada por `src/app/(app)/configuracoes/actions.ts:37` (`acaoUsuario`, op "redefinir") | Exigir `usuario.gerenciar` dentro do serviço. Só gestor pode redefinir a senha de outro gestor. Teste para cada papel. |
 | **S2** | Média (depende da configuração da Vercel) | Contas de demonstração com senha conhecida (`Demo-thermo-2026`, que está no código) e botões "entrar como demonstração" ficam **ativos** se a variável `APP_ENV` não estiver exatamente como `production`. O build também carrega os dados de demonstração no banco nesse caso. | `scripts/vercel-build.mjs:12`, `scripts/seed-demo.ts`, `src/server/services/autenticacao.ts:20/81/94`, `src/server/auth/contexto.ts:20` | Inverter o padrão: considerar produção sempre que estiver na Vercel em produção, a menos que digam o contrário. Falhar o build se `APP_ENV` faltar em produção. Senha de demonstração só por variável, sem valor no código. |
 | S3 | Média | Quem recebe a permissão de gerenciar usuários pode se promover (ou promover outro) a gestor, ou conceder permissões financeiras. | `src/server/services/usuarios.ts:49-54`, `criarUsuario`, `concederPermissao` | Só gestor concede o papel de gestor e as permissões exclusivas da empresa. |
 | S4 | Baixa | Trocar a própria senha não derruba as outras sessões abertas. A sessão renova por 7 dias sem limite máximo. | `src/server/services/autenticacao.ts:49` (`trocarSenha`) | Revogar as outras sessões ao trocar a senha; limite máximo de sessão (ex.: 30 dias). |
@@ -65,6 +65,14 @@ O app **não** coleta localização por GPS ao vivo.
 | L6 | Média | Transferência internacional: Vercel, Neon e armazenamento podem estar fora do Brasil | Escolher região no Brasil (ex.: `sa-east-1`) ou registrar os contratos de proteção (DPA) com cada operador. |
 | L7 | Média | Técnico vê para sempre os dados dos clientes de todas as OS de que já participou | Limitar a visitas agendadas, em andamento ou encerradas há até N dias (ex.: 30). |
 | L8 | Média | Sem plano de resposta a incidentes (art. 48) e **sem backup ativo** (`docs/OPERACAO.md`) | Documentar o procedimento de incidente; backup criptografado com prazo de guarda. |
+
+## Plano para a implantação numa empresa (pedido do Victor em 01/12)
+
+- O usuário do Victor vira o master (gestor principal).
+- Os demais entram com login e senha próprios.
+- As contas e os botões de demonstração são desligados (`APP_ENV=production`; ver O1 em `docs/auditoria-producao.md`).
+
+Hoje o app é um protótipo de teste, e as contas de demonstração ficam ativas de propósito.
 
 ## Ordem sugerida
 
