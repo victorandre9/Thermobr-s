@@ -56,7 +56,32 @@ describe("Tokens do tema", () => {
   });
 
   it("escala do técnico (campo) e alturas de toque existem no tema", () => {
-    for (const t of ["--text-campo-sm", "--text-campo-md", "--text-campo-lg", "--text-campo-xl", "--spacing-toque", "--spacing-toque-campo"]) expect(css).toContain(t);
+    for (const t of ["--text-campo-sm", "--text-campo-md", "--text-campo-lg", "--text-campo-xl", "--spacing-toque", "--spacing-toque-campo", "--spacing-toque-acao"]) expect(css).toContain(t);
+  });
+
+  it("alvos de toque: 48px no app, 56px no técnico, 64px na ação principal", () => {
+    const px = (n: string) => Number(css.match(new RegExp(`--spacing-${n}:\\s*(\\d+)px`))?.[1]);
+    expect(px("toque")).toBeGreaterThanOrEqual(48);
+    expect(px("toque-campo")).toBeGreaterThanOrEqual(56);
+    expect(px("toque-acao")).toBeGreaterThanOrEqual(64);
+  });
+
+  it("botões têm altura mínima de toque (48px) em qualquer largura", () => {
+    const regra = css.match(/\.btn \{[^}]*\}/)?.[0] ?? "";
+    expect(regra).toMatch(/min-height:\s*var\(--spacing-toque\)/);
+    expect(css, "nenhuma regra pode baixar o .btn para menos de 48px").not.toMatch(/\.btn \{\s*min-height:\s*(4[0-7]|[1-3]\d)px/);
+    const sm = css.match(/\.btn-sm \{[^}]*\}/)?.[0] ?? "";
+    expect(sm, "botão pequeno mantém área de toque de 48px (área estendida)").toMatch(/--alvo-extra/);
+  });
+
+  it("status do desenho (cor + ícone + texto): texto ≥ 4,5:1 no próprio fundo e no branco", () => {
+    const falhas: string[] = [];
+    for (const st of ["agendada", "a-caminho", "execucao", "concluida", "atrasada", "atencao", "cancelada"]) {
+      const fg = cor(`st-${st}`), bg = cor(`st-${st}-bg`);
+      if (contraste(fg, bg) < 4.5) falhas.push(`${st} no fundo: ${contraste(fg, bg).toFixed(2)}`);
+      if (contraste(fg, "#FFFFFF") < 4.5) falhas.push(`${st} no branco: ${contraste(fg, "#FFFFFF").toFixed(2)}`);
+    }
+    expect(falhas).toEqual([]);
   });
 });
 
