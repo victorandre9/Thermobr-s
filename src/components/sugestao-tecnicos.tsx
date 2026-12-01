@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Aviso, Badge } from "@/components/ui";
 
+import { resumoPorque } from "@/lib/resumo-recomendacao";
 export interface Candidato { profissionalId: string; nome: string; vinculo: string; elegivel: boolean; impedimentos: string[]; motivos: string[]; limitacoes: string[]; pontuacao: number }
 export interface Recomendacao { candidatos: Candidato[]; qtdNecessaria: number; competenciasExigidas: string[]; conflitosRecurso: string[]; avisos: string[]; observacao: string }
 
@@ -69,11 +70,16 @@ export function ListaCandidatos({ dados, carregando, erro, selecionados, respons
                 {c.elegivel ? <Badge tom="ok">{i < dados.qtdNecessaria ? "Indicado" : "Elegível"}</Badge> : <Badge tom="critico">Não elegível</Badge>}
                 <label className="ml-auto flex items-center gap-1 text-[12.5px]"><input type="radio" name={`resp-${idErro ?? "x"}`} checked={responsavel === c.profissionalId} disabled={!marcado} onChange={() => onChange(selecionados, c.profissionalId)} />responsável</label>
               </div>
-              <ul className="mt-1 text-[12.5px]">
-                {c.impedimentos.map((x) => <li key={x} className="text-bad">✕ {x}</li>)}
-                {c.motivos.map((x) => <li key={x} className="text-text-2">✓ {x}</li>)}
-                {c.limitacoes.map((x) => <li key={x} className="text-warn">⚠ Dado faltante: {x}</li>)}
-              </ul>
+              <p className={`mt-1 text-[13px] ${c.elegivel ? "text-text-2" : "text-bad"}`}>{c.elegivel ? "Por quê: " : "Não pode: "}{resumoPorque(c)}</p>
+              {(c.impedimentos.length + c.motivos.length + c.limitacoes.length > 1) && (
+                <details className="mt-1"><summary className="cursor-pointer text-[12.5px] font-semibold text-ice-strong">Ver todos os critérios</summary>
+                  <ul className="mt-1 text-[12.5px]">
+                    {c.impedimentos.map((x) => <li key={x} className="text-bad">✕ {x}</li>)}
+                    {c.motivos.map((x) => <li key={x} className="text-text-2">✓ {x}</li>)}
+                    {c.limitacoes.map((x) => <li key={x} className="text-warn">⚠ Dado faltante: {x}</li>)}
+                  </ul>
+                </details>
+              )}
             </li>
           );
         })}</ul>

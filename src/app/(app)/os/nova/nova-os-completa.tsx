@@ -7,6 +7,7 @@ import { Aviso, Card, Campo } from "@/components/ui";
 import { ListaCandidatos, sugestaoInicial, useRecomendacao } from "@/components/sugestao-tecnicos";
 import { acaoCriarOSCompleta } from "../actions";
 import type { PayloadOSCompleta } from "./tipos";
+import { BuscaCliente } from "./busca-cliente";
 
 type Op = { id: string; nome: string };
 type Mat = { id: string; nome: string; especificacao: string | null; unidade: string };
@@ -18,6 +19,7 @@ type Opcoes = {
   equipamentos: Array<{ id: string; localId: string | null; identificacao: string | null; tipo: string; marca: string | null; modelo: string | null }>;
   contratos: Array<{ id: string; numero: string }>;
   oss: Array<{ id: string; numero: number; descricao: string }>;
+  historico?: Array<{ equipamentoId: string; nome: string; servicos: Array<{ servico: string | null; resultado: string | null; quando: string | null; osNumero: number }> }>;
 };
 type LinhaKit = { chave: number; materialId: string; quantidade: string };
 
@@ -36,6 +38,13 @@ const somarMin = (hhmm: string, min: number) => {
 const qtdBR = (q: string) => { const n = Number(q); return Number.isFinite(n) ? n.toLocaleString("pt-BR", { maximumFractionDigits: 3, useGrouping: false }) : q; };
 const num = (q: string) => Number(q.trim().replace(",", "."));
 const novaChave = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`);
+
+/** Último serviço do equipamento — ajuda a decidir o tipo de serviço sem abrir outra tela. */
+function UltimoServico({ s }: { s?: { servico: string | null; resultado: string | null; quando: string | null; osNumero: number } }) {
+  if (!s) return <span className="block text-[12.5px] text-muted">Sem serviço anterior registrado</span>;
+  const dia = s.quando ? new Date(s.quando).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" }) : "—";
+  return <span className="block text-[12.5px] text-text-2">Último: {dia} · {s.servico ?? "serviço sem descrição"} (OS {s.osNumero}{s.resultado === "parcial" ? ", parcial" : s.resultado === "nao_realizado" ? ", não realizado" : ""})</span>;
+}
 
 export function NovaOSCompleta({ clientes, tipos, catalogo, vagas, veiculos, exclusivas, materiais, perms, inicial }: {
   clientes: Op[]; tipos: Tipo[]; catalogo: Array<{ codigo: string; nome: string }>; vagas: Vaga[]; veiculos: Op[]; exclusivas: Op[]; materiais: Mat[];
@@ -159,6 +168,7 @@ export function NovaOSCompleta({ clientes, tipos, catalogo, vagas, veiculos, exc
     <form onSubmit={(e) => { e.preventDefault(); salvar(); }} className="space-y-4" noValidate>
       <div {...secao("cliente")}><Card titulo="1. Cliente">
         <div className="grid gap-3 sm:grid-cols-2">
+          <BuscaCliente onEscolher={setClienteId} />
           <Campo rotulo="Cliente" nome="cliente" obrigatorio><select id="cliente" value={clienteId} onChange={(e) => setClienteId(e.target.value)} className="select" required><option value="">Selecione…</option>{clientes.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}</select></Campo>
           {carregandoCli && <p className="hint flex items-center gap-2 self-end"><Loader2 size={14} className="animate-spin" aria-hidden />Carregando locais e equipamentos…</p>}
           {opcoes && <>
@@ -166,7 +176,8 @@ export function NovaOSCompleta({ clientes, tipos, catalogo, vagas, veiculos, exc
             <Campo rotulo="Contato" nome="contato"><select id="contato" value={contatoId} onChange={(e) => setContatoId(e.target.value)} className="select"><option value="">—</option>{opcoes.contatos.map((c) => <option key={c.id} value={c.id}>{c.nome} {c.telefone ?? ""}</option>)}</select></Campo>
             <fieldset className="sm:col-span-2"><legend className="label">Equipamentos</legend>
               {opcoes.equipamentos.length === 0 ? <p className="hint">Cliente sem equipamentos cadastrados.</p> : <div className="grid gap-1 sm:grid-cols-2">{opcoes.equipamentos.map((e) => (
-                <label key={e.id} className="flex items-center gap-2 text-[13.5px]"><input type="checkbox" checked={equipamentos.includes(e.id)} onChange={(ev) => setEquipamentos(ev.target.checked ? [...equipamentos, e.id] : equipamentos.filter((x) => x !== e.id))} />{[e.identificacao, e.tipo, e.marca, e.modelo].filter(Boolean).join(" · ")}</label>
+                <label key={e.id} className="flex min-h-toque items-start gap-2 py-1 text-[13.5px]"><input type="checkbox" className="mt-1" checked={equipamentos.includes(e.id)} onChange={(ev) => setEquipamentos(ev.target.checked ? [...equipamentos, e.id] : equipamentos.filter((x) => x !== e.id))} />
+                  <span>{[e.identificacao, e.tipo, e.marca, e.modelo].filter(Boolean).join(" · ")}<UltimoServico s={opcoes.historico?.find((h) => h.equipamentoId === e.id)?.servicos[0]} /></span></label>
               ))}</div>}
             </fieldset>
           </>}
