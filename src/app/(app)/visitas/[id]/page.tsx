@@ -4,7 +4,7 @@ import { BarraAcao, BotaoCampo } from "@/components/campo";
 import { proximaEtapaVisita, plataformaDe } from "@/lib/tecnico";
 import { LigarRota } from "../../_home/tecnico-hoje";
 import Link from "next/link";
-import { MapPin, Phone, Users, ClipboardCheck, PlayCircle, Flag, PackagePlus, MessageSquareWarning } from "lucide-react";
+import { Navigation, MapPin, Phone, Users, ClipboardCheck, PlayCircle, Flag, PackagePlus, MessageSquareWarning } from "lucide-react";
 import { db } from "@/server/db";
 import { exigirCtx } from "@/server/auth/sessao";
 import { pode } from "@/server/auth/contexto";
@@ -41,7 +41,7 @@ export default async function Visita({ params }: { params: Promise<{ id: string 
   const fotosVisita = d.fotos.filter((f) => f.entidadeTipo === "visita");
   const souEquipe = !!ctx.profissional && d.equipe.some((e) => e.id === ctx.profissional!.id);
   const fichasCompletas = (d.equipamentos.length ? d.equipamentos.map((e) => e.id) : [null]).every((eid) => !!d.execucoes.find((x) => x.equipamentoId === eid)?.servicoRealizado?.trim());
-  const etapa = proximaEtapaVisita({ situacao: v.situacao, podeConduzir: d.podeConduzir, precisaChecklist: !!precisaChecklist, souEquipe, chegadaEm: minhaPart?.chegadaEm ?? null, saidaEm: minhaPart?.saidaEm ?? null, fichasCompletas, temFoto: d.fotos.length > 0, materialPendente: linhasMat.some((l) => l.noKit && l.sugerido > 0n) });
+  const etapa = proximaEtapaVisita({ situacao: v.situacao, podeConduzir: d.podeConduzir, precisaChecklist: !!precisaChecklist, souEquipe, chegadaEm: minhaPart?.chegadaEm ?? null, saidaEm: minhaPart?.saidaEm ?? null, fichasCompletas, temFoto: d.fotos.length > 0, materialPendente: linhasMat.some((l) => l.noKit && l.sugerido > 0n), aCaminho: !!v.aCaminhoEm });
   const telefone = d.contato?.telefone ?? d.cliente.telefone ?? null;
   const plataforma = plataformaDe((await headers()).get("user-agent"));
   return (
@@ -49,7 +49,7 @@ export default async function Visita({ params }: { params: Promise<{ id: string 
       <div>
         <Voltar href={pode(ctx, "os.ver", "empresa") ? `/os/${d.os.id}` : "/"} rotulo={pode(ctx, "os.ver", "empresa") ? `OS #${d.os.numero}` : "Minhas visitas"} />
         <h1 className="mt-1 text-[22px] font-bold text-navy">{d.cliente.nome}</h1>
-        <div className="flex flex-wrap items-center gap-2 text-[13px] text-text-2">OS #{d.os.numero} · visita {v.sequencia} <SituacaoVisita s={v.situacao} r={v.resultado} />{["agendada", "nao_agendada"].includes(v.situacao) && <Badge tom={pr.pronta ? "ok" : "critico"}>{pr.situacao}</Badge>}</div>
+        <div className="flex flex-wrap items-center gap-2 text-[13px] text-text-2">OS #{d.os.numero} · visita {v.sequencia} <SituacaoVisita s={v.situacao} r={v.resultado} aCaminho={!!v.aCaminhoEm} />{["agendada", "nao_agendada"].includes(v.situacao) && <Badge tom={pr.pronta ? "ok" : "critico"}>{pr.situacao}</Badge>}</div>
         {souEquipe && v.situacao !== "finalizada" && v.situacao !== "cancelada" && <div className="mt-3"><LigarRota telefone={telefone} endereco={endereco ?? ""} plataforma={plataforma} /></div>}
       </div>
 
@@ -177,7 +177,9 @@ export default async function Visita({ params }: { params: Promise<{ id: string 
       )}
       {etapa && (
         <BarraAcao rotulo="Próxima etapa da visita">
-          {etapa.codigo === "checkin"
+          {etapa.codigo === "a_caminho"
+            ? <ActionForm action={A.acaoACaminho}>{H}<Enviar className="btn btn-primary btn-campo btn-campo-principal" pendente="Registrando…"><Navigation size={22} aria-hidden="true" />{etapa.rotulo}</Enviar><p className="hint mt-1 text-center">Avisa o escritório que você saiu para o local.</p></ActionForm>
+            : etapa.codigo === "checkin"
             ? <ActionForm action={A.acaoCheckin}>{H}<Enviar className="btn btn-ok btn-campo btn-campo-principal" pendente="Registrando…"><PlayCircle size={22} aria-hidden="true" />{etapa.rotulo}</Enviar><p className="hint mt-1 text-center">Horário registrado pelo servidor. Toques repetidos não duplicam.</p></ActionForm>
             : <BotaoCampo principal href={etapa.href!}>{etapa.rotulo}</BotaoCampo>}
         </BarraAcao>

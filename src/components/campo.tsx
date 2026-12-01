@@ -36,11 +36,12 @@ export function SeloStatus({ st, children, campo = false }: { st: StatusVisual; 
  * Regra única: situação/resultado da visita → status visual.
  * Agendada com início já passado (sem check-in) aparece como "Atrasada" quando a tela informa `inicio`.
  */
-export function situacaoVisitaStatus(s: string, r?: string | null, quando?: { inicio?: Date | null; agora?: Date }): { st: StatusVisual; rotulo: string } {
+export function situacaoVisitaStatus(s: string, r?: string | null, quando?: { inicio?: Date | null; agora?: Date; aCaminho?: boolean }): { st: StatusVisual; rotulo: string } {
   if (s === "finalizada") {
     const st: StatusVisual = r === "concluida" ? "concluida" : r === "parcial" ? "atencao" : "atrasada";
     return { st, rotulo: rotulo(VISITA_RESULTADOS, r) };
   }
+  if (s === "agendada" && quando?.aCaminho) return { st: "a-caminho", rotulo: "A caminho" };
   if (s === "agendada" && quando?.inicio && quando.inicio.getTime() < (quando.agora ?? new Date()).getTime()) return { st: "atrasada", rotulo: "Atrasada" };
   const st: StatusVisual = s === "em_atendimento" ? "execucao" : s === "agendada" ? "agendada" : s === "cancelada" ? "cancelada" : "atencao";
   return { st, rotulo: rotulo(VISITA_SITUACOES, s) };

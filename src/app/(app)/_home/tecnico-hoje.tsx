@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ActionForm, Enviar } from "@/components/action-form";
+import { acaoACaminho } from "../visitas/actions";
 import { CalendarDays, ChevronDown, MapPin, Navigation, Package, Phone } from "lucide-react";
 import { SeloStatus, BotaoCampo, situacaoVisitaStatus } from "@/components/campo";
 import { fmtHora } from "@/lib/datas";
@@ -7,13 +9,14 @@ import { enderecoLinha, linkTelefone, linksRota, type Plataforma } from "@/lib/t
 export type VisitaHoje = {
   id: string; situacao: string; resultado: string | null; inicio: Date | null; fim: Date | null; osNumero: number; descricao: string | null;
   clienteNome: string; localNome: string | null; logradouro: string | null; numero: string | null; bairro: string | null; cidade: string | null; telefone: string | null;
+  aCaminhoEm?: Date | null; souResponsavel?: boolean;
 };
 
 const enderecoDe = (v: VisitaHoje) => enderecoLinha(v) || v.localNome || "";
 const janela = (v: VisitaHoje) => (v.inicio ? `${fmtHora(v.inicio)}–${fmtHora(v.fim)}` : "Sem horário");
 
 function Selo({ v, agora }: { v: VisitaHoje; agora: Date }) {
-  const { st, rotulo } = situacaoVisitaStatus(v.situacao, v.resultado, { inicio: v.inicio, agora });
+  const { st, rotulo } = situacaoVisitaStatus(v.situacao, v.resultado, { inicio: v.inicio, agora, aCaminho: !!v.aCaminhoEm });
   return <SeloStatus st={st} campo>{rotulo}</SeloStatus>;
 }
 
@@ -34,7 +37,7 @@ export function LigarRota({ telefone, endereco, plataforma }: { telefone: string
 }
 
 /** Cartão "Agora": a próxima visita (ou a em atendimento), com o nome do cliente em destaque. */
-export function CartaoAgora({ v, plataforma, agora }: { v: VisitaHoje; plataforma: Plataforma; agora: Date }) {
+export function CartaoAgora({ v, plataforma, agora, podeDeslocar = true }: { v: VisitaHoje; plataforma: Plataforma; agora: Date; podeDeslocar?: boolean }) {
   const end = enderecoDe(v);
   return (
     <article aria-labelledby={`agora-${v.id}`} className="space-y-3 rounded-card bg-ice-faint p-4 shadow-card">
@@ -47,7 +50,12 @@ export function CartaoAgora({ v, plataforma, agora }: { v: VisitaHoje; plataform
         <p className="mt-1 text-campo-sm text-text-2">OS {v.osNumero} · {v.descricao}</p>
         {end && <p className="mt-1 flex items-start gap-1.5 text-campo-sm text-text-2"><MapPin size={18} className="mt-0.5 shrink-0" aria-hidden="true" />{end}</p>}
       </div>
-      <BotaoCampo principal href={`/visitas/${v.id}`}>{v.situacao === "em_atendimento" ? "Continuar atendimento" : "Abrir visita"}</BotaoCampo>
+      {v.situacao === "agendada" && v.souResponsavel && !v.aCaminhoEm && podeDeslocar ? (
+        <>
+          <ActionForm action={acaoACaminho}><input type="hidden" name="visitaId" value={v.id} /><Enviar className="btn btn-primary btn-campo btn-campo-principal" pendente="Registrando…"><Navigation size={22} aria-hidden="true" />Iniciar deslocamento</Enviar></ActionForm>
+          <BotaoCampo href={`/visitas/${v.id}`}>Abrir visita</BotaoCampo>
+        </>
+      ) : <BotaoCampo principal href={`/visitas/${v.id}`}>{v.situacao === "em_atendimento" ? "Continuar atendimento" : "Abrir visita"}</BotaoCampo>}
       <LigarRota telefone={v.telefone} endereco={end} plataforma={plataforma} />
     </article>
   );
@@ -70,8 +78,8 @@ export function CartaoDepois({ v, agora, esmaecido = false }: { v: VisitaHoje; a
 }
 
 /** Bloco "Hoje": cabeçalho com progresso, Agora, Depois, Concluídas (recolhida). */
-export function BlocoHoje({ titulo, d, plataforma, agora }: {
-  titulo: string; plataforma: Plataforma; agora: Date;
+export function BlocoHoje({ titulo, d, plataforma, agora, podeDeslocar = true }: {
+  titulo: string; plataforma: Plataforma; agora: Date; podeDeslocar?: boolean;
   d: { agora: VisitaHoje | null; depois: VisitaHoje[]; concluidas: VisitaHoje[]; total: number; feitas: number };
 }) {
   const pct = d.total ? Math.round((d.feitas / d.total) * 100) : 0;
@@ -98,7 +106,7 @@ export function BlocoHoje({ titulo, d, plataforma, agora }: {
       {d.agora && (
         <section aria-labelledby="sec-agora" className="space-y-2">
           <h2 id="sec-agora" className="text-campo-sm font-semibold uppercase tracking-wide text-text-2">Agora</h2>
-          <CartaoAgora v={d.agora} plataforma={plataforma} agora={agora} />
+          <CartaoAgora v={d.agora} plataforma={plataforma} agora={agora} podeDeslocar={podeDeslocar} />
         </section>
       )}
 

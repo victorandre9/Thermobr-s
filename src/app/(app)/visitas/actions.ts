@@ -1,6 +1,6 @@
 "use server";
 import { executar, txt, req } from "@/server/acao";
-import { checkin, checkout, registrarParticipacao, salvarExecucao, solicitarExtra, solicitarMaterial } from "@/server/services/execucao";
+import { marcarACaminho, checkin, checkout, registrarParticipacao, salvarExecucao, solicitarExtra, solicitarMaterial } from "@/server/services/execucao";
 import { solicitarRemarcacao } from "@/server/services/agenda";
 import { informarMovimento } from "@/server/services/materiais";
 import { informarConsumoVisita } from "@/server/services/material-tecnico";
@@ -42,4 +42,10 @@ export async function acaoInformarConsumoKit(_: EstadoAcao, fd: FormData) {
   const id = String(fd.get("visitaId"));
   const itens = [...fd.entries()].filter(([k]) => k.startsWith("q:")).map(([k, v]) => ({ materialId: k.slice(2), quantidade: String(v) }));
   return executar(async (tx, ctx) => { const m = await informarConsumoVisita(tx, ctx, { visitaId: id, itens, chave: txt(fd, "_idem") }); return `${m.length} material(is) informado(s). Aguarda conferência do escritório.`; }, rv(id));
+}
+
+/** Design PR 8 (D1): "Iniciar deslocamento" — avisa que o técnico está a caminho (horário do servidor). */
+export async function acaoACaminho(_: EstadoAcao, fd: FormData) {
+  const id = String(fd.get("visitaId"));
+  return executar(async (tx, ctx) => { const r = await marcarACaminho(tx, ctx, id); return r.repetido ? "Deslocamento já registrado." : "A caminho registrado. Boa viagem!"; }, rv(id));
 }

@@ -414,6 +414,8 @@ export const visita = pgTable("visita", {
   comentarioResultado: text("comentario_resultado"),
   instrucoes: text("instrucoes"),
   veiculoId: uuid("veiculo_id"),
+  /** técnico saiu para o local (decisão D1: campo novo, a situação da visita não muda) */
+  aCaminhoEm: ts("a_caminho_em"),
   checkinEm: ts("checkin_em"),
   checkinPor: uuid("checkin_por").references(() => usuario.id),
   checkoutEm: ts("checkout_em"),

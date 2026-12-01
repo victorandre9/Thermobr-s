@@ -174,7 +174,7 @@ Proposta e decisões aprovadas pelo Victor (2026-12-01), com as recomendações:
 - [x] 5 Painel do dia (`/painel`): atrasadas no topo (Ligar, Reatribuir), linha do tempo 7h–19h por técnico com selo de status, "Atualizado às…", atalho "Sem técnico"; reatribuir = mesmo horário, motivo obrigatório (R-ag-05), veículo e ferramentas mantidos; filtros da Agenda quebram linha no celular (sem estouro)
 - [x] 6 Entregar o kit da visita em 1 toque (botão na visita da OS: entrega ao responsável tudo o que está reservado para ela, em trânsito até ele confirmar; avisa o que falta no estoque; repetir não duplica)
 - [x] 7 Desempenho v2 (`/desempenho`): pontualidade (check-in ≤ início + 15 min), retrabalho em 30 dias (mesmo equipamento), tempo médio, por tipo de serviço tempo real × cadastrado (com sugestão de ajuste) e material acima do kit; "poucos dados" (< 10) em vez de ranking; definições na tela; sem nota
-- [ ] 8 Status "a caminho" (banco, D1)
+- [x] 8 Status "a caminho" (D1: coluna nova `visita.a_caminho_em`, migração 0012 só acrescenta; situação continua agendada até o check-in; só o responsável marca, horário do servidor, auditado, repetir não muda; selo "A caminho"; "Iniciar deslocamento" no cartão Agora e na barra; checklist do veículo pendente vem antes; aviso ao cliente fica para a página do cliente, passo 11)
 - [ ] 9 Arrastar para reatribuir
 - [ ] 10 Assinatura opcional (banco, D3)
 - [ ] 11 Página do cliente + avaliação (banco, D4/D5)

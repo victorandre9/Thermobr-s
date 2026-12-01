@@ -38,7 +38,7 @@ export async function HomeTecnico({ ctx }: { ctx: Ctx }) {
           <Link href="/checklist-hoje" className="btn btn-primary btn-lg mt-3 w-full"><ClipboardCheck size={18} aria-hidden />Fazer checklist de hoje</Link>
         </div>
       )}
-      <BlocoHoje titulo={tituloHoje(hoje)} d={dia} plataforma={plataforma} agora={agora} />
+      <BlocoHoje titulo={tituloHoje(hoje)} d={dia} plataforma={plataforma} agora={agora} podeDeslocar={!(prof.vinculo === "proprio" && !checklist)} />
       <section>
         <h2 id="proximos" className="mb-2 scroll-mt-4 text-[16px] font-semibold text-navy">Próximos atendimentos</h2>
         {proximas.length === 0 ? <p className="text-[13px] text-muted">Nenhum nos próximos 7 dias.</p> : (

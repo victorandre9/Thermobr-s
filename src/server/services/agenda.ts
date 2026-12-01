@@ -137,7 +137,7 @@ export async function agendaPeriodo(dbx: DBOrTx, ctx: Ctx, inicio: Date, fim: Da
     reservaId: agendaReserva.id, tipo: agendaReserva.tipo, profissionalId: agendaReserva.profissionalId, profissionalNome: profissional.nome, vinculo: profissional.vinculo,
     papel: agendaReserva.papelNaVisita, motivo: agendaReserva.motivo,
     inicio: sql<string>`lower(${qc(agendaReserva.periodo)})`, fim: sql<string>`upper(${qc(agendaReserva.periodo)})`,
-    visitaId: visita.id, visitaSituacao: visita.situacao, visitaResultado: visita.resultado, sequencia: visita.sequencia,
+    visitaId: visita.id, visitaSituacao: visita.situacao, visitaResultado: visita.resultado, visitaACaminho: visita.aCaminhoEm, sequencia: visita.sequencia,
     osId: ordemServico.id, osNumero: ordemServico.numero, osDescricao: ordemServico.descricao, prioridade: ordemServico.prioridade,
     clienteNome: cliente.nome, localNome: clienteLocal.nome, bairro: clienteLocal.bairro, cidade: clienteLocal.cidade,
   }).from(agendaReserva)
@@ -176,15 +176,16 @@ export async function visitasSemAgenda(dbx: DBOrTx, ctx: Ctx) {
 export async function minhasVisitas(dbx: DBOrTx, ctx: Ctx, inicio: Date, fim: Date) {
   exigir(ctx, "visita.executar", "proprio");
   if (!ctx.profissional) return [];
-  return selecionarVisitasTecnico(dbx)
+  return selecionarVisitasTecnico(dbx, ctx.profissional.id)
     .where(and(eq(visita.empresaId, ctx.empresaId), visitaDoProfissionalSQL(ctx.profissional.id), gte(visita.inicioPrevisto, inicio), lt(visita.inicioPrevisto, fim), sql`${qc(visita.situacao)} <> 'cancelada'`))
     .orderBy(asc(visita.inicioPrevisto));
 }
 
 /** Campos do cartão de visita do técnico (Hoje): inclui telefone do contato da OS, senão o do cliente, e o check-in. */
-function selecionarVisitasTecnico(dbx: DBOrTx) {
+function selecionarVisitasTecnico(dbx: DBOrTx, profissionalId: string) {
   return dbx.select({
-    id: visita.id, situacao: visita.situacao, resultado: visita.resultado, inicio: visita.inicioPrevisto, fim: visita.fimPrevisto, sequencia: visita.sequencia, tipo: visita.tipo, checkinEm: visita.checkinEm,
+    id: visita.id, situacao: visita.situacao, resultado: visita.resultado, inicio: visita.inicioPrevisto, fim: visita.fimPrevisto, sequencia: visita.sequencia, tipo: visita.tipo, checkinEm: visita.checkinEm, aCaminhoEm: visita.aCaminhoEm,
+    souResponsavel: sql<boolean>`exists (select 1 from agenda_reserva ar where ar.visita_id = ${visita.id} and ar.profissional_id = ${profissionalId} and ar.ativo and ar.papel_na_visita = 'responsavel')`,
     osId: ordemServico.id, osNumero: ordemServico.numero, descricao: ordemServico.descricao, prioridade: ordemServico.prioridade,
     clienteNome: cliente.nome, localNome: clienteLocal.nome, logradouro: clienteLocal.logradouro, numero: clienteLocal.numero, bairro: clienteLocal.bairro, cidade: clienteLocal.cidade,
     telefone: sql<string | null>`coalesce(${clienteContato.telefone}, ${cliente.telefone})`,
@@ -195,7 +196,7 @@ function selecionarVisitasTecnico(dbx: DBOrTx) {
 /** Visitas do técnico em atendimento (independente da data) — para retomar. */
 export async function minhasVisitasEmAndamento(dbx: DBOrTx, ctx: Ctx) {
   if (!ctx.profissional) return [];
-  return selecionarVisitasTecnico(dbx)
+  return selecionarVisitasTecnico(dbx, ctx.profissional.id)
     .where(and(eq(visita.empresaId, ctx.empresaId), visitaDoProfissionalSQL(ctx.profissional.id), eq(visita.situacao, "em_atendimento")));
 }
 

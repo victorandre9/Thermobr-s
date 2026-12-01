@@ -17,15 +17,21 @@ export type EstadoEtapa = {
   temFoto: boolean;
   /** há material do kit ainda não informado nesta visita */
   materialPendente?: boolean;
+  /** já avisou que está a caminho (D1). `undefined` = tela sem essa etapa */
+  aCaminho?: boolean;
 };
 
-export type CodigoEtapa = "checklist" | "checkin" | "chegada" | "saida" | "ficha" | "foto" | "material" | "encerrar";
+export type CodigoEtapa = "checklist" | "a_caminho" | "checkin" | "chegada" | "saida" | "ficha" | "foto" | "material" | "encerrar";
 export type Etapa = { codigo: CodigoEtapa; rotulo: string; href?: string };
 
 /** Próxima ação do técnico nesta visita — o botão único da barra do polegar. `null` = nada a fazer agora. */
 export function proximaEtapaVisita(e: EstadoEtapa): Etapa | null {
   if (e.situacao === "agendada") {
-    if (e.podeConduzir) return e.precisaChecklist ? { codigo: "checklist", rotulo: "Fazer checklist do veículo", href: "/checklist-hoje" } : { codigo: "checkin", rotulo: "Iniciar atendimento" };
+    if (e.podeConduzir) {
+      if (e.precisaChecklist) return { codigo: "checklist", rotulo: "Fazer checklist do veículo", href: "/checklist-hoje" };
+      if (e.aCaminho === false) return { codigo: "a_caminho", rotulo: "Iniciar deslocamento" };
+      return { codigo: "checkin", rotulo: e.aCaminho ? "Cheguei — iniciar atendimento" : "Iniciar atendimento" };
+    }
     if (e.souEquipe && !e.chegadaEm) return { codigo: "chegada", rotulo: "Registrar chegada", href: "#participacao" };
     return null;
   }

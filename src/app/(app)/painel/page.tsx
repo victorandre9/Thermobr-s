@@ -71,7 +71,7 @@ export default async function Painel() {
                   <div className="relative h-14 flex-1 rounded-lg bg-surface-2">
                     {t.blocos.length === 0 && <span className="absolute inset-0 flex items-center px-3 text-[12.5px] text-muted">Livre o dia todo</span>}
                     {t.blocos.map((b) => {
-                      const { st, rotulo } = b.visitaId ? situacaoVisitaStatus(b.situacao ?? "", b.resultado, { inicio: b.inicio, agora }) : { st: "cancelada" as const, rotulo: b.motivo ?? "Indisponível" };
+                      const { st, rotulo } = b.visitaId ? situacaoVisitaStatus(b.situacao ?? "", b.resultado, { inicio: b.inicio, agora, aCaminho: b.aCaminho }) : { st: "cancelada" as const, rotulo: b.motivo ?? "Indisponível" };
                       const txt = `${fmtHora(b.inicio)}–${fmtHora(b.fim)} · ${b.clienteNome ?? rotulo}${b.osNumero ? ` (OS ${b.osNumero})` : ""} · ${rotulo}`;
                       const estilo = { left: `${b.esquerda}%`, width: `${b.largura}%` };
                       const cls = `absolute inset-y-1 overflow-hidden rounded-md border-l-4 px-1.5 py-1 text-[12px] leading-tight ${BLOCO[st]}`;

@@ -31,7 +31,7 @@ export async function painelDoDia(dbx: DBOrTx, ctx: Ctx, agora: Date) {
     id: p.id, nome: p.nome, vinculo: p.vinculo,
     blocos: reservas.filter((r) => r.profissionalId === p.id).map((r) => {
       const ini = new Date(r.inicio), fim = new Date(r.fim);
-      return { reservaId: r.reservaId, visitaId: r.visitaId, tipo: r.tipo, situacao: r.visitaSituacao, resultado: r.visitaResultado, papel: r.papel, clienteNome: r.clienteNome, osNumero: r.osNumero, bairro: r.bairro, motivo: r.motivo, inicio: ini, fim, ...blocoTimeline(ini, fim, dia) };
+      return { reservaId: r.reservaId, visitaId: r.visitaId, tipo: r.tipo, situacao: r.visitaSituacao, resultado: r.visitaResultado, aCaminho: !!r.visitaACaminho, papel: r.papel, clienteNome: r.clienteNome, osNumero: r.osNumero, bairro: r.bairro, motivo: r.motivo, inicio: ini, fim, ...blocoTimeline(ini, fim, dia) };
     }),
   }));
   // atrasadas: uma linha por visita (pela reserva do responsável), técnicos juntos

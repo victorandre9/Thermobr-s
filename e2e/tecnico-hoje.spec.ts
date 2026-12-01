@@ -21,13 +21,17 @@ test("Hoje: próxima visita no topo, Ligar e Rota, toque ≥ 48px, sem violaçõ
   expect(r.violations.filter((v) => v.impact === "critical" || v.impact === "serious").map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
 });
 
-test("Visita: um botão por etapa na barra — iniciar atendimento leva a preencher a ficha", async ({ page }) => {
+test("Visita: um botão por etapa — deslocamento, cheguei e ficha", async ({ page }) => {
   await entrar(page, "autonomo.b@demo.polaros.local");
   await page.locator("section[aria-labelledby=sec-agora]").getByRole("link", { name: "Abrir visita" }).click();
   await page.waitForURL(/\/visitas\/[0-9a-f-]{36}/);
   const barra = page.getByRole("group", { name: "Próxima etapa da visita" });
   await expect(barra).toBeVisible();
-  const iniciar = barra.getByRole("button", { name: "Iniciar atendimento" });
+  const deslocar = barra.getByRole("button", { name: "Iniciar deslocamento" });
+  await expect(deslocar).toBeVisible();
+  await deslocar.click();
+  await expect(page.getByText("A caminho", { exact: true }).first()).toBeVisible(); // selo do status
+  const iniciar = barra.getByRole("button", { name: "Cheguei — iniciar atendimento" });
   await expect(iniciar).toBeVisible();
   expect((await iniciar.boundingBox())!.height).toBeGreaterThanOrEqual(63.5);
   await iniciar.click();

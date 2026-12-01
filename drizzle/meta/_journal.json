@@ -85,6 +85,13 @@
       "when": 1796082249035,
       "tag": "0011_tipo_servico_referencia",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796123694662,
+      "tag": "0012_visita_a_caminho",
+      "breakpoints": true
     }
   ]
 }
