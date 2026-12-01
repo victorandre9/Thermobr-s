@@ -181,6 +181,14 @@ Proposta e decisões aprovadas pelo Victor (2026-12-01), com as recomendações:
 - [x] 12 Técnico sem internet (D2: colunas novas `visita.a_caminho_aparelho_em` e `checkin_aparelho_em`, migração 0016 só acrescenta; "Iniciar deslocamento" e "Iniciar atendimento" ficam numa fila no celular sem internet e são enviados sozinhos ao voltar — mesmas regras do registro online, hora do servidor ao receber + hora do celular, marca "registrado sem internet", auditado, reenvio não duplica; hora do celular aceita de 48 h atrás a 5 min no futuro; envio só da mesma origem; faixa "Sem conexão · n aguardando envio"; app instalável com página "sem conexão". Pendente (próximo passo): ficha, fotos, material e check-out sem internet)
 - [x] 13 Mapa por bairro (D6: quadro por bairro no Painel do dia com contagem por status e técnicos, "sem GPS ao vivo"; sem mapa de terceiros — endereços não saem do sistema)
 
+## Verificação final do design v3 (01/12/2026)
+- [x] verification-loop: build ✓, tipos ✓, sem lint configurado, 214 testes ✓, cobertura do código novo ≈ 98% das linhas, sem segredos nem `console.log`
+- [x] E2E do fluxo completo (`e2e/fluxo-completo.spec.ts`): gestor cria OS → entrega kit → técnico recebe, se desloca, inicia, preenche a ficha, tira foto, informa material, encerra → gestor vê no painel e na conciliação; suíte E2E 22/22
+- [x] Revisões code-reviewer, security-reviewer e silent-failure-hunter; achados corrigidos (commit 4847673)
+- [x] santa-method: dois revisores independentes aprovaram (PASS nos 6 critérios)
+- [ ] Sugestões não bloqueantes dos revisores: item antigo da fila sem dono; teste da reatribuição com ajudante; teste do prazo fixo do link e da rota offline; locators mais robustos no E2E; banco de teste por execução
+- [ ] Auditoria de produção (`docs/auditoria-producao.md`) e segurança/LGPD (`docs/seguranca-lgpd.md`): aguardam aprovação para corrigir
+
 ## Situação (fim desta sessão)
-- Todas as fases e itens do aditivo implementados com persistência, telas e testes (209 testes automatizados + 21 cenários E2E passando, após os 13 passos do design v3) e validação manual desktop/celular com dados demo.
+- Todas as fases e itens do aditivo implementados com persistência, telas e testes (214 testes automatizados + 22 cenários E2E passando, após a verificação final do design v3) e validação manual desktop/celular com dados demo.
 - Pendências externas permanecem (ver seção acima): logo em arquivo, API de pedidos Treeunfe, credenciais Neon/bucket/domínio, política de delegação financeira e estrutura real da equipe.
