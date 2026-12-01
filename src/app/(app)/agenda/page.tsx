@@ -34,10 +34,10 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<R
         acoes={<><Link className="btn btn-ghost btn-sm" href={qs({ data: somarDias(ref, -passo) })}>← Anterior</Link><Link className="btn btn-ghost btn-sm" href={qs({ data: hojeSP() })}>Hoje</Link><Link className="btn btn-ghost btn-sm" href={qs({ data: somarDias(ref, passo) })}>Próxima →</Link></>} />
       <Filtros>
         <ChipLink href={qs({ modo: "dia" })} ativo={modo === "dia"}>Dia</ChipLink><ChipLink href={qs({ modo: "semana" })} ativo={modo === "semana"}>Semana</ChipLink>
-        {empresa && <form action="/agenda" className="ml-auto flex gap-2"><input type="hidden" name="modo" value={modo} /><input type="hidden" name="data" value={ref} />
-          <select name="profissionalId" defaultValue={sp.profissionalId ?? ""} className="select !w-56" aria-label="Técnico"><option value="">Todos os técnicos</option>{(await listarProfissionais(db, ctx, { somenteAtivos: true })).map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</select>
-          <select name="situacao" defaultValue={sp.situacao ?? ""} className="select !w-44" aria-label="Situação"><option value="">Todas as situações</option><option value="agendada">Agendadas</option><option value="em_atendimento">Em atendimento</option><option value="finalizada">Finalizadas</option></select>
-          {regioes.length > 0 && <select name="regiao" defaultValue={sp.regiao ?? ""} className="select !w-48" aria-label="Região"><option value="">Todas as regiões</option>{regioes.map((r) => <option key={r} value={r}>{r}</option>)}</select>}
+        {empresa && <form action="/agenda" className="flex w-full flex-wrap gap-2 sm:ml-auto sm:w-auto"><input type="hidden" name="modo" value={modo} /><input type="hidden" name="data" value={ref} />
+          <select name="profissionalId" defaultValue={sp.profissionalId ?? ""} className="select w-full sm:!w-56" aria-label="Técnico"><option value="">Todos os técnicos</option>{(await listarProfissionais(db, ctx, { somenteAtivos: true })).map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</select>
+          <select name="situacao" defaultValue={sp.situacao ?? ""} className="select w-full sm:!w-44" aria-label="Situação"><option value="">Todas as situações</option><option value="agendada">Agendadas</option><option value="em_atendimento">Em atendimento</option><option value="finalizada">Finalizadas</option></select>
+          {regioes.length > 0 && <select name="regiao" defaultValue={sp.regiao ?? ""} className="select w-full sm:!w-48" aria-label="Região"><option value="">Todas as regiões</option>{regioes.map((r) => <option key={r} value={r}>{r}</option>)}</select>}
           <button className="btn btn-ghost">Filtrar</button></form>}
       </Filtros>
       <Card pad={false}>

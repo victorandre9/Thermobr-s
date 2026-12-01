@@ -23,6 +23,7 @@ export function montarNav(ctx: Ctx): { itens: ItemNav[]; tecnico: boolean } {
   const operacional = pode(ctx, "agenda.ver", "empresa") || pode(ctx, "os.gerenciar");
   if (pode(ctx, "pedido.ver")) i.push({ href: "/pedidos", rotulo: "Pedidos", icone: "inbox", grupo: op });
   if (pode(ctx, "os.ver", "empresa") && operacional) i.push({ href: "/os", rotulo: "Ordens de serviço", icone: "clipboard", grupo: op });
+  if (pode(ctx, "agenda.ver", "empresa")) i.push({ href: "/painel", rotulo: "Painel do dia", icone: "chart", grupo: op });
   if (pode(ctx, "agenda.ver", "empresa")) { i.push({ href: "/agenda", rotulo: "Agenda", icone: "calendar", grupo: op }); i.push({ href: "/visitas", rotulo: "Visitas", icone: "map", grupo: op }); }
   if (pode(ctx, "pendencia.ver", "empresa") && operacional) i.push({ href: "/pendencias", rotulo: "Pendências", icone: "alert", grupo: op });
   if (pode(ctx, "cliente.ver", "empresa")) i.push({ href: "/clientes", rotulo: "Clientes", icone: "users", grupo: op });
