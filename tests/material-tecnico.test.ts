@@ -74,6 +74,10 @@ describe("informarConsumoVisita (serviço)", () => {
     await expect(tx((t) => informarConsumoVisita(t, c.ctx.aut, { visitaId, itens: [{ materialId: matA, quantidade: "0" }], chave: "k2" }))).rejects.toThrow(/quantidade/i);
   });
 
+  it("quantidade inválida (não numérica) é erro claro, não é descartada calada", async () => {
+    await expect(tx((t) => informarConsumoVisita(t, c.ctx.aut, { visitaId, itens: [{ materialId: matA, quantidade: "2 m" }, { materialId: matB, quantidade: "1" }], chave: "k5" }))).rejects.toThrow(/inválida/i);
+  });
+
   it("quem não é da visita não informa", async () => {
     await expect(tx((t) => informarConsumoVisita(t, c.ctx.aut2, { visitaId, itens: [{ materialId: matA, quantidade: "1" }], chave: "k3" }))).rejects.toThrow();
   });

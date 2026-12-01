@@ -2,6 +2,7 @@
  * Regras puras da tela do técnico (design v3, PR 2). Sem banco: só decidem o que mostrar.
  * Não mudam regra de negócio — os serviços continuam validando check-in, ficha, foto e checklist.
  */
+import { toMilli } from "./quantidade";
 
 export type EstadoEtapa = {
   situacao: string;
@@ -105,7 +106,7 @@ export function enderecoLinha(l: { logradouro?: string | null; numero?: string |
 }
 
 // ---------- Material do técnico (PR 3): − / + a partir do kit da visita ----------
-const toM = (q: string | null | undefined) => BigInt(Math.round(Number(q ?? 0) * 1000));
+const toM = (q: string | null | undefined) => toMilli(q ?? "0");
 
 export type LinhaMaterial = { materialId: string; nome: string; unidade: string; sugerido: bigint; comigo: bigint; noKit: boolean };
 

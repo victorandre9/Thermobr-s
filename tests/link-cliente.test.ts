@@ -36,6 +36,15 @@ describe("gerar e ler o link", () => {
     await expect(tx((t) => gerarLinkCliente(t, c.ctx.aut, vid))).resolves.toHaveProperty("token");
     await expect(tx((t) => gerarLinkCliente(t, c.ctx.aut2, vid))).rejects.toThrow();
   });
+  it("ajudante (auxiliar) não gera nem troca o link", async () => {
+    const os = await tx((t) => criarOS(t, c.ctx.gestor, { origem: "avulso", clienteId: c.cli.id, localId: c.local.id, descricao: "AUX", equipamentos: [c.eq1.id], itens: [] }));
+    const v = await tx((t) => criarVisita(t, c.ctx.gestor, os.id, {}));
+    const [i, f] = amanha(100 + n++ * 3);
+    await tx((t) => agendarVisita(t, c.ctx.gestor, v.id, i, f, { profissionalIds: [c.prof.aut, c.prof.aut2], responsavelId: c.prof.aut }, null));
+    await expect(tx((t) => gerarLinkCliente(t, c.ctx.aut2, v.id))).rejects.toThrow();
+    await expect(tx((t) => gerarLinkCliente(t, c.ctx.aut, v.id))).resolves.toHaveProperty("token");
+  });
+
   it("gerar outro revoga o anterior", async () => {
     const vid = await visita();
     const a = await tx((t) => gerarLinkCliente(t, c.ctx.gestor, vid));

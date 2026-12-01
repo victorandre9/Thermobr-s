@@ -39,7 +39,11 @@ export async function materialDaVisita(dbx: DBOrTx, ctx: Ctx, visitaId: string) 
 /** Informa o consumo de vários itens de uma vez. Quantidade 0 é ignorada; repetir o envio (mesma chave) não duplica. */
 export async function informarConsumoVisita(tx: DBOrTx, ctx: Ctx, d: { visitaId: string; itens: Array<{ materialId: string; quantidade: string }>; chave?: string | null }) {
   const v = await minhaVisita(tx, ctx, d.visitaId);
-  const itens = d.itens.filter((i) => Number(i.quantidade.replace(",", ".")) > 0);
+  const num = (q: string) => Number(q.trim().replace(",", "."));
+  // vazio ou zero = item não usado; qualquer outro valor precisa ser um número positivo (nada é descartado calado)
+  const invalido = d.itens.find((i) => i.quantidade.trim() !== "" && !(Number.isFinite(num(i.quantidade)) && num(i.quantidade) >= 0));
+  if (invalido) throw new ErroNegocio("Quantidade inválida em um dos materiais. Use só números (ex.: 1,5).", "quantidade");
+  const itens = d.itens.filter((i) => num(i.quantidade) > 0);
   if (!itens.length) throw new ErroNegocio("Informe a quantidade de pelo menos um material.", "quantidade");
   if (d.chave) {
     const chaves = itens.map((i) => `${d.chave}:${i.materialId}`);

@@ -18,14 +18,18 @@ const VALIDADE_DIAS = 7;
 const ROTULO_CLIENTE: Record<string, string> = { agendada: "Visita confirmada", "a-caminho": "Técnico a caminho", execucao: "Em atendimento", concluida: "Atendimento concluído", atencao: "Atendimento parcial", atrasada: "Atendimento não realizado", cancelada: "Visita cancelada" };
 
 export async function gerarLinkCliente(tx: DBOrTx, ctx: Ctx, visitaId: string) {
-  if (!pode(ctx, "os.gerenciar")) await exigirAcessoVisita(tx, ctx, visitaId, "visita.executar"); // técnico da visita (D4)
+  if (!pode(ctx, "os.gerenciar")) { // técnico responsável pela visita (D4); ajudante não troca o link já enviado
+    await exigirAcessoVisita(tx, ctx, visitaId, "visita.executar");
+    const [r] = await tx.select({ id: agendaReserva.id }).from(agendaReserva).where(and(eq(agendaReserva.visitaId, visitaId), eq(agendaReserva.ativo, true), eq(agendaReserva.papelNaVisita, "responsavel"), eq(agendaReserva.profissionalId, ctx.profissional?.id ?? "00000000-0000-0000-0000-000000000000")));
+    if (!r) throw new ErroAcesso();
+  }
   const [v] = await tx.select({ id: visita.id, fim: visita.fimPrevisto, checkout: visita.checkoutEm, situacao: visita.situacao }).from(visita).where(and(eq(visita.id, visitaId), eq(visita.empresaId, ctx.empresaId)));
   if (!v) throw new ErroAcesso();
   if (v.situacao === "cancelada") throw new ErroNegocio("Visita cancelada não tem página para o cliente.");
   const agora = new Date();
   // validade: 7 dias depois do fim REAL (check-out), senão do fim previsto; gerar de novo não estica o prazo
   const base = v.checkout ?? v.fim ?? agora;
-  const expiraEm = new Date(Math.max(base.getTime(), v.checkout ? 0 : agora.getTime()) + VALIDADE_DIAS * 86400_000);
+  const expiraEm = new Date(base.getTime() + VALIDADE_DIAS * 86400_000); // prazo fixo: regerar não estica
   if (expiraEm <= agora) throw new ErroNegocio(`O prazo do link do cliente (${VALIDADE_DIAS} dias depois da visita) já passou.`);
   await tx.update(linkCliente).set({ revogadoEm: agora }).where(and(eq(linkCliente.visitaId, v.id), isNull(linkCliente.revogadoEm)));
   const token = gerarToken();

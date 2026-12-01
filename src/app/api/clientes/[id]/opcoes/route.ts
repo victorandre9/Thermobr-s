@@ -21,7 +21,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       db.select({ id: equipamento.id, localId: equipamento.localId, identificacao: equipamento.identificacao, tipo: equipamento.tipo, marca: equipamento.marca, modelo: equipamento.modelo }).from(equipamento).where(and(eq(equipamento.clienteId, id), eq(equipamento.ativo, true))),
       db.select({ id: contrato.id, numero: contrato.numero }).from(contrato).where(and(eq(contrato.clienteId, id), eq(contrato.status, "ativo"))),
       opcoesOS(db, ctx, id),
-      historicoEquipamentos(db, ctx, id),
+      // histórico é só apoio: se falhar, a Nova OS segue com locais/equipamentos (e o erro vai para o log)
+      historicoEquipamentos(db, ctx, id).catch((e) => { console.error("[opcoes] histórico indisponível", (e as Error)?.message); return null; }),
     ]);
     return { locais, contatos, equipamentos, contratos, oss, historico };
   });

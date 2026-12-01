@@ -2,7 +2,7 @@
  * Nova OS (design PR 4): busca de cliente por nome, telefone, documento ou endereço,
  * e histórico dos equipamentos do cliente (últimos serviços). Só leitura.
  */
-import { and, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
+import { and, eq, inArray, sql, type SQL } from "drizzle-orm";
 import type { DBOrTx } from "../db";
 import { cliente, clienteContato, clienteLocal, equipamento, ordemServico, visita, visitaExecucao } from "../db/schema";
 import { type Ctx, exigir } from "../auth/contexto";
@@ -50,6 +50,6 @@ export async function historicoEquipamentos(dbx: DBOrTx, ctx: Ctx, clienteId: st
   const ex = await dbx.select({ equipamentoId: visitaExecucao.equipamentoId, servico: visitaExecucao.servicoRealizado, resultado: visitaExecucao.resultado, quando: visita.checkoutEm, osNumero: ordemServico.numero })
     .from(visitaExecucao).innerJoin(visita, eq(visita.id, visitaExecucao.visitaId)).innerJoin(ordemServico, eq(ordemServico.id, visita.osId))
     .where(and(inArray(visitaExecucao.equipamentoId, eqs.map((e) => e.id)), eq(visita.situacao, "finalizada")))
-    .orderBy(desc(visita.checkoutEm));
+    .orderBy(sql`${visita.checkoutEm} desc nulls last`);
   return eqs.map((e) => ({ equipamentoId: e.id, nome: [e.identificacao, e.tipo].filter(Boolean).join(" · "), servicos: ex.filter((x) => x.equipamentoId === e.id).slice(0, porEquipamento) }));
 }

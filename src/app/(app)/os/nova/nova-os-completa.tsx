@@ -57,7 +57,7 @@ export function NovaOSCompleta({ clientes, tipos, catalogo, vagas, veiculos, exc
   // ---- cliente
   const [clienteId, setClienteId] = useState(inicial.clienteId ?? "");
   const [opcoes, setOpcoes] = useState<Opcoes | null>(null);
-  const [carregandoCli, setCarregandoCli] = useState(false);
+  const [carregandoCli, setCarregandoCli] = useState(false); const [erroCli, setErroCli] = useState("");
   const [localId, setLocalId] = useState(""); const [contatoId, setContatoId] = useState("");
   const [equipamentos, setEquipamentos] = useState<string[]>([]);
   const [maisOpcoes, setMaisOpcoes] = useState(false);
@@ -89,14 +89,14 @@ export function NovaOSCompleta({ clientes, tipos, catalogo, vagas, veiculos, exc
   useEffect(() => {
     setOpcoes(null); setLocalId(""); setContatoId(""); setEquipamentos([]); setContratoId(""); setOsOrigemId("");
     if (!clienteId) return;
-    const ctrl = new AbortController(); setCarregandoCli(true);
-    fetch(`/api/clientes/${clienteId}/opcoes`, { signal: ctrl.signal, cache: "no-store" }).then((r) => r.json()).then((o: Opcoes) => {
+    const ctrl = new AbortController(); setCarregandoCli(true); setErroCli("");
+    fetch(`/api/clientes/${clienteId}/opcoes`, { signal: ctrl.signal, cache: "no-store" }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status))))).then((o: Opcoes) => {
       setOpcoes(o);
       if (o.locais.length === 1) setLocalId(o.locais[0].id);
       if (o.contatos.length === 1) setContatoId(o.contatos[0].id);
       if (o.equipamentos.length === 1) setEquipamentos([o.equipamentos[0].id]);
       setCarregandoCli(false);
-    }).catch(() => setCarregandoCli(false));
+    }).catch((e) => { setCarregandoCli(false); if ((e as Error)?.name !== "AbortError") setErroCli("Não foi possível carregar locais e equipamentos deste cliente. Escolha o cliente de novo."); });
     return () => ctrl.abort();
   }, [clienteId]);
 
@@ -170,6 +170,7 @@ export function NovaOSCompleta({ clientes, tipos, catalogo, vagas, veiculos, exc
         <div className="grid gap-3 sm:grid-cols-2">
           <BuscaCliente onEscolher={setClienteId} />
           <Campo rotulo="Cliente" nome="cliente" obrigatorio><select id="cliente" value={clienteId} onChange={(e) => setClienteId(e.target.value)} className="select" required><option value="">Selecione…</option>{clientes.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}</select></Campo>
+          {erroCli && <p role="alert" className="text-[13px] text-bad sm:col-span-2">{erroCli}</p>}
           {carregandoCli && <p className="hint flex items-center gap-2 self-end"><Loader2 size={14} className="animate-spin" aria-hidden />Carregando locais e equipamentos…</p>}
           {opcoes && <>
             <Campo rotulo="Local" nome="local"><select id="local" value={localId} onChange={(e) => setLocalId(e.target.value)} className="select"><option value="">—</option>{opcoes.locais.map((l) => <option key={l.id} value={l.id}>{l.nome}{[l.logradouro, l.numero, l.bairro].some(Boolean) ? ` — ${[l.logradouro, l.numero, l.bairro].filter(Boolean).join(", ")}` : ""}</option>)}</select></Campo>

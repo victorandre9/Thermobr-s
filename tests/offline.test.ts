@@ -8,22 +8,40 @@ import { criarVisita, agendarVisita } from "@/server/services/agenda";
 import { registrarSemInternet } from "@/server/services/offline";
 import { criarFila, horaAparelhoAceitavel, origemPermitida, type Armazem } from "@/lib/fila-offline";
 
-const memoria = (): Armazem => { let v: string | null = null; return { ler: () => v, gravar: (x) => { v = x; } }; };
+const memoria = (falhar = false): Armazem => { let v: string | null = null; return { ler: () => v, gravar: (x) => { if (falhar) return false; v = x; return true; } }; };
 
 describe("fila no celular (regra pura)", () => {
   it("guarda, não duplica a mesma ação da mesma visita e remove depois do envio", () => {
     const f = criarFila(memoria());
-    f.adicionar({ tipo: "a_caminho", visitaId: "v1", horaAparelho: "2026-12-01T11:00:00.000Z" });
-    f.adicionar({ tipo: "a_caminho", visitaId: "v1", horaAparelho: "2026-12-01T11:05:00.000Z" });
-    f.adicionar({ tipo: "checkin", visitaId: "v1", horaAparelho: "2026-12-01T11:30:00.000Z" });
+    f.adicionar({ tipo: "a_caminho", visitaId: "v1", horaAparelho: "2026-12-01T11:00:00.000Z", dono: "u1" });
+    f.adicionar({ tipo: "a_caminho", visitaId: "v1", horaAparelho: "2026-12-01T11:05:00.000Z", dono: "u1" });
+    f.adicionar({ tipo: "checkin", visitaId: "v1", horaAparelho: "2026-12-01T11:30:00.000Z", dono: "u1" });
     expect(f.listar().map((i) => i.tipo)).toEqual(["a_caminho", "checkin"]);
     expect(f.listar()[0].horaAparelho).toBe("2026-12-01T11:00:00.000Z"); // vale o primeiro toque
     f.remover(f.listar()[0].id);
     expect(f.listar()).toHaveLength(1);
   });
-  it("armazenamento corrompido vira fila vazia", () => {
+  it("armazenamento corrompido: lista vazia, mas não sobrescreve (adicionar recusa)", () => {
     const a = memoria(); a.gravar("{lixo");
-    expect(criarFila(a).listar()).toEqual([]);
+    const f = criarFila(a);
+    expect(f.listar()).toEqual([]);
+    expect(f.adicionar({ tipo: "checkin", visitaId: "v9", horaAparelho: "2026-12-01T11:00:00.000Z", dono: "u1" })).toBe(false);
+    expect(a.ler()).toBe("{lixo");
+  });
+  it("aparelho que não guarda: adicionar devolve false (a tela avisa)", () => {
+    expect(criarFila(memoria(true)).adicionar({ tipo: "checkin", visitaId: "v1", horaAparelho: "2026-12-01T11:00:00.000Z", dono: "u1" })).toBe(false);
+  });
+  it("cada usuário só vê e envia os próprios registros; recusa fica guardada com o motivo", () => {
+    const f = criarFila(memoria());
+    f.adicionar({ tipo: "checkin", visitaId: "v1", horaAparelho: "2026-12-01T11:00:00.000Z", dono: "tecA" });
+    f.adicionar({ tipo: "checkin", visitaId: "v2", horaAparelho: "2026-12-01T11:00:00.000Z", dono: "tecB" });
+    expect(f.doDono("tecB").map((i) => i.visitaId)).toEqual(["v2"]);
+    const id = f.doDono("tecA")[0].id;
+    f.marcarErro(id, "Faça o checklist do veículo");
+    expect(f.doDono("tecA")[0].erro).toBe("Faça o checklist do veículo");
+    f.limparErro(id);
+    expect(f.doDono("tecA")[0].erro).toBeUndefined();
+    expect(f.tem("tecA", "checkin", "v1")).toBe(true);
   });
   it("hora do aparelho aceitável: até 48 h antes e no máximo 5 min no futuro", () => {
     const agora = new Date("2026-12-01T12:00:00Z");

@@ -36,7 +36,7 @@ function Lista({ itens, path, onNav }: { itens: ItemNav[]; path: string; onNav?:
   );
 }
 
-export function Shell({ itens, tecnico, usuario, papel, naoLidas, marca, sair, demo = false, children }: { itens: ItemNav[]; tecnico: boolean; usuario: string; papel: string; naoLidas: number; marca: ReactNode; sair: (fd: FormData) => void; demo?: boolean; children: ReactNode }) {
+export function Shell({ itens, tecnico, usuario, usuarioId, papel, naoLidas, marca, sair, demo = false, children }: { itens: ItemNav[]; tecnico: boolean; usuario: string; usuarioId: string; papel: string; naoLidas: number; marca: ReactNode; sair: (fd: FormData) => void; demo?: boolean; children: ReactNode }) {
   const path = usePathname();
   const [aberto, setAberto] = useState(false);
   const inferior = tecnico ? itens.slice(0, 4) : [];
@@ -70,7 +70,7 @@ export function Shell({ itens, tecnico, usuario, papel, naoLidas, marca, sair, d
           </Link>
           </div>
         </header>
-        {tecnico && <><FilaOffline /><RegistrarSW /></>}
+        {tecnico && <><FilaOffline dono={usuarioId} /><RegistrarSW /></>}
         <main className={`mx-auto w-full max-w-[1400px] px-4 py-5 lg:px-8 lg:py-7 ${tecnico ? "pb-28 lg:pb-7" : ""}`}>{children}</main>
       </div>
 

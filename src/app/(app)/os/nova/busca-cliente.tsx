@@ -12,12 +12,13 @@ export function BuscaCliente({ onEscolher }: { onEscolher: (id: string) => void 
   const id = useId();
   useEffect(() => {
     const t = q.trim();
-    if (t.length < 2) { setRes(null); return; }
+    if (t.length < 2) { setRes(null); setErro(""); return; }
+    setErro("");
     const ctrl = new AbortController();
     const h = setTimeout(() => {
       fetch(`/api/clientes/busca?q=${encodeURIComponent(t)}`, { signal: ctrl.signal, cache: "no-store" })
         .then((r) => (r.ok ? r.json() : Promise.reject())).then((r: Achado[]) => { setRes(r); setErro(""); })
-        .catch((e) => { if ((e as Error)?.name !== "AbortError") setErro("Não foi possível buscar agora."); });
+        .catch((e) => { if ((e as Error)?.name !== "AbortError") { setRes(null); setErro("Não foi possível buscar agora. Tente de novo."); } });
     }, 250);
     return () => { clearTimeout(h); ctrl.abort(); };
   }, [q]);

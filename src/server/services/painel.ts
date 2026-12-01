@@ -54,6 +54,7 @@ export async function reatribuirVisita(tx: DBOrTx, ctx: Ctx, d: { visitaId: stri
   const rs = await tx.select({ p: agendaReserva.profissionalId, papel: agendaReserva.papelNaVisita, ini: sql<string>`lower(${qc(agendaReserva.periodo)})`, fim: sql<string>`upper(${qc(agendaReserva.periodo)})` })
     .from(agendaReserva).where(and(eq(agendaReserva.visitaId, d.visitaId), eq(agendaReserva.empresaId, ctx.empresaId), eq(agendaReserva.ativo, true)));
   if (!rs.some((r) => r.p === d.deProfissionalId)) throw new ErroAcesso();
+  if (rs.some((r) => r.p === d.paraProfissionalId)) throw new ErroNegocio("Esse técnico já está nesta visita. Escolha outro.", "para");
   const resp = rs.find((r) => r.papel === "responsavel")?.p ?? rs[0].p;
   const ids = rs.map((r) => (r.p === d.deProfissionalId ? d.paraProfissionalId : r.p));
   const rec = await tx.select({ veiculoId: recursoReserva.veiculoId, ferramentaId: recursoReserva.ferramentaId }).from(recursoReserva)

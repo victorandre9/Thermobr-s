@@ -18,7 +18,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const papeis = ctx.papeis.map((c) => PAPEIS_PADRAO.find((p) => p.codigo === c)?.nome ?? c);
   const papel = [ctx.profissional ? VINCULOS[ctx.profissional.vinculo] : null, ...papeis.filter((p) => !ctx.profissional || !p.startsWith("Técnico"))].filter(Boolean).join(" · ");
   return (
-    <Shell itens={itens} tecnico={tecnico} usuario={ctx.nome} papel={papel} naoLidas={naoLidas} marca={<Marca compacta />} sair={sair} demo={!!u?.demo}>
+    <Shell itens={itens} tecnico={tecnico} usuario={ctx.nome} usuarioId={ctx.usuarioId} papel={papel} naoLidas={naoLidas} marca={<Marca compacta />} sair={sair} demo={!!u?.demo}>
       {children}
     </Shell>
   );

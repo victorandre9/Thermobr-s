@@ -54,6 +54,10 @@ describe("painelDoDia e reatribuirVisita", () => {
     await expect(tx((t) => reatribuirVisita(t, c.ctx.gestor, { visitaId, deProfissionalId: c.prof.aut, paraProfissionalId: c.prof.aut2, motivo: " " }))).rejects.toThrow(/motivo/i);
   });
 
+  it("reatribuir para quem já está na visita é recusado (não encolhe a equipe calado)", async () => {
+    await expect(tx((t) => reatribuirVisita(t, c.ctx.gestor, { visitaId, deProfissionalId: c.prof.aut, paraProfissionalId: c.prof.aut, motivo: "x" }))).rejects.toThrow();
+  });
+
   it("reatribuir troca o técnico no mesmo horário e guarda o motivo", async () => {
     await tx((t) => reatribuirVisita(t, c.ctx.gestor, { visitaId, deProfissionalId: c.prof.aut, paraProfissionalId: c.prof.aut2, motivo: "Técnico com o carro quebrado" }));
     const rs = await db.select().from(s.agendaReserva).where(and(eq(s.agendaReserva.visitaId, visitaId), eq(s.agendaReserva.ativo, true)));
