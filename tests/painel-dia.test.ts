@@ -77,3 +77,23 @@ describe("arrastar para reatribuir", () => {
     expect(podeSoltar({ profissionalId: "a", situacao: null, visitaId: null }, "b")).toBe(false);
   });
 });
+
+describe("mapa por bairro (D6, sem GPS)", () => {
+  it("agrupa visitas por bairro, conta por status e lista técnicos; atrasadas primeiro", async () => {
+    const { agruparPorBairro } = await import("@/lib/painel");
+    const agora = new Date("2026-12-01T15:00:00Z");
+    const b = (visitaId: string, bairro: string | null, situacao: string, tecnico: string, ini: string) =>
+      ({ visitaId, bairro, situacao, resultado: null, aCaminho: false, tecnico, inicio: new Date(ini), fim: new Date(new Date(ini).getTime() + 3600_000) });
+    const g = agruparPorBairro([
+      b("1", "Centro", "agendada", "Ana", "2026-12-01T16:00:00Z"),
+      b("1", "Centro", "agendada", "Beto", "2026-12-01T16:00:00Z"), // mesma visita, 2 técnicos
+      b("2", "centro ", "em_atendimento", "Caio", "2026-12-01T14:00:00Z"),
+      b("3", "Cambuí", "agendada", "Ana", "2026-12-01T13:00:00Z"), // atrasada
+      b("4", null, "agendada", "Duda", "2026-12-01T17:00:00Z"),
+    ], agora);
+    expect(g.map((x) => x.bairro)).toEqual(["Cambuí", "Centro", "Sem bairro"]);
+    expect(g[1]).toMatchObject({ total: 2, tecnicos: ["Ana", "Beto", "Caio"] });
+    expect(g[1].porStatus).toMatchObject({ agendada: 1, execucao: 1 });
+    expect(g[0].porStatus).toMatchObject({ atrasada: 1 });
+  });
+});

@@ -7,7 +7,8 @@ import { painelDoDia } from "@/server/services/painel";
 import { Card, PageHeader, Vazio } from "@/components/ui";
 import { SeloStatus, situacaoVisitaStatus, type StatusVisual } from "@/components/campo";
 import { fmtDia, fmtHora } from "@/lib/datas";
-import { HORA_FIM, HORA_INI } from "@/lib/painel";
+import { HORA_FIM, HORA_INI, agruparPorBairro } from "@/lib/painel";
+import { MapPinned } from "lucide-react";
 import { linkTelefone } from "@/lib/tecnico";
 import { ArrasteReatribuir, Reatribuir } from "./reatribuir";
 
@@ -32,6 +33,9 @@ export default async function Painel() {
   const p = await painelDoDia(db, ctx, agora);
   const gerencia = pode(ctx, "agenda.gerenciar");
   const opcoes = p.tecnicos.map((t) => ({ id: t.id, nome: t.nome }));
+  const bairros = agruparPorBairro(p.tecnicos.flatMap((t) => t.blocos.map((b) => ({ visitaId: b.visitaId, bairro: b.bairro, situacao: b.situacao, resultado: b.resultado, aCaminho: b.aCaminho, tecnico: t.nome, inicio: b.inicio, fim: b.fim }))), agora);
+  const ROT: Record<string, string> = { atrasada: "atrasada(s)", "a-caminho": "a caminho", execucao: "em atendimento", agendada: "agendada(s)", concluida: "concluída(s)", atencao: "parcial/pendente" };
+  const ORDEM = ["atrasada", "a-caminho", "execucao", "agendada", "atencao", "concluida"] as const;
   const horas = Array.from({ length: HORA_FIM - HORA_INI + 1 }, (_, i) => HORA_INI + i);
   return (
     <div className="space-y-5">
@@ -89,6 +93,18 @@ export default async function Painel() {
               {gerencia && <p className="mt-2 text-[12.5px] text-muted">Dica: arraste uma visita agendada para a linha de outro técnico para reatribuir. Também dá pelo botão “Reatribuir” nas atrasadas ou na própria visita.</p>}
             </div></ArrasteReatribuir>
           </div>
+        )}
+      </Card>
+      <Card titulo="Mapa por bairro" icone={MapPinned}>
+        <p className="mb-3 text-[13px] text-muted">Sem GPS ao vivo: cada visita aparece no bairro do endereço do cliente.</p>
+        {bairros.length === 0 ? <Vazio titulo="Nenhuma visita hoje" /> : (
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{bairros.map((g) => (
+            <li key={g.bairro} className={`rounded-card bg-surface p-3 shadow-card ${g.porStatus.atrasada ? "border-l-4 border-st-atrasada" : ""}`}>
+              <div className="flex items-baseline justify-between gap-2"><h3 className="font-bold text-navy">{g.bairro}</h3><span className="text-[13px] text-text-2">{g.total} visita(s)</span></div>
+              <div className="mt-2 flex flex-wrap gap-1.5">{ORDEM.filter((k) => g.porStatus[k]).map((k) => <SeloStatus key={k} st={k}>{g.porStatus[k]} {ROT[k]}</SeloStatus>)}</div>
+              <p className="mt-2 text-[12.5px] text-text-2">Técnicos: {g.tecnicos.join(", ")}</p>
+            </li>
+          ))}</ul>
         )}
       </Card>
     </div>

@@ -279,3 +279,20 @@ Nenhuma regra existente é removida. Estes pontos **complementam** regras e prec
 - O protótipo é HTML estático com dados fictícios. Os números mostrados (4,6 de nota, 91% de pontualidade) são exemplos.
 - O modo sem internet (etapa 12) é a maior mudança técnica: precisa de fila local, de tratar conflitos e de testes em aparelho real.
 - O ganho de tempo foi medido em teste automático (4 toques, cerca de 13 s com 3 s por campo). O cronômetro com um gestor real ainda está pendente.
+
+
+## Execução (01/12/2026)
+
+Os 13 passos foram feitos um por vez, com teste primeiro, e cada um tem o seu commit no branch `claude/skills-ecc`. As mudanças no banco só acrescentam:
+- 0012 `a_caminho_em`;
+- 0013 assinatura;
+- 0014/0015 link e avaliação do cliente;
+- 0016 hora do celular.
+
+Prints em `docs/design/capturas-app/`. O checklist com os detalhes de cada passo está em `docs/PLANO.md`, na seção "Design e usabilidade v3".
+
+**Pendências registradas:**
+- ficha, fotos, material e check-out sem internet;
+- limite de envios por IP na página do cliente e máscara de `/c/*` nos logs do provedor;
+- WhatsApp/SMS, só com provedor e custo aprovados (D4);
+- GPS ao vivo, só com autorização (D6).

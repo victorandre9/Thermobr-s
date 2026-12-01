@@ -11,6 +11,7 @@ for (const largura of [390, 1280]) {
     await expect(page.getByText(/Atualizado às \d{2}:\d{2}/)).toBeVisible();
     await expect(page.getByRole("heading", { name: /^Atrasadas \(\d+\)$/ })).toBeVisible();
     await expect(page.getByRole("region", { name: /Linha do tempo por técnico/ })).toBeVisible();
+    await expect(page.getByText("Sem GPS ao vivo: cada visita aparece no bairro do endereço do cliente.")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
     const r = await new AxeBuilder({ page: page as never }).include("main").analyze();
     expect(r.violations.filter((v) => v.impact === "critical" || v.impact === "serious").map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);

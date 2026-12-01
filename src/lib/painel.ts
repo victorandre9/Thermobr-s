@@ -30,3 +30,28 @@ export function atrasoVisita(v: { situacao: string | null; inicio: Date; fim: Da
 export function podeSoltar(origem: { profissionalId: string; situacao: string | null; visitaId: string | null }, destinoProfissionalId: string): boolean {
   return !!origem.visitaId && origem.situacao === "agendada" && origem.profissionalId !== destinoProfissionalId;
 }
+
+/** Mapa por bairro (D6: sem GPS — posição pelo bairro do endereço). Bairros com atraso primeiro, depois por nome. */
+export function agruparPorBairro(
+  linhas: Array<{ visitaId: string | null; bairro: string | null; situacao: string | null; resultado: string | null; aCaminho: boolean; tecnico: string; inicio: Date; fim: Date }>,
+  agora: Date,
+) {
+  const mapa = new Map<string, { bairro: string; visitas: Set<string>; tecnicos: Set<string>; porStatus: Record<string, number> }>();
+  const contadas = new Set<string>();
+  for (const l of linhas) {
+    if (!l.visitaId || l.situacao === "cancelada") continue;
+    const nome = l.bairro?.trim() || "Sem bairro";
+    const chave = nome.toLocaleLowerCase("pt-BR");
+    const g = mapa.get(chave) ?? { bairro: nome, visitas: new Set(), tecnicos: new Set(), porStatus: {} };
+    g.tecnicos.add(l.tecnico);
+    if (!contadas.has(l.visitaId)) {
+      contadas.add(l.visitaId); g.visitas.add(l.visitaId);
+      const st = l.situacao === "agendada" && l.aCaminho ? "a-caminho" : atrasoVisita({ situacao: l.situacao, inicio: l.inicio, fim: l.fim }, agora) ? "atrasada"
+        : l.situacao === "em_atendimento" ? "execucao" : l.situacao === "finalizada" ? (l.resultado === "concluida" ? "concluida" : "atencao") : l.situacao === "agendada" ? "agendada" : "atencao";
+      g.porStatus[st] = (g.porStatus[st] ?? 0) + 1;
+    }
+    mapa.set(chave, g);
+  }
+  return [...mapa.values()].map((g) => ({ bairro: g.bairro, total: g.visitas.size, tecnicos: [...g.tecnicos].sort(), porStatus: g.porStatus }))
+    .sort((a, b) => (b.porStatus.atrasada ? 1 : 0) - (a.porStatus.atrasada ? 1 : 0) || (a.bairro === "Sem bairro" ? 1 : 0) - (b.bairro === "Sem bairro" ? 1 : 0) || a.bairro.localeCompare(b.bairro, "pt-BR"));
+}
